@@ -646,7 +646,7 @@ def _run_sft_warmstart(
     eos_id = tokenizer.eos_token_id if tokenizer.eos_token_id is not None else pad_id
     opt = torch.optim.AdamW(trainer.parameters(), lr=lr, weight_decay=0.0)
     mb_sz = max(1, min(int(micro_batch_size), int(batch_size)))
-    use_cosine_sft = style in ("causal_mitm", "causal_forward_v2")
+    use_cosine_sft = style in ("causal_mitm", "causal_forward_v2", "causal_forward_v3")
     sched = (
         torch.optim.lr_scheduler.LambdaLR(
             opt,
@@ -1495,6 +1495,8 @@ METHOD_COLORS: dict[str, str] = {
     "exp10_r1b_causal_mitm_sft25_rl75": "#a855f7",
     "exp10_r2a_fwdv2_sft60_sgd40": "#22c55e",
     "exp10_r2b_fwdv2_sft60_adamw40": "#ec4899",
+    "exp10_r3a_fwdv3_sft60_adamw40": "#14b8a6",
+    "exp10_r3b_fwdv3_sft65_adamw35_lr35": "#f97316",
 }
 
 

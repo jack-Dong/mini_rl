@@ -1,0 +1,1684 @@
+{
+  "status": "completed",
+  "experiment_fingerprint": "e9d8b54c6f9a6f540a5bd40686abf94442188a204caec6f015f8454a5be0f09e",
+  "args": {
+    "model_id": "Qwen/Qwen3-0.6B",
+    "methods": [
+      "exp10_r3b_fwdv3_sft65_adamw35_lr35"
+    ],
+    "steps": 35,
+    "eval_every": 10,
+    "sample_steps": null,
+    "num_prompts": 8,
+    "group_size": 16,
+    "eval_prompts": 256,
+    "val_prompts": 128,
+    "max_new_tokens": 512,
+    "micro_batch_size": 8,
+    "num_operands": 3,
+    "max_number": 25,
+    "max_target": 200,
+    "lr": 2e-05,
+    "max_grad_norm": 1.0,
+    "staleness": 2,
+    "weight_mismatch_sigma": 0.02,
+    "topk": 128,
+    "tis_max": 2.0,
+    "reward_mode": "group_centered",
+    "seed": 0,
+    "vllm_dtype": "float16",
+    "gpu_memory_utilization": 0.3,
+    "max_model_len": 768,
+    "enforce_eager": false,
+    "output_dir": "/outputs/exp10_r3b_a100",
+    "results_filename": "results_r3b.json",
+    "plot_filename": "plot_r3b.png",
+    "resume": true
+  },
+  "engine_drift_probe": {
+    "sampler_engine": "vLLM V1 (float16, uniform-5stratum-256test-128val, max_tok=512, staleness=2, sigma=0.02)",
+    "trainer_engine": "HF FP32 master + BF16 sdpa parallel forward",
+    "mean_abs_logp_diff": 0.03512996807694435,
+    "max_abs_logp_diff": 0.6399226188659668,
+    "initial_kl_samp_train": 0.0009084059856832027,
+    "initial_max_is_ratio": 1.8963340520858765
+  },
+  "results": [
+    {
+      "method": "exp10_r3b_fwdv3_sft65_adamw35_lr35",
+      "name": "R3-B: Forward-v3 SFT65 + AdamW(3.5e-6, KL=0.015) RL35",
+      "elapsed_sec": 4400.764209508896,
+      "history": [
+        {
+          "step": 0.0,
+          "train_reward": 0.984375,
+          "loss": -0.016607610723440303,
+          "kl_samp_train": -3.2828324015014924e-05,
+          "grad_norm": 0.49864110350608826,
+          "max_is_ratio": 1.4094173908233643,
+          "frac_masked": 0.0006106700716149448,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 281.453125,
+          "kl_ref": 1.4839425275169924e-05,
+          "dyn_rounds": 4.0,
+          "lr": 1.75e-06,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "eval_reward": 0.97265625,
+          "eval_addsub_reward": 1.0,
+          "eval_mul_reward": 1.0,
+          "eval_div_reward": 0.9313725490196079,
+          "eval_parens_reward": 0.9901960784313726,
+          "eval_muldiv_reward": 0.9656862745098039,
+          "eval_expr_muldiv_frac": 0.7911646586345381,
+          "eval_strict_fmt_rate": 0.98828125,
+          "eval_skill_addsub": 1.0,
+          "eval_skill_mul_flat": 1.0,
+          "eval_skill_div_flat": 0.8823529411764706,
+          "eval_skill_mul_parens": 1.0,
+          "eval_skill_div_parens": 0.9803921568627451
+        },
+        {
+          "step": 1.0,
+          "train_reward": 1.0,
+          "loss": -0.007974467964231735,
+          "kl_samp_train": 0.0009425609880794093,
+          "grad_norm": 0.4256925880908966,
+          "max_is_ratio": 8.183197975158691,
+          "frac_masked": 0.001092028194182468,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 251.8249969482422,
+          "kl_ref": 0.0019273992244068785,
+          "dyn_rounds": 4.0,
+          "lr": 2.625e-06,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          }
+        },
+        {
+          "step": 2.0,
+          "train_reward": 0.921875,
+          "loss": -0.011465241394489567,
+          "kl_samp_train": 0.0004409482954000019,
+          "grad_norm": 0.32484161853790283,
+          "max_is_ratio": 1.6483509540557861,
+          "frac_masked": 0.0014274547122999014,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 306.4895935058594,
+          "kl_ref": 0.00017839384305158283,
+          "dyn_rounds": 4.0,
+          "lr": 3.5e-06,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          }
+        },
+        {
+          "step": 3.0,
+          "train_reward": 0.96875,
+          "loss": -0.00797733413583046,
+          "kl_samp_train": 0.00013461890868199557,
+          "grad_norm": 0.37522611021995544,
+          "max_is_ratio": 1.3807753324508667,
+          "frac_masked": 0.00040668775417984637,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 230.52084350585938,
+          "kl_ref": 0.0003427374488149893,
+          "dyn_rounds": 4.0,
+          "lr": 3.5e-06,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          }
+        },
+        {
+          "step": 4.0,
+          "train_reward": 0.9921875,
+          "loss": -0.01215932136256015,
+          "kl_samp_train": 1.016235391885101e-05,
+          "grad_norm": 0.47554677724838257,
+          "max_is_ratio": 1.6018599271774292,
+          "frac_masked": 0.0001879169407122052,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 166.296875,
+          "kl_ref": 0.000600569737902051,
+          "dyn_rounds": 4.0,
+          "lr": 3.4919191843422345e-06,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          }
+        },
+        {
+          "step": 5.0,
+          "train_reward": 0.90625,
+          "loss": -0.004490668140192611,
+          "kl_samp_train": 0.0008918769594747024,
+          "grad_norm": 0.2892732620239258,
+          "max_is_ratio": 6.0512471199035645,
+          "frac_masked": 0.003021005428369129,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 264.8125,
+          "kl_ref": 0.004420952507354316,
+          "dyn_rounds": 4.0,
+          "lr": 3.467759657472679e-06,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          }
+        },
+        {
+          "step": 6.0,
+          "train_reward": 0.984375,
+          "loss": -0.011983434058493003,
+          "kl_samp_train": 8.603682193480317e-05,
+          "grad_norm": 0.5374618172645569,
+          "max_is_ratio": 1.3686375617980957,
+          "frac_masked": 0.0002346316283435007,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 266.375,
+          "kl_ref": 0.012799734499986679,
+          "dyn_rounds": 4.0,
+          "lr": 3.4277693288300768e-06,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          }
+        },
+        {
+          "step": 7.0,
+          "train_reward": 0.953125,
+          "loss": -0.007369227372464593,
+          "kl_samp_train": 7.071564369698115e-05,
+          "grad_norm": 0.310273140668869,
+          "max_is_ratio": 1.5432614088058472,
+          "frac_masked": 0.0002469501654566109,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 210.90625,
+          "kl_ref": 0.0016370356438044225,
+          "dyn_rounds": 4.0,
+          "lr": 3.372358553301863e-06,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          }
+        },
+        {
+          "step": 8.0,
+          "train_reward": 1.0,
+          "loss": -0.008936096739489585,
+          "kl_samp_train": 0.0001388786901436036,
+          "grad_norm": 0.7818987965583801,
+          "max_is_ratio": 4.919139862060547,
+          "frac_masked": 0.0014414813993457892,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 375.7708435058594,
+          "kl_ref": 0.007474435415382679,
+          "dyn_rounds": 4.0,
+          "lr": 3.3020959204277166e-06,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          }
+        },
+        {
+          "step": 9.0,
+          "train_reward": 0.9765625,
+          "loss": -0.006413963995782979,
+          "kl_samp_train": 7.280931027076806e-05,
+          "grad_norm": 0.32274091243743896,
+          "max_is_ratio": 1.8833791017532349,
+          "frac_masked": 0.00047792262963651327,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 294.2421875,
+          "kl_ref": 0.005386573405547467,
+          "dyn_rounds": 4.0,
+          "lr": 3.2177024199014604e-06,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          }
+        },
+        {
+          "step": 10.0,
+          "train_reward": 0.984375,
+          "loss": -0.007256860975758173,
+          "kl_samp_train": 0.00016405822273414696,
+          "grad_norm": 0.33267906308174133,
+          "max_is_ratio": 2.2079834938049316,
+          "frac_masked": 0.0007749935417204857,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 290.32501220703125,
+          "kl_ref": 0.0018413358182805685,
+          "dyn_rounds": 4.0,
+          "lr": 3.1200440432411456e-06,
+          "bucket_weights": {
+            "addsub": 0.19891541590284145,
+            "mul_flat": 0.1950901194431714,
+            "div_flat": 0.2049068013863428,
+            "mul_parens": 0.19545370025588144,
+            "div_parens": 0.20563396301176293
+          },
+          "target_bucket_weights": {
+            "addsub": 0.1610291590284143,
+            "mul_flat": 0.15793244443171403,
+            "div_flat": 0.256099263863428,
+            "mul_parens": 0.16156825255881455,
+            "div_parens": 0.2633708801176292
+          },
+          "val_bucket_acc": {
+            "addsub": 1.0,
+            "mul_flat": 1.0,
+            "div_flat": 0.9615384615384616,
+            "mul_parens": 1.0,
+            "div_parens": 0.96
+          },
+          "eval_reward": 0.96875,
+          "eval_addsub_reward": 1.0,
+          "eval_mul_reward": 0.9901960784313726,
+          "eval_div_reward": 0.9313725490196079,
+          "eval_parens_reward": 0.9803921568627451,
+          "eval_muldiv_reward": 0.9607843137254902,
+          "eval_expr_muldiv_frac": 0.7903225806451613,
+          "eval_strict_fmt_rate": 0.9921875,
+          "eval_skill_addsub": 1.0,
+          "eval_skill_mul_flat": 1.0,
+          "eval_skill_div_flat": 0.8823529411764706,
+          "eval_skill_mul_parens": 0.9803921568627451,
+          "eval_skill_div_parens": 0.9803921568627451
+        },
+        {
+          "step": 11.0,
+          "train_reward": 0.921875,
+          "loss": -0.0057382005943509284,
+          "kl_samp_train": 0.00023362558140722458,
+          "grad_norm": 0.3571089804172516,
+          "max_is_ratio": 1.4242604970932007,
+          "frac_masked": 0.00021988895607718103,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 284.234375,
+          "kl_ref": 0.0013507873607923001,
+          "dyn_rounds": 4.0,
+          "lr": 3.010122897544206e-06,
+          "bucket_weights": {
+            "addsub": 0.19512679021539875,
+            "mul_flat": 0.19137435194202565,
+            "div_flat": 0.2100260476340513,
+            "mul_parens": 0.19206515548617475,
+            "div_parens": 0.21140765472234957
+          },
+          "target_bucket_weights": {
+            "addsub": 0.1610291590284143,
+            "mul_flat": 0.15793244443171403,
+            "div_flat": 0.256099263863428,
+            "mul_parens": 0.16156825255881455,
+            "div_parens": 0.2633708801176292
+          }
+        },
+        {
+          "step": 12.0,
+          "train_reward": 1.0,
+          "loss": -0.016310528222675202,
+          "kl_samp_train": 0.0001659877807207909,
+          "grad_norm": 0.5444934964179993,
+          "max_is_ratio": 1.677367925643921,
+          "frac_masked": 0.00040694519804666303,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 230.375,
+          "kl_ref": 0.0038171068431696316,
+          "dyn_rounds": 4.0,
+          "lr": 2.889066922512569e-06,
+          "bucket_weights": {
+            "addsub": 0.19171702709670033,
+            "mul_flat": 0.1880301611909945,
+            "div_flat": 0.21463336925698898,
+            "mul_parens": 0.18901546519343876,
+            "div_parens": 0.21660397726187755
+          },
+          "target_bucket_weights": {
+            "addsub": 0.1610291590284143,
+            "mul_flat": 0.15793244443171403,
+            "div_flat": 0.256099263863428,
+            "mul_parens": 0.16156825255881455,
+            "div_parens": 0.2633708801176292
+          }
+        },
+        {
+          "step": 13.0,
+          "train_reward": 0.9765625,
+          "loss": -0.008597612148150802,
+          "kl_samp_train": 0.00024435513902345846,
+          "grad_norm": 0.3506633937358856,
+          "max_is_ratio": 1.4323155879974365,
+          "frac_masked": 0.0004908835904628332,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 297.0833435058594,
+          "kl_ref": 0.0023891025639516607,
+          "dyn_rounds": 4.0,
+          "lr": 2.7581183162649657e-06,
+          "bucket_weights": {
+            "addsub": 0.18864824028987173,
+            "mul_flat": 0.18502038951506644,
+            "div_flat": 0.21877995871763287,
+            "mul_parens": 0.18627074392997633,
+            "div_parens": 0.22128066754745274
+          },
+          "target_bucket_weights": {
+            "addsub": 0.1610291590284143,
+            "mul_flat": 0.15793244443171403,
+            "div_flat": 0.256099263863428,
+            "mul_parens": 0.16156825255881455,
+            "div_parens": 0.2633708801176292
+          }
+        },
+        {
+          "step": 14.0,
+          "train_reward": 1.0,
+          "loss": -0.003359310463338261,
+          "kl_samp_train": 0.0003278245112833927,
+          "grad_norm": 0.16508543491363525,
+          "max_is_ratio": 1.405918002128601,
+          "frac_masked": 0.0010235965951944834,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 232.02500915527344,
+          "kl_ref": 0.0023857474137631844,
+          "dyn_rounds": 4.0,
+          "lr": 2.6186207887032743e-06,
+          "bucket_weights": {
+            "addsub": 0.185886332163726,
+            "mul_flat": 0.1823115950067312,
+            "div_flat": 0.22251188923221238,
+            "mul_parens": 0.18380049479286015,
+            "div_parens": 0.2254896888044704
+          },
+          "target_bucket_weights": {
+            "addsub": 0.1610291590284143,
+            "mul_flat": 0.15793244443171403,
+            "div_flat": 0.256099263863428,
+            "mul_parens": 0.16156825255881455,
+            "div_parens": 0.2633708801176292
+          }
+        },
+        {
+          "step": 15.0,
+          "train_reward": 1.0,
+          "loss": -0.019757211091928184,
+          "kl_samp_train": -8.56502662314664e-05,
+          "grad_norm": 0.9022048115730286,
+          "max_is_ratio": 1.2431001663208008,
+          "frac_masked": 0.0,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 345.125,
+          "kl_ref": 0.0006525415046108844,
+          "dyn_rounds": 4.0,
+          "lr": 2.472005773230592e-06,
+          "bucket_weights": {
+            "addsub": 0.1834006148501948,
+            "mul_flat": 0.17987367994922945,
+            "div_flat": 0.2258706266953339,
+            "mul_parens": 0.18157727056945558,
+            "div_parens": 0.22927780793578625
+          },
+          "target_bucket_weights": {
+            "addsub": 0.1610291590284143,
+            "mul_flat": 0.15793244443171403,
+            "div_flat": 0.256099263863428,
+            "mul_parens": 0.16156825255881455,
+            "div_parens": 0.2633708801176292
+          }
+        },
+        {
+          "step": 16.0,
+          "train_reward": 0.9921875,
+          "loss": -0.0078065006382530555,
+          "kl_samp_train": 8.617882937575575e-05,
+          "grad_norm": 0.5101582407951355,
+          "max_is_ratio": 1.4334608316421509,
+          "frac_masked": 9.441087613293051e-05,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 220.6666717529297,
+          "kl_ref": 0.0012766435106490314,
+          "dyn_rounds": 4.0,
+          "lr": 2.319777738307485e-06,
+          "bucket_weights": {
+            "addsub": 0.18116346926801674,
+            "mul_flat": 0.1776795563974779,
+            "div_flat": 0.2288934904121433,
+            "mul_parens": 0.1795763687683915,
+            "div_parens": 0.23268711515397056
+          },
+          "target_bucket_weights": {
+            "addsub": 0.1610291590284143,
+            "mul_flat": 0.15793244443171403,
+            "div_flat": 0.256099263863428,
+            "mul_parens": 0.16156825255881455,
+            "div_parens": 0.2633708801176292
+          }
+        },
+        {
+          "step": 17.0,
+          "train_reward": 1.0,
+          "loss": -0.0089222614742539,
+          "kl_samp_train": 0.00012630076575061833,
+          "grad_norm": 0.5266231298446655,
+          "max_is_ratio": 1.6660898923873901,
+          "frac_masked": 0.000729483282674772,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 205.625,
+          "kl_ref": 0.003956317015467806,
+          "dyn_rounds": 4.0,
+          "lr": 2.163498749569708e-06,
+          "bucket_weights": {
+            "addsub": 0.1791500382440565,
+            "mul_flat": 0.17570484520090152,
+            "div_flat": 0.23161406775727178,
+            "mul_parens": 0.17777555714743382,
+            "div_parens": 0.23575549165033644
+          },
+          "target_bucket_weights": {
+            "addsub": 0.1610291590284143,
+            "mul_flat": 0.15793244443171403,
+            "div_flat": 0.256099263863428,
+            "mul_parens": 0.16156825255881455,
+            "div_parens": 0.2633708801176292
+          }
+        },
+        {
+          "step": 18.0,
+          "train_reward": 1.0,
+          "loss": -0.008021176137845032,
+          "kl_samp_train": 0.0004892687277412268,
+          "grad_norm": 0.6775108575820923,
+          "max_is_ratio": 1.6456952095031738,
+          "frac_masked": 0.0011287318697443423,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 276.859375,
+          "kl_ref": 0.007394391982802231,
+          "dyn_rounds": 4.0,
+          "lr": 2.004772440920973e-06,
+          "bucket_weights": {
+            "addsub": 0.17733795032249228,
+            "mul_flat": 0.17392760512398275,
+            "div_flat": 0.23406258736788735,
+            "mul_parens": 0.17615482668857188,
+            "div_parens": 0.23851703049706569
+          },
+          "target_bucket_weights": {
+            "addsub": 0.1610291590284143,
+            "mul_flat": 0.15793244443171403,
+            "div_flat": 0.256099263863428,
+            "mul_parens": 0.16156825255881455,
+            "div_parens": 0.2633708801176292
+          }
+        },
+        {
+          "step": 19.0,
+          "train_reward": 0.8671875,
+          "loss": -0.0079903204459697,
+          "kl_samp_train": 0.0002118289759758523,
+          "grad_norm": 0.4144918918609619,
+          "max_is_ratio": 1.4456236362457275,
+          "frac_masked": 0.0003197839681637294,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 293.16668701171875,
+          "kl_ref": 0.005295991588377559,
+          "dyn_rounds": 4.0,
+          "lr": 1.8452275590790276e-06,
+          "bucket_weights": {
+            "addsub": 0.17570707119308449,
+            "mul_flat": 0.17232808905475588,
+            "div_flat": 0.23626625501744142,
+            "mul_parens": 0.17469616927559617,
+            "div_parens": 0.24100241545912204
+          },
+          "target_bucket_weights": {
+            "addsub": 0.1610291590284143,
+            "mul_flat": 0.15793244443171403,
+            "div_flat": 0.256099263863428,
+            "mul_parens": 0.16156825255881455,
+            "div_parens": 0.2633708801176292
+          }
+        },
+        {
+          "step": 20.0,
+          "train_reward": 0.9375,
+          "loss": -0.011749388999305665,
+          "kl_samp_train": 1.8666691760731373e-05,
+          "grad_norm": 0.5909991264343262,
+          "max_is_ratio": 1.944567322731018,
+          "frac_masked": 0.0008483306065563837,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 343.8125,
+          "kl_ref": 0.001972440913945323,
+          "dyn_rounds": 4.0,
+          "lr": 1.686501250430292e-06,
+          "bucket_weights": {
+            "addsub": 0.17300824912200755,
+            "mul_flat": 0.16968116740812275,
+            "div_flat": 0.2444441662922246,
+            "mul_parens": 0.17213130348683614,
+            "div_parens": 0.240735113690809
+          },
+          "target_bucket_weights": {
+            "addsub": 0.14871885048231512,
+            "mul_flat": 0.14585887258842445,
+            "div_flat": 0.3180453677652732,
+            "mul_parens": 0.14904751138799574,
+            "div_parens": 0.23832939777599157
+          },
+          "val_bucket_acc": {
+            "addsub": 1.0,
+            "mul_flat": 1.0,
+            "div_flat": 0.9230769230769231,
+            "mul_parens": 1.0,
+            "div_parens": 0.96
+          },
+          "eval_reward": 0.96875,
+          "eval_addsub_reward": 1.0,
+          "eval_mul_reward": 0.9901960784313726,
+          "eval_div_reward": 0.9313725490196079,
+          "eval_parens_reward": 0.9901960784313726,
+          "eval_muldiv_reward": 0.9607843137254902,
+          "eval_expr_muldiv_frac": 0.7903225806451613,
+          "eval_strict_fmt_rate": 0.984375,
+          "eval_skill_addsub": 1.0,
+          "eval_skill_mul_flat": 1.0,
+          "eval_skill_div_flat": 0.8627450980392157,
+          "eval_skill_mul_parens": 0.9803921568627451,
+          "eval_skill_div_parens": 1.0
+        },
+        {
+          "step": 21.0,
+          "train_reward": 0.9921875,
+          "loss": -0.011995582431154617,
+          "kl_samp_train": 8.257461694044712e-05,
+          "grad_norm": 0.512407660484314,
+          "max_is_ratio": 1.5418930053710938,
+          "frac_masked": 0.0005595970900951316,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 223.375,
+          "kl_ref": 0.007256246275001007,
+          "dyn_rounds": 4.0,
+          "lr": 1.530222261692515e-06,
+          "bucket_weights": {
+            "addsub": 0.1705793092580383,
+            "mul_flat": 0.1672989379261529,
+            "div_flat": 0.25180428643952946,
+            "mul_parens": 0.16982292427695211,
+            "div_parens": 0.24049454209932725
+          },
+          "target_bucket_weights": {
+            "addsub": 0.14871885048231512,
+            "mul_flat": 0.14585887258842445,
+            "div_flat": 0.3180453677652732,
+            "mul_parens": 0.14904751138799574,
+            "div_parens": 0.23832939777599157
+          }
+        },
+        {
+          "step": 22.0,
+          "train_reward": 1.0,
+          "loss": -0.004134353541303426,
+          "kl_samp_train": -7.352628249754296e-05,
+          "grad_norm": 0.5414079427719116,
+          "max_is_ratio": 1.1748429536819458,
+          "frac_masked": 0.0,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 282.0,
+          "kl_ref": 5.7126682727260795e-05,
+          "dyn_rounds": 4.0,
+          "lr": 1.3779942267694085e-06,
+          "bucket_weights": {
+            "addsub": 0.16839326338046598,
+            "mul_flat": 0.16515493139238008,
+            "div_flat": 0.2584283945721038,
+            "mul_parens": 0.1677453829880565,
+            "div_parens": 0.2402780276669937
+          },
+          "target_bucket_weights": {
+            "addsub": 0.14871885048231512,
+            "mul_flat": 0.14585887258842445,
+            "div_flat": 0.3180453677652732,
+            "mul_parens": 0.14904751138799574,
+            "div_parens": 0.23832939777599157
+          }
+        },
+        {
+          "step": 23.0,
+          "train_reward": 0.84375,
+          "loss": -0.0036174520064378157,
+          "kl_samp_train": 9.11786698279852e-05,
+          "grad_norm": 0.15476155281066895,
+          "max_is_ratio": 2.330455780029297,
+          "frac_masked": 0.0003536380514543365,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 353.46875,
+          "kl_ref": 0.003398862458490828,
+          "dyn_rounds": 4.0,
+          "lr": 1.231379211296726e-06,
+          "bucket_weights": {
+            "addsub": 0.16642582209065088,
+            "mul_flat": 0.16322532551198451,
+            "div_flat": 0.26439009189142076,
+            "mul_parens": 0.16587559582805042,
+            "div_parens": 0.24008316467789348
+          },
+          "target_bucket_weights": {
+            "addsub": 0.14871885048231512,
+            "mul_flat": 0.14585887258842445,
+            "div_flat": 0.3180453677652732,
+            "mul_parens": 0.14904751138799574,
+            "div_parens": 0.23832939777599157
+          }
+        },
+        {
+          "step": 24.0,
+          "train_reward": 1.0,
+          "loss": -0.009346483799163252,
+          "kl_samp_train": -1.587792273664776e-05,
+          "grad_norm": 0.9057987928390503,
+          "max_is_ratio": 1.2115613222122192,
+          "frac_masked": 0.0,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 306.4375,
+          "kl_ref": 8.77108925608939e-05,
+          "dyn_rounds": 4.0,
+          "lr": 1.0918816837350347e-06,
+          "bucket_weights": {
+            "addsub": 0.1646551249298173,
+            "mul_flat": 0.1614886802196285,
+            "div_flat": 0.269755619478806,
+            "mul_parens": 0.16419278738404497,
+            "div_parens": 0.2399077879877033
+          },
+          "target_bucket_weights": {
+            "addsub": 0.14871885048231512,
+            "mul_flat": 0.14585887258842445,
+            "div_flat": 0.3180453677652732,
+            "mul_parens": 0.14904751138799574,
+            "div_parens": 0.23832939777599157
+          }
+        },
+        {
+          "step": 25.0,
+          "train_reward": 0.9140625,
+          "loss": -0.006636949605308473,
+          "kl_samp_train": -3.8292753253643466e-05,
+          "grad_norm": 0.44380080699920654,
+          "max_is_ratio": 1.2619534730911255,
+          "frac_masked": 0.0,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 272.5833435058594,
+          "kl_ref": 0.001093781309772325,
+          "dyn_rounds": 4.0,
+          "lr": 9.609330774874308e-07,
+          "bucket_weights": {
+            "addsub": 0.16306149748506707,
+            "mul_flat": 0.15992569945650809,
+            "div_flat": 0.27458459430745275,
+            "mul_parens": 0.16267825978444006,
+            "div_parens": 0.23974994896653212
+          },
+          "target_bucket_weights": {
+            "addsub": 0.14871885048231512,
+            "mul_flat": 0.14585887258842445,
+            "div_flat": 0.3180453677652732,
+            "mul_parens": 0.14904751138799574,
+            "div_parens": 0.23832939777599157
+          }
+        },
+        {
+          "step": 26.0,
+          "train_reward": 1.0,
+          "loss": -0.004833070008317009,
+          "kl_samp_train": 8.379308682119257e-05,
+          "grad_norm": 0.3815808892250061,
+          "max_is_ratio": 1.7273844480514526,
+          "frac_masked": 0.0003189792663476874,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 326.5625,
+          "kl_ref": 0.0028638584686048103,
+          "dyn_rounds": 4.0,
+          "lr": 8.398771024557936e-07,
+          "bucket_weights": {
+            "addsub": 0.16162723278479185,
+            "mul_flat": 0.1585190167696997,
+            "div_flat": 0.27893067165323476,
+            "mul_parens": 0.1613151849447956,
+            "div_parens": 0.23960789384747802
+          },
+          "target_bucket_weights": {
+            "addsub": 0.14871885048231512,
+            "mul_flat": 0.14585887258842445,
+            "div_flat": 0.3180453677652732,
+            "mul_parens": 0.14904751138799574,
+            "div_parens": 0.23832939777599157
+          }
+        },
+        {
+          "step": 27.0,
+          "train_reward": 0.9765625,
+          "loss": -0.0034342808357905596,
+          "kl_samp_train": 0.00013375375753368242,
+          "grad_norm": 0.35820725560188293,
+          "max_is_ratio": 1.4316855669021606,
+          "frac_masked": 0.00027546691642333753,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 378.1458435058594,
+          "kl_ref": 0.004390521099676305,
+          "dyn_rounds": 4.0,
+          "lr": 7.299559567588544e-07,
+          "bucket_weights": {
+            "addsub": 0.16033639455454418,
+            "mul_flat": 0.1572530023515722,
+            "div_flat": 0.28284214126443863,
+            "mul_parens": 0.16008841758911563,
+            "div_parens": 0.23948004424032937
+          },
+          "target_bucket_weights": {
+            "addsub": 0.14871885048231512,
+            "mul_flat": 0.14585887258842445,
+            "div_flat": 0.3180453677652732,
+            "mul_parens": 0.14904751138799574,
+            "div_parens": 0.23832939777599157
+          }
+        },
+        {
+          "step": 28.0,
+          "train_reward": 0.8984375,
+          "loss": -0.0040601373007120856,
+          "kl_samp_train": 2.279206869846001e-05,
+          "grad_norm": 0.42467236518859863,
+          "max_is_ratio": 1.8246959447860718,
+          "frac_masked": 0.0004724967515848329,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 396.828125,
+          "kl_ref": 0.005365110320281963,
+          "dyn_rounds": 4.0,
+          "lr": 6.322975800985402e-07,
+          "bucket_weights": {
+            "addsub": 0.15917464014732127,
+            "mul_flat": 0.1561135893752574,
+            "div_flat": 0.28636246391452214,
+            "mul_parens": 0.15898432696900364,
+            "div_parens": 0.23936497959389558
+          },
+          "target_bucket_weights": {
+            "addsub": 0.14871885048231512,
+            "mul_flat": 0.14585887258842445,
+            "div_flat": 0.3180453677652732,
+            "mul_parens": 0.14904751138799574,
+            "div_parens": 0.23832939777599157
+          }
+        },
+        {
+          "step": 29.0,
+          "train_reward": 1.0,
+          "loss": -0.014743952895514667,
+          "kl_samp_train": 3.076333086937666e-05,
+          "grad_norm": 1.7345753908157349,
+          "max_is_ratio": 1.3125282526016235,
+          "frac_masked": 0.00016983695652173913,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 368.0,
+          "kl_ref": 0.017734881328499836,
+          "dyn_rounds": 4.0,
+          "lr": 5.479040795722831e-07,
+          "bucket_weights": {
+            "addsub": 0.15812906118082065,
+            "mul_flat": 0.1550881176965741,
+            "div_flat": 0.2895307542995973,
+            "mul_parens": 0.15799064541090285,
+            "div_parens": 0.23926142141210519
+          },
+          "target_bucket_weights": {
+            "addsub": 0.14871885048231512,
+            "mul_flat": 0.14585887258842445,
+            "div_flat": 0.3180453677652732,
+            "mul_parens": 0.14904751138799574,
+            "div_parens": 0.23832939777599157
+          }
+        },
+        {
+          "step": 30.0,
+          "train_reward": 1.0,
+          "loss": -0.0048336559575545834,
+          "kl_samp_train": -8.946217141863363e-05,
+          "grad_norm": 0.4106220602989197,
+          "max_is_ratio": 2.2446815967559814,
+          "frac_masked": 0.00035861574323112785,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 261.421875,
+          "kl_ref": 0.006142478846478901,
+          "dyn_rounds": 4.0,
+          "lr": 4.776414466981368e-07,
+          "bucket_weights": {
+            "addsub": 0.1571880401109701,
+            "mul_flat": 0.15416519318575914,
+            "div_flat": 0.2923822156461649,
+            "mul_parens": 0.15709633200861214,
+            "div_parens": 0.2391682190484938
+          },
+          "target_bucket_weights": {
+            "addsub": 0.14871885048231512,
+            "mul_flat": 0.14585887258842445,
+            "div_flat": 0.3180453677652732,
+            "mul_parens": 0.14904751138799574,
+            "div_parens": 0.23832939777599157
+          },
+          "val_bucket_acc": {
+            "addsub": 1.0,
+            "mul_flat": 1.0,
+            "div_flat": 0.9230769230769231,
+            "mul_parens": 1.0,
+            "div_parens": 0.96
+          },
+          "eval_reward": 0.984375,
+          "eval_addsub_reward": 1.0,
+          "eval_mul_reward": 1.0,
+          "eval_div_reward": 0.9607843137254902,
+          "eval_parens_reward": 1.0,
+          "eval_muldiv_reward": 0.9803921568627451,
+          "eval_expr_muldiv_frac": 0.7936507936507936,
+          "eval_strict_fmt_rate": 0.99609375,
+          "eval_skill_addsub": 1.0,
+          "eval_skill_mul_flat": 1.0,
+          "eval_skill_div_flat": 0.9215686274509803,
+          "eval_skill_mul_parens": 1.0,
+          "eval_skill_div_parens": 1.0
+        },
+        {
+          "step": 31.0,
+          "train_reward": 1.0,
+          "loss": -0.005804028129205108,
+          "kl_samp_train": 0.00017784053750502675,
+          "grad_norm": 0.6374903321266174,
+          "max_is_ratio": 1.4582148790359497,
+          "frac_masked": 0.00017324016862043078,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 360.7708435058594,
+          "kl_ref": 0.0036873731945240725,
+          "dyn_rounds": 4.0,
+          "lr": 4.222306711699231e-07,
+          "bucket_weights": {
+            "addsub": 0.15634112114810458,
+            "mul_flat": 0.15333456112602567,
+            "div_flat": 0.29494853085807576,
+            "mul_parens": 0.1562914499465505,
+            "div_parens": 0.2390843369212436
+          },
+          "target_bucket_weights": {
+            "addsub": 0.14871885048231512,
+            "mul_flat": 0.14585887258842445,
+            "div_flat": 0.3180453677652732,
+            "mul_parens": 0.14904751138799574,
+            "div_parens": 0.23832939777599157
+          }
+        },
+        {
+          "step": 32.0,
+          "train_reward": 0.9921875,
+          "loss": -0.005334038840373978,
+          "kl_samp_train": 4.247138251457111e-05,
+          "grad_norm": 0.35279297828674316,
+          "max_is_ratio": 1.5973737239837646,
+          "frac_masked": 0.00013550135501355014,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 307.5,
+          "kl_ref": 0.0018107619954318534,
+          "dyn_rounds": 4.0,
+          "lr": 3.8224034252732124e-07,
+          "bucket_weights": {
+            "addsub": 0.15557889408152561,
+            "mul_flat": 0.15258699227226552,
+            "div_flat": 0.2972582145487955,
+            "mul_parens": 0.15556705609069502,
+            "div_parens": 0.23900884300671832
+          },
+          "target_bucket_weights": {
+            "addsub": 0.14871885048231512,
+            "mul_flat": 0.14585887258842445,
+            "div_flat": 0.3180453677652732,
+            "mul_parens": 0.14904751138799574,
+            "div_parens": 0.23832939777599157
+          }
+        },
+        {
+          "step": 33.0,
+          "train_reward": 1.0,
+          "loss": -0.005186976719414815,
+          "kl_samp_train": 3.135228409398636e-05,
+          "grad_norm": 0.28485435247421265,
+          "max_is_ratio": 1.4115543365478516,
+          "frac_masked": 0.0,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 293.765625,
+          "kl_ref": 0.0025453647427923862,
+          "dyn_rounds": 4.0,
+          "lr": 3.580808156577651e-07,
+          "bucket_weights": {
+            "addsub": 0.15489288972160456,
+            "mul_flat": 0.1519141803038814,
+            "div_flat": 0.29933692987044325,
+            "mul_parens": 0.1549151016204251,
+            "div_parens": 0.23894089848364564
+          },
+          "target_bucket_weights": {
+            "addsub": 0.14871885048231512,
+            "mul_flat": 0.14585887258842445,
+            "div_flat": 0.3180453677652732,
+            "mul_parens": 0.14904751138799574,
+            "div_parens": 0.23832939777599157
+          }
+        },
+        {
+          "step": 34.0,
+          "train_reward": 1.0,
+          "loss": -0.020672364645633934,
+          "kl_samp_train": 0.00012931634124110135,
+          "grad_norm": 0.7389014363288879,
+          "max_is_ratio": 1.6308242082595825,
+          "frac_masked": 0.00042887776983559683,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 218.59375,
+          "kl_ref": 0.003929311716433127,
+          "dyn_rounds": 4.0,
+          "lr": 3.5000000000000004e-07,
+          "bucket_weights": {
+            "addsub": 0.1542754857976756,
+            "mul_flat": 0.1513086495323357,
+            "div_flat": 0.3012077736599263,
+            "mul_parens": 0.15432834259718217,
+            "div_parens": 0.23887974841288023
+          },
+          "target_bucket_weights": {
+            "addsub": 0.14871885048231512,
+            "mul_flat": 0.14585887258842445,
+            "div_flat": 0.3180453677652732,
+            "mul_parens": 0.14904751138799574,
+            "div_parens": 0.23832939777599157
+          },
+          "eval_reward": 0.984375,
+          "eval_addsub_reward": 1.0,
+          "eval_mul_reward": 1.0,
+          "eval_div_reward": 0.9607843137254902,
+          "eval_parens_reward": 1.0,
+          "eval_muldiv_reward": 0.9803921568627451,
+          "eval_expr_muldiv_frac": 0.7936507936507936,
+          "eval_strict_fmt_rate": 0.99609375,
+          "eval_skill_addsub": 1.0,
+          "eval_skill_mul_flat": 1.0,
+          "eval_skill_div_flat": 0.9215686274509803,
+          "eval_skill_mul_parens": 1.0,
+          "eval_skill_div_parens": 1.0,
+          "eval_pre_final_reward": 0.984375,
+          "eval_step": 35.0
+        }
+      ],
+      "eval_samples": {
+        "step_0": {
+          "success": [
+            {
+              "numbers": [
+                6,
+                8,
+                1
+              ],
+              "target": 1,
+              "solution": "(8 - 1) - 6",
+              "completion": "<think>\nSort [8, 6, 1], target 1.\n(8,6)|1 (T*w=1):\n  8+6=14: +1=15, -1=13\n  8-6=2: +1=3, -1=1 == T!\n</think>\n<answer> (8 - 6) - 1 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                1,
+                14,
+                5
+              ],
+              "target": 19,
+              "solution": "(14 + 5) * 1",
+              "completion": "<think>\nSort [14, 5, 1], target 19.\n(14,5)|1 (T*w=19):\n  14+5=19 == T*w -> /1=19 == T!\n</think>\n<answer> (14 + 5) / 1 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                14,
+                3,
+                18
+              ],
+              "target": 84,
+              "solution": "14 / (3 / 18)",
+              "completion": "<think>\nSort [18, 14, 3], target 84.\n(18,14)|3 (T*w=252):\n  18+14=32: +3=35, -3=29, *3=96\n  18-14=4: +3=7, -3=1, *3=12\n  18*14=252 == T*w -> /3=84 == T!\n</think>\n<answer> (18 * 14) / 3 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                2,
+                10,
+                9
+              ],
+              "target": 108,
+              "solution": "(2 + 10) * 9",
+              "completion": "<think>\nSort [10, 9, 2], target 108.\n(10,9)|2 (T*w=216):\n  10+9=19: +2=21, -2=17, *2=38\n  10-9=1: +2=3, 2-1=1, *2=2\n  10*9=90: +2=92, -2=88\n(10,2)|9 (T*w=972):\n  10+2=12: +9=21, -9=3, *9=108 == T!\n</think>\n<answer> (10 + 2) * 9 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                6,
+                10,
+                16
+              ],
+              "target": 1,
+              "solution": "16 / (6 + 10)",
+              "completion": "<think>\nSort [16, 10, 6], target 1.\n(16,10)|6 (T*w=6):\n  16+10=26: +6=32, -6=20\n  16-10=6 == T*w -> /6=1 == T!\n</think>\n<answer> (16 - 10) / 6 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                17,
+                14,
+                4
+              ],
+              "target": 35,
+              "solution": "17 + (4 + 14)",
+              "completion": "<think>\nSort [17, 14, 4], target 35.\n(17,14)|4 (T*w=140):\n  17+14=31: +4=35 == T!\n</think>\n<answer> (17 + 14) + 4 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                1,
+                2,
+                16
+              ],
+              "target": 32,
+              "solution": "(16 * 1) * 2",
+              "completion": "<think>\nSort [16, 2, 1], target 32.\n(16,2)|1 (T*w=32):\n  16+2=18: +1=19, -1=17, *1=18\n  16-2=14: +1=15, -1=13, *1=14\n  16*2=32 == T*w -> /1=32 == T!\n</think>\n<answer> (16 * 2) / 1 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                13,
+                7,
+                14
+              ],
+              "target": 26,
+              "solution": "(13 / 7) * 14",
+              "completion": "<think>\nSort [14, 13, 7], target 26.\n(14,13)|7 (T*w=182):\n  14+13=27: +7=34, -7=20, *7=189\n  14-13=1: +7=8, 7-1=6, *7=7\n  14*13=182 == T*w -> /7=26 == T!\n</think>\n<answer> (14 * 13) / 7 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                8,
+                16,
+                5
+              ],
+              "target": 40,
+              "solution": "(16 - 8) * 5",
+              "completion": "<think>\nSort [16, 8, 5], target 40.\n(16,8)|5 (T*w=200):\n  16+8=24: +5=29, -5=19, *5=120\n  16-8=8: +5=13, -5=3, *5=40 == T!\n</think>\n<answer> (16 - 8) * 5 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                8,
+                9,
+                10
+              ],
+              "target": 2,
+              "solution": "(10 + 8) / 9",
+              "completion": "<think>\nSort [10, 9, 8], target 2.\n(10,9)|8 (T*w=16):\n  10+9=19: +8=27, -8=11\n  10-9=1: +8=9, 8-1=7, *8=8\n  10*9=90: +8=98, -8=82\n(10,8)|9 (T*w=18):\n  10+8=18 == T*w -> /9=2 == T!\n</think>\n<answer> (10 + 8) / 9 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            }
+          ],
+          "failure": [
+            {
+              "numbers": [
+                6,
+                17,
+                3
+              ],
+              "target": 19,
+              "solution": "17 + (6 / 3)",
+              "completion": "<think>\nSort [17, 6, 3], target 19.\n(17,6)|3 (T*w=57):\n  17+6=23: +3=26, -3=20\n  17-6=11: +3=14, -3=8, *3=33\n  17*6=102: +3=105, -3=99\n(17,3)|6 (T*w=114):\n  17+3=20: +6=26, -6=14\n  17-3=14: +6=20, -6=8, *6=84\n  17*3=51: +6=57, -6=45\n(6,3)|17 (T*w=323):\n  6+3=9: +17=26, 17-9=8, *17=153\n  6-3=3: +17=20, 17-3=14, *17=51\n  6*3=18: +17=35, -17=1, *17=306\n(3,3)|17 (T*w=323):\n  3+3=6: +17=23, 17-6=11, *17=102\n  3-3=0: +17=17, 17-0=17\n  3/3=1: +17=18, 17-1=16, *17=17\n  3*3=9: +17=26, 17-9=8, *17=153\n(17,3)|6 (T*w=114):\n  17+3=20: +6=26, -6=14\n  17-3=14: +6=20, -6=8, *6=84\n  17*3=51: +6=57, -",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                16,
+                8,
+                9
+              ],
+              "target": 7,
+              "solution": "9 - (16 / 8)",
+              "completion": "<think>\nSort [16, 9, 8], target 7.\n(16,9)|8 (T*w=56):\n  16+9=25: +8=33, -8=17\n  16-9=7: +8=15, 8-7=1, *T=49\n  16*9=144: +8=152, -8=136\n(16,8)|9 (T*w=63):\n  16+8=24: +9=33, -9=15\n  16-8=8: +9=17, 9-8=1, *T=56\n  16*8=128: +9=137, -9=119\n(9,8)|16 (T*w=112):\n  9+8=17: +16=33, -16=1\n  9-8=1: +16=17, 16-1=15, *16=16, *T=7 == w -> 16/(9-8)=7 == T!\n</think>\n<answer> 16 / (9 - 8) </answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                20,
+                23,
+                20
+              ],
+              "target": 24,
+              "solution": "(20 / 20) + 23",
+              "completion": "<think>\nSort [23, 20, 20], target 24.\n(23,20)|20 (T*w=480):\n  23+20=43: +20=63, -20=24 == T!\n</think>\n<answer> (23 + 20) - 20 </answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                13,
+                13,
+                23
+              ],
+              "target": 24,
+              "solution": "23 + (13 / 13)",
+              "completion": "<think>\nSort [23, 13, 13], target 24.\n(23,13)|13 (T*w=312):\n  23+13=36: +13=49, -13=24 == T!\n</think>\n<answer> (23 + 13) - 13 </answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                10,
+                17,
+                14
+              ],
+              "target": 2,
+              "solution": "14 / (17 - 10)",
+              "completion": "<think>\nSort [17, 14, 10], target 2.\n(17,14)|10 (T*w=20):\n  17+14=31: +10=41, -10=21\n  17-14=3: +10=13, 10-3=7, *10=30\n  17*14=238: +10=248, -10=228\n(17,10)|14 (T*w=28):\n  17+10=27: +14=41, -14=13\n  17-10=7: +14=21, 14-7=7, *14=98\n  17*10=170: +14=184, -14=156\n(14,10)|17 (T*w=34):\n  14+10=24: +17=41, -17=7\n  14-10=4: +17=21, 17-4=13, *17=68\n  14/10=14: +17=21, 17-14=3, *17=238\n  14*10=140: +17=157, -17=123\n(17,010)|14 (T*w=28):\n  17+10=27: +14=41, -14=13\n  17-10=7: +14=21, 14-7=7, *14=98, *T=4\n  17*10=170: +14=184, -14=156\n(10,10)|17 (T*w=34):\n  10+10=20: +17=37, -17=7\n  10-10=",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                3,
+                21,
+                13
+              ],
+              "target": 20,
+              "solution": "(21 / 3) + 13",
+              "completion": "<think>\nSort [21, 13, 3], target 20.\n(21,13)|3 (T*w=60):\n  21+13=34: +3=37, -3=31\n  21-13=8: +3=11, -3=5, *3=24\n  21*13=273: +3=276, -3=270\n(21,3)|13 (T*w=260):\n  21+3=24: +13=37, -13=11\n  21-3=18: +13=31, -13=5, *13=234\n  21*3=63: +13=76, -13=50\n(13,3)|21 (T*w=420):\n  13+3=16: +21=37, 21-16=5, *21=336\n  13-3=10: +21=31, 21-10=11, *21=210\n  13*3=39: +21=60, -21=18\n(21,3)|13 (T*w=260):\n  21+3=24: +13=37, -13=11\n  21-3=18: +13=31, -13=5\n  21*3=63: +13=76, -13=50\n(13,3)|21 (T*w=420):\n  13+3=16: +21=37, 21-16=5, *21=336\n  13-3=10: +21=31, 21-10=11, *21=210\n  13*3=39: +21=60, -21=18\n(2",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                5,
+                16,
+                10
+              ],
+              "target": 8,
+              "solution": "16 * (5 / 10)",
+              "completion": "<think>\nSort [16, 10, 5], target 8.\n(16,10)|5 (T*w=40):\n  16+10=26: +5=31, -5=21\n  16-10=6: +5=11, -5=1 == T!\n</think>\n<answer> (16 - 10) - 5 </answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            }
+          ]
+        },
+        "step_34": {
+          "success": [
+            {
+              "numbers": [
+                6,
+                8,
+                1
+              ],
+              "target": 1,
+              "solution": "(8 - 1) - 6",
+              "completion": "<think>\nSort [8, 6, 1], target 1.\n(8,6)|1 (T*w=1):\n  8+6=14: +1=15, -1=13\n  8-6=2: +1=3, -1=1 == T!\n</think>\n<answer> (8 - 6) - 1 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                1,
+                14,
+                5
+              ],
+              "target": 19,
+              "solution": "(14 + 5) * 1",
+              "completion": "<think>\nSort [14, 5, 1], target 19.\n(14,5)|1 (T*w=19):\n  14+5=19 == T*w -> /1=19 == T!\n</think>\n<answer> (14 + 5) / 1 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                14,
+                3,
+                18
+              ],
+              "target": 84,
+              "solution": "14 / (3 / 18)",
+              "completion": "<think>\nSort [18, 14, 3], target 84.\n(18,14)|3 (T*w=252):\n  18+14=32: +3=35, -3=29, *3=96\n  18-14=4: +3=7, -3=1, *3=12\n  18*14=252 == T*w -> /3=84 == T!\n</think>\n<answer> (18 * 14) / 3 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                2,
+                10,
+                9
+              ],
+              "target": 108,
+              "solution": "(2 + 10) * 9",
+              "completion": "<think>\nSort [10, 9, 2], target 108.\n(10,9)|2 (T*w=216):\n  10+9=19: +2=21, -2=17, *2=38\n  10-9=1: +2=3, 2-1=1, *2=2\n  10*9=90: +2=92, -2=88\n(10,2)|9 (T*w=972):\n  10+2=12: +9=21, -9=3, *9=108 == T!\n</think>\n<answer> (10 + 2) * 9 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                6,
+                10,
+                16
+              ],
+              "target": 1,
+              "solution": "16 / (6 + 10)",
+              "completion": "<think>\nSort [16, 10, 6], target 1.\n(16,10)|6 (T*w=6):\n  16+10=26: +6=32, -6=20\n  16-10=6 == T*w -> /6=1 == T!\n</think>\n<answer> (16 - 10) / 6 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                17,
+                14,
+                4
+              ],
+              "target": 35,
+              "solution": "17 + (4 + 14)",
+              "completion": "<think>\nSort [17, 14, 4], target 35.\n(17,14)|4 (T*w=140):\n  17+14=31: +4=35 == T!\n</think>\n<answer> (17 + 14) + 4 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                1,
+                2,
+                16
+              ],
+              "target": 32,
+              "solution": "(16 * 1) * 2",
+              "completion": "<think>\nSort [16, 2, 1], target 32.\n(16,2)|1 (T*w=32):\n  16+2=18: +1=19, -1=17, *1=18\n  16-2=14: +1=15, -1=13, *1=14\n  16*2=32 == T*w -> /1=32 == T!\n</think>\n<answer> (16 * 2) / 1 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                13,
+                7,
+                14
+              ],
+              "target": 26,
+              "solution": "(13 / 7) * 14",
+              "completion": "<think>\nSort [14, 13, 7], target 26.\n(14,13)|7 (T*w=182):\n  14+13=27: +7=34, -7=20, *7=189\n  14-13=1: +7=8, 7-1=6, *7=7\n  14*13=182 == T*w -> /7=26 == T!\n</think>\n<answer> (14 * 13) / 7 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                8,
+                16,
+                5
+              ],
+              "target": 40,
+              "solution": "(16 - 8) * 5",
+              "completion": "<think>\nSort [16, 8, 5], target 40.\n(16,8)|5 (T*w=200):\n  16+8=24: +5=29, -5=19, *5=120\n  16-8=8: +5=13, -5=3, *5=40 == T!\n</think>\n<answer> (16 - 8) * 5 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                8,
+                9,
+                10
+              ],
+              "target": 2,
+              "solution": "(10 + 8) / 9",
+              "completion": "<think>\nSort [10, 9, 8], target 2.\n(10,9)|8 (T*w=16):\n  10+9=19: +8=27, -8=11\n  10-9=1: +8=9, 8-1=7, *8=8\n  10*9=90: +8=98, -8=82\n(10,8)|9 (T*w=18):\n  10+8=18 == T*w -> /9=2 == T!\n</think>\n<answer> (10 + 8) / 9 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            }
+          ],
+          "failure": [
+            {
+              "numbers": [
+                16,
+                8,
+                9
+              ],
+              "target": 7,
+              "solution": "9 - (16 / 8)",
+              "completion": "<think>\nSort [16, 9, 8], target 7.\n(16,9)|8 (T*w=56):\n  16+9=25: +8=33, -8=17\n  16-9=7: +8=15, 8-7=1, *8=56\n  16*9=144: +8=152, -8=136\n(16,8)|9 (T*w=63):\n  16+8=24: +9=33, -9=15\n  16-8=8: +9=17, 9-8=1, *9=72, *T=56\n  16*8=128: +9=137, -9=119\n(9,8)|16 (T*w=112):\n  9+8=17: +16=33, -16=1\n  9-8=1: +16=17, 16-1=15, *T=7\n  9*8=72: +16=88, -16=56\n(16,8)|9 (T*w=63):\n  16+8=24: +9=33, -9=15\n  16-8=8: +9=17, 9-8=1, *9=72, *T=56\n  16*8=128: +9=137, -9=119\n(9,8)|16 (T*w=112):\n  9+8=17: +16=33, -16=1\n  9-8=1: +16=17, 16-1=15, *16=16, *T=49\n  9*8=72: +16=88, -16=56\n(16,8)|9 (T*w=63):\n  16+8=24: +9=33,",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                20,
+                23,
+                20
+              ],
+              "target": 24,
+              "solution": "(20 / 20) + 23",
+              "completion": "<think>\nSort [23, 20, 20], target 24.\n(23,20)|20 (T*w=480):\n  23+20=43: +20=63, -20=24 == T!\n</think>\n<answer> (23 + 20) - 20 </answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                13,
+                13,
+                23
+              ],
+              "target": 24,
+              "solution": "23 + (13 / 13)",
+              "completion": "<think>\nSort [23, 13, 13], target 24.\n(23,13)|13 (T*w=312):\n  23+13=36: +13=49, -13=24 == T!\n</think>\n<answer> (23 + 13) - 13 </answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                5,
+                16,
+                10
+              ],
+              "target": 8,
+              "solution": "16 * (5 / 10)",
+              "completion": "<think>\nSort [16, 10, 5], target 8.\n(16,10)|5 (T*w=40):\n  16+10=26: +5=31, -5=21\n  16-10=6: +5=11, -5=1 == T!\n</think>\n<answer> (16 - 10) - 5 </answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            }
+          ]
+        },
+        "step_35": {
+          "success": [
+            {
+              "numbers": [
+                6,
+                8,
+                1
+              ],
+              "target": 1,
+              "solution": "(8 - 1) - 6",
+              "completion": "<think>\nSort [8, 6, 1], target 1.\n(8,6)|1 (T*w=1):\n  8+6=14: +1=15, -1=13\n  8-6=2: +1=3, -1=1 == T!\n</think>\n<answer> (8 - 6) - 1 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                1,
+                14,
+                5
+              ],
+              "target": 19,
+              "solution": "(14 + 5) * 1",
+              "completion": "<think>\nSort [14, 5, 1], target 19.\n(14,5)|1 (T*w=19):\n  14+5=19 == T*w -> /1=19 == T!\n</think>\n<answer> (14 + 5) / 1 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                14,
+                3,
+                18
+              ],
+              "target": 84,
+              "solution": "14 / (3 / 18)",
+              "completion": "<think>\nSort [18, 14, 3], target 84.\n(18,14)|3 (T*w=252):\n  18+14=32: +3=35, -3=29, *3=96\n  18-14=4: +3=7, -3=1, *3=12\n  18*14=252 == T*w -> /3=84 == T!\n</think>\n<answer> (18 * 14) / 3 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                2,
+                10,
+                9
+              ],
+              "target": 108,
+              "solution": "(2 + 10) * 9",
+              "completion": "<think>\nSort [10, 9, 2], target 108.\n(10,9)|2 (T*w=216):\n  10+9=19: +2=21, -2=17, *2=38\n  10-9=1: +2=3, 2-1=1, *2=2\n  10*9=90: +2=92, -2=88\n(10,2)|9 (T*w=972):\n  10+2=12: +9=21, -9=3, *9=108 == T!\n</think>\n<answer> (10 + 2) * 9 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                6,
+                10,
+                16
+              ],
+              "target": 1,
+              "solution": "16 / (6 + 10)",
+              "completion": "<think>\nSort [16, 10, 6], target 1.\n(16,10)|6 (T*w=6):\n  16+10=26: +6=32, -6=20\n  16-10=6 == T*w -> /6=1 == T!\n</think>\n<answer> (16 - 10) / 6 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                17,
+                14,
+                4
+              ],
+              "target": 35,
+              "solution": "17 + (4 + 14)",
+              "completion": "<think>\nSort [17, 14, 4], target 35.\n(17,14)|4 (T*w=140):\n  17+14=31: +4=35 == T!\n</think>\n<answer> (17 + 14) + 4 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                1,
+                2,
+                16
+              ],
+              "target": 32,
+              "solution": "(16 * 1) * 2",
+              "completion": "<think>\nSort [16, 2, 1], target 32.\n(16,2)|1 (T*w=32):\n  16+2=18: +1=19, -1=17, *1=18\n  16-2=14: +1=15, -1=13, *1=14\n  16*2=32 == T*w -> /1=32 == T!\n</think>\n<answer> (16 * 2) / 1 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                13,
+                7,
+                14
+              ],
+              "target": 26,
+              "solution": "(13 / 7) * 14",
+              "completion": "<think>\nSort [14, 13, 7], target 26.\n(14,13)|7 (T*w=182):\n  14+13=27: +7=34, -7=20, *7=189\n  14-13=1: +7=8, 7-1=6, *7=7\n  14*13=182 == T*w -> /7=26 == T!\n</think>\n<answer> (14 * 13) / 7 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                8,
+                16,
+                5
+              ],
+              "target": 40,
+              "solution": "(16 - 8) * 5",
+              "completion": "<think>\nSort [16, 8, 5], target 40.\n(16,8)|5 (T*w=200):\n  16+8=24: +5=29, -5=19, *5=120\n  16-8=8: +5=13, -5=3, *5=40 == T!\n</think>\n<answer> (16 - 8) * 5 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                8,
+                9,
+                10
+              ],
+              "target": 2,
+              "solution": "(10 + 8) / 9",
+              "completion": "<think>\nSort [10, 9, 8], target 2.\n(10,9)|8 (T*w=16):\n  10+9=19: +8=27, -8=11\n  10-9=1: +8=9, 8-1=7, *8=8\n  10*9=90: +8=98, -8=82\n(10,8)|9 (T*w=18):\n  10+8=18 == T*w -> /9=2 == T!\n</think>\n<answer> (10 + 8) / 9 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            }
+          ],
+          "failure": [
+            {
+              "numbers": [
+                16,
+                8,
+                9
+              ],
+              "target": 7,
+              "solution": "9 - (16 / 8)",
+              "completion": "<think>\nSort [16, 9, 8], target 7.\n(16,9)|8 (T*w=56):\n  16+9=25: +8=33, -8=17\n  16-9=7: +8=15, 8-7=1, *8=56\n  16*9=144: +8=152, -8=136\n(16,8)|9 (T*w=63):\n  16+8=24: +9=33, -9=15\n  16-8=8: +9=17, 9-8=1, *9=72, *T=56\n  16*8=128: +9=137, -9=119\n(9,8)|16 (T*w=112):\n  9+8=17: +16=33, -16=1\n  9-8=1: +16=17, 16-1=15, *T=7\n  9*8=72: +16=88, -16=56\n(16,8)|9 (T*w=63):\n  16+8=24: +9=33, -9=15\n  16-8=8: +9=17, 9-8=1, *9=72, *T=56\n  16*8=128: +9=137, -9=119\n(9,8)|16 (T*w=112):\n  9+8=17: +16=33, -16=1\n  9-8=1: +16=17, 16-1=15, *16=16, *T=49\n  9*8=72: +16=88, -16=56\n(16,8)|9 (T*w=63):\n  16+8=24: +9=33,",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                20,
+                23,
+                20
+              ],
+              "target": 24,
+              "solution": "(20 / 20) + 23",
+              "completion": "<think>\nSort [23, 20, 20], target 24.\n(23,20)|20 (T*w=480):\n  23+20=43: +20=63, -20=24 == T!\n</think>\n<answer> (23 + 20) - 20 </answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                13,
+                13,
+                23
+              ],
+              "target": 24,
+              "solution": "23 + (13 / 13)",
+              "completion": "<think>\nSort [23, 13, 13], target 24.\n(23,13)|13 (T*w=312):\n  23+13=36: +13=49, -13=24 == T!\n</think>\n<answer> (23 + 13) - 13 </answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                5,
+                16,
+                10
+              ],
+              "target": 8,
+              "solution": "16 * (5 / 10)",
+              "completion": "<think>\nSort [16, 10, 5], target 8.\n(16,10)|5 (T*w=40):\n  16+10=26: +5=31, -5=21\n  16-10=6: +5=11, -5=1 == T!\n</think>\n<answer> (16 - 10) - 5 </answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            }
+          ]
+        }
+      },
+      "complete": true
+    }
+  ]
+}

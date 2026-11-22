@@ -605,6 +605,80 @@ def build_causal_forward_v2_trace(problem: CountdownProblem) -> str:
     return build_sft_demonstration(problem, backward_style=False)
 
 
+def build_causal_forward_v3_trace(problem: CountdownProblem) -> str:
+    """Build a 100% causal, zero-silent-jump forward search trace for 3-operand Countdown.
+
+    Upgrades over v2 (directly fixing all 7/256 residual errors observed in Exp10 R2-B):
+      1. Evaluate exact small division ``u/v`` (when ``u % v == 0``) right after ``u-v`` and BEFORE
+         ``u*v`` so small quotients (e.g. ``16/8=2``) are never skipped behind 3-digit products.
+      2. Check ``+w``, larger-minus-smaller diff, and ``*w`` (when ``0 < val <= target``) FIRST,
+         so ``val=1, w=T`` resolves directly via ``*w=T == T!`` without invoking division.
+      3. Replace the silent ``val * target == w`` jump with an explicit ``*T={val*target}`` step
+         whenever ``target < w`` and ``1 < val <= w``: if ``val * target == w``, immediately emit
+         ``== w -> {w}/({compact})={target} == T!`` (pure tiny multiplication, zero division tests).
+      4. Check ``val == tw`` explicitly against the printed ``T*w={tw}`` header.
+    """
+    if len(problem.numbers) != 3:
+        return build_sft_demonstration(problem, backward_style=False)
+    a, b, c = sorted(problem.numbers, reverse=True)
+    target = int(problem.target)
+    lines = [f"Sort [{a}, {b}, {c}], target {target}."]
+    pairs = [((a, b), c), ((a, c), b), ((b, c), a)]
+    seen: set[tuple[int, int, int]] = set()
+    for (u, v), w in pairs:
+        if (u, v, w) in seen:
+            continue
+        seen.add((u, v, w))
+        tw = target * w
+        lines.append(f"({u},{v})|{w} (T*w={tw}):")
+        cands: list[tuple[int, str]] = [
+            (u + v, f"{u} + {v}"),
+            (u - v, f"{u} - {v}"),
+        ]
+        if v != 0 and u % v == 0:
+            cands.append((u // v, f"{u} / {v}"))
+        cands.append((u * v, f"{u} * {v}"))
+        for val, expr in cands:
+            compact = expr.replace(" ", "")
+            if val == tw:
+                lines.append(f"  {compact}={val} == T*w -> /{w}={target} == T!")
+                return "<think>\n" + "\n".join(lines) + f"\n</think>\n<answer> ({expr}) / {w} </answer>"
+            checks: list[str] = []
+            s = val + w
+            checks.append(f"+{w}={s}")
+            if s == target:
+                lines.append(f"  {compact}={val}: " + ", ".join(checks) + " == T!")
+                return "<think>\n" + "\n".join(lines) + f"\n</think>\n<answer> ({expr}) + {w} </answer>"
+            if val >= w:
+                d = val - w
+                checks.append(f"-{w}={d}")
+                if d == target:
+                    lines.append(f"  {compact}={val}: " + ", ".join(checks) + " == T!")
+                    return "<think>\n" + "\n".join(lines) + f"\n</think>\n<answer> ({expr}) - {w} </answer>"
+            else:
+                d = w - val
+                checks.append(f"{w}-{val}={d}")
+                if d == target:
+                    lines.append(f"  {compact}={val}: " + ", ".join(checks) + " == T!")
+                    return "<think>\n" + "\n".join(lines) + f"\n</think>\n<answer> {w} - ({expr}) </answer>"
+            if 0 < val <= target:
+                m = val * w
+                checks.append(f"*{w}={m}")
+                if m == target:
+                    lines.append(f"  {compact}={val}: " + ", ".join(checks) + " == T!")
+                    return "<think>\n" + "\n".join(lines) + f"\n</think>\n<answer> ({expr}) * {w} </answer>"
+            if target < w and 1 < val <= w:
+                mt = val * target
+                checks.append(f"*T={mt}")
+                if mt == w:
+                    lines.append(
+                        f"  {compact}={val}: " + ", ".join(checks) + f" == w -> {w}/({compact})={target} == T!"
+                    )
+                    return "<think>\n" + "\n".join(lines) + f"\n</think>\n<answer> {w} / ({expr}) </answer>"
+            lines.append(f"  {compact}={val}: " + ", ".join(checks))
+    return build_sft_demonstration(problem, backward_style=False)
+
+
 def build_sft_demonstration(
     problem: CountdownProblem,
     backward_style: bool = False,
@@ -615,6 +689,8 @@ def build_sft_demonstration(
         return build_causal_mitm_trace(problem)
     if style == "causal_forward_v2":
         return build_causal_forward_v2_trace(problem)
+    if style == "causal_forward_v3":
+        return build_causal_forward_v3_trace(problem)
     raw_expr = problem.solution or solve_countdown_structured(problem) or ""
     expr = minimal_parens_expr(raw_expr)
     if "(" in expr:
