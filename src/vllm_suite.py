@@ -61,10 +61,15 @@ class VariantConfig:
     kl_beta: float = 0.0
     entropy_coef: float = 0.0
     dynamic_sampling: bool = False
+    dynamic_max_rounds: int | None = None
     muldiv_frac: float = 0.0
     sft_steps: int = 0
     sft_lr: float = 1e-5
     sft_backward_style: bool = False
+    sft_style: str = "default"  # "default" | "causal_mitm"
+    sft_batch_size: int = 8
+    sft_micro_batch_size: int = 8
+    sft_uniform: bool = False
     sft_anchor_ref: bool = False
     optimizer_kind: str = "sgd"
     lr: float | None = None
@@ -166,6 +171,78 @@ def load_weights_into_vllm(llm: LLM, weights: list[tuple[str, Tensor]]) -> None:
         llm.reset_prefix_cache()
 
 
+def _unpack_vllm_outputs(
+    prompt_id_lists: list[list[int]],
+    tok_seqs: list[list[int]],
+    lp_seqs: list[list[Any]],
+    texts: list[str],
+    pad_id: int,
+    topk: int,
+    need_topk: bool,
+    device: torch.device,
+) -> dict[str, Tensor | list[str]]:
+    """Unpack selected vLLM token sequences and top-k logprobs into padded device tensors."""
+    p_ids, p_mask = _pad_prompt_ids(prompt_id_lists, pad_id, device)
+    max_gen_len = max((len(s) for s in tok_seqs), default=1)
+    max_gen_len = max(max_gen_len, 1)
+    batch_size = len(tok_seqs)
+
+    gen_tokens_np = np.full((batch_size, max_gen_len), pad_id, dtype=np.int64)
+    loss_mask_np = np.zeros((batch_size, max_gen_len), dtype=bool)
+    samp_token_logp_np = np.zeros((batch_size, max_gen_len), dtype=np.float32)
+    head_width = topk if need_topk else 1
+    samp_topk_logp_np = np.full((batch_size, max_gen_len, head_width), -30.0, dtype=np.float32)
+    topk_ids_np = np.zeros((batch_size, max_gen_len, head_width), dtype=np.int64)
+
+    for i, (toks, lp_list) in enumerate(zip(tok_seqs, lp_seqs)):
+        row_len = len(toks)
+        if row_len == 0:
+            continue
+        gen_tokens_np[i, :row_len] = toks
+        loss_mask_np[i, :row_len] = True
+        for t, tid in enumerate(toks):
+            if t >= len(lp_list) or not lp_list[t]:
+                continue
+            step_dict = lp_list[t]
+            tok_entry = step_dict.get(tid)
+            if tok_entry is not None:
+                samp_token_logp_np[i, t] = float(tok_entry.logprob)
+            else:
+                samp_token_logp_np[i, t] = float(min(v.logprob for v in step_dict.values()))
+
+            if not need_topk:
+                continue
+
+            m_raw = len(step_dict)
+            if m_raw == 0:
+                continue
+            if m_raw <= topk:
+                ids_arr = list(step_dict.keys())
+                lps_arr = [v.logprob for v in step_dict.values()]
+                m = m_raw
+            else:
+                items = sorted(step_dict.items(), key=lambda kv: kv[1].logprob, reverse=True)[:topk]
+                ids_arr = [k for k, _ in items]
+                lps_arr = [v.logprob for _, v in items]
+                m = len(items)
+            topk_ids_np[i, t, :m] = ids_arr
+            samp_topk_logp_np[i, t, :m] = lps_arr
+            if m < topk:
+                topk_ids_np[i, t, m:] = ids_arr[-1]
+                samp_topk_logp_np[i, t, m:] = -30.0
+
+    return {
+        "prompt_ids": p_ids,
+        "prompt_mask": p_mask,
+        "gen_tokens": torch.from_numpy(gen_tokens_np).to(device),
+        "loss_mask": torch.from_numpy(loss_mask_np).to(device),
+        "samp_token_logp": torch.from_numpy(samp_token_logp_np).to(device),
+        "samp_topk_logp": torch.from_numpy(samp_topk_logp_np).to(device),
+        "topk_ids": torch.from_numpy(topk_ids_np).to(device),
+        "texts": texts,
+    }
+
+
 def vllm_sample_rollouts(
     llm: LLM,
     problems: list[CountdownProblem],
@@ -177,15 +254,15 @@ def vllm_sample_rollouts(
     seed: int | None = None,
     need_topk: bool = True,
     stop_strings: tuple[str, ...] | list[str] | None = None,
-) -> dict[str, Tensor | list[str]]:
-    """Generate rollouts through real vLLM PagedAttention/FlashInfer and unpack logprobs.
+    defer_unpack: bool = False,
+) -> dict[str, Any]:
+    """Generate rollouts through real vLLM PagedAttention/FlashInfer and optionally unpack logprobs.
 
-    Uses preallocated CPU NumPy buffers and requests logprobs=1 when ``need_topk=False``
-    to avoid per-token CUDA tensor allocations and 128-way Python sorting overhead.
+    When ``defer_unpack=True``, skips CPU top-k logprob unpacking until dynamic sampling selects
+    non-zero-variance groups, avoiding wasted CPU work on discarded candidate rounds.
     """
     prompt_id_lists = build_prompt_ids_list(problems, tokenizer)
     pad_id = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id
-    p_ids, p_mask = _pad_prompt_ids(prompt_id_lists, pad_id, device)
 
     # One SamplingParams per request with a distinct seed: a single shared seed makes
     # vLLM return identical completions for the group_size copies of each prompt,
@@ -213,62 +290,25 @@ def vllm_sample_rollouts(
 
     tok_seqs = [list(req.outputs[0].token_ids) for req in outputs]
     lp_seqs = [req.outputs[0].logprobs or [] for req in outputs]
-    max_gen_len = max((len(s) for s in tok_seqs), default=1)
-    max_gen_len = max(max_gen_len, 1)
-    batch_size = len(problems)
-
-    gen_tokens_np = np.full((batch_size, max_gen_len), pad_id, dtype=np.int64)
-    loss_mask_np = np.zeros((batch_size, max_gen_len), dtype=bool)
-    samp_token_logp_np = np.zeros((batch_size, max_gen_len), dtype=np.float32)
-    head_width = topk if need_topk else 1
-    samp_topk_logp_np = np.full((batch_size, max_gen_len, head_width), -30.0, dtype=np.float32)
-    topk_ids_np = np.zeros((batch_size, max_gen_len, head_width), dtype=np.int64)
-    texts: list[str] = []
-
-    for i, (toks, lp_list) in enumerate(zip(tok_seqs, lp_seqs)):
-        texts.append(tokenizer.decode(toks, skip_special_tokens=True))
-        row_len = len(toks)
-        if row_len == 0:
-            continue
-        gen_tokens_np[i, :row_len] = toks
-        loss_mask_np[i, :row_len] = True
-        for t, tid in enumerate(toks):
-            if t >= len(lp_list) or not lp_list[t]:
-                continue
-            step_dict = lp_list[t]
-            tok_entry = step_dict.get(tid)
-            if tok_entry is not None:
-                samp_token_logp_np[i, t] = float(tok_entry.logprob)
-            else:
-                samp_token_logp_np[i, t] = float(min(v.logprob for v in step_dict.values()))
-
-            if not need_topk:
-                continue
-
-            if len(step_dict) <= topk:
-                items = list(step_dict.items())
-            else:
-                items = sorted(step_dict.items(), key=lambda kv: kv[1].logprob, reverse=True)[:topk]
-            m = len(items)
-            if m > 0:
-                ids_arr = [int(k) for k, _ in items]
-                lps_arr = [float(v.logprob) for _, v in items]
-                topk_ids_np[i, t, :m] = ids_arr
-                samp_topk_logp_np[i, t, :m] = lps_arr
-                if m < topk:
-                    topk_ids_np[i, t, m:] = ids_arr[-1]
-                    samp_topk_logp_np[i, t, m:] = -30.0
-
-    return {
-        "prompt_ids": p_ids,
-        "prompt_mask": p_mask,
-        "gen_tokens": torch.from_numpy(gen_tokens_np).to(device),
-        "loss_mask": torch.from_numpy(loss_mask_np).to(device),
-        "samp_token_logp": torch.from_numpy(samp_token_logp_np).to(device),
-        "samp_topk_logp": torch.from_numpy(samp_topk_logp_np).to(device),
-        "topk_ids": torch.from_numpy(topk_ids_np).to(device),
-        "texts": texts,
-    }
+    texts = [tokenizer.decode(toks, skip_special_tokens=True) for toks in tok_seqs]
+    if defer_unpack:
+        return {
+            "prompt_id_lists": prompt_id_lists,
+            "tok_seqs": tok_seqs,
+            "lp_seqs": lp_seqs,
+            "texts": texts,
+            "tok_lens": [len(s) for s in tok_seqs],
+        }
+    return _unpack_vllm_outputs(
+        prompt_id_lists=prompt_id_lists,
+        tok_seqs=tok_seqs,
+        lp_seqs=lp_seqs,
+        texts=texts,
+        pad_id=pad_id,
+        topk=topk,
+        need_topk=need_topk,
+        device=device,
+    )
 
 
 def _summarize_eval_metrics(
@@ -571,22 +611,50 @@ def _run_sft_warmstart(
     log_prefix: str,
     label: str,
     batch_size: int = 8,
+    micro_batch_size: int = 8,
     lr: float = 1e-5,
     exclude_sigs: set[tuple[tuple[int, ...], int]] | None = None,
     backward_style: bool = False,
+    style: str = "default",
+    uniform_data: bool = False,
 ) -> float:
-    """Warm-start weights on balanced minimal-parens Countdown CoT demos before RL."""
-    sft_pool = build_balanced_dataset(
-        max(512, sft_steps * batch_size * 2),
-        seed=args.seed + 5000,
-        num_operands=args.num_operands,
-        max_number=args.max_number,
-        max_target=args.max_target,
-        exclude_sigs=exclude_sigs,
-    )
+    """Warm-start weights on strictly-disjoint Countdown CoT demos before RL."""
+    pool_size = max(512, sft_steps * batch_size) if (sft_steps * batch_size) >= 1024 else max(512, sft_steps * batch_size * 2)
+    if uniform_data:
+        sft_pool = build_uniform_dataset(
+            pool_size,
+            seed=args.seed + 5000,
+            num_operands=args.num_operands,
+            max_number=args.max_number,
+            max_target=args.max_target,
+            exclude_sigs=exclude_sigs,
+        )
+    else:
+        sft_pool = build_balanced_dataset(
+            pool_size,
+            seed=args.seed + 5000,
+            num_operands=args.num_operands,
+            max_number=args.max_number,
+            max_target=args.max_target,
+            exclude_sigs=exclude_sigs,
+        )
+    if exclude_sigs:
+        sft_sigs = {(tuple(sorted(p.numbers)), p.target) for p in sft_pool}
+        assert len(sft_sigs & exclude_sigs) == 0, "Leakage between SFT warmstart pool and eval/val sets!"
+
     pad_id = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id
     eos_id = tokenizer.eos_token_id if tokenizer.eos_token_id is not None else pad_id
     opt = torch.optim.AdamW(trainer.parameters(), lr=lr, weight_decay=0.0)
+    mb_sz = max(1, min(int(micro_batch_size), int(batch_size)))
+    use_cosine_sft = style in ("causal_mitm", "causal_forward_v2")
+    sched = (
+        torch.optim.lr_scheduler.LambdaLR(
+            opt,
+            lr_lambda=lambda s: 0.15 + 0.85 * 0.5 * (1.0 + math.cos(math.pi * min(1.0, s / max(1, sft_steps)))),
+        )
+        if use_cosine_sft
+        else None
+    )
     last_loss = 0.0
     trainer.train()
 
@@ -595,7 +663,7 @@ def _run_sft_warmstart(
         seqs: list[list[int]] = []
         lbls: list[list[int]] = []
         for p in probs:
-            demo = build_sft_demonstration(p, backward_style=backward_style) or ""
+            demo = build_sft_demonstration(p, backward_style=backward_style, style=style) or ""
             msgs = format_messages(p)
             p_ids = build_prompt_ids_list([p], tokenizer)[0]
             try:
@@ -624,36 +692,51 @@ def _run_sft_warmstart(
             seqs.append(full)
             lbls.append(lbl)
 
-        max_len = max(len(s) for s in seqs)
-        input_ids = torch.full((batch_size, max_len), pad_id, dtype=torch.long, device=device)
-        attn_mask = torch.zeros((batch_size, max_len), dtype=torch.long, device=device)
-        labels = torch.full((batch_size, max_len), -100, dtype=torch.long, device=device)
-        for i, (s, l) in enumerate(zip(seqs, lbls)):
-            input_ids[i, : len(s)] = torch.tensor(s, dtype=torch.long, device=device)
-            attn_mask[i, : len(s)] = 1
-            labels[i, : len(l)] = torch.tensor(l, dtype=torch.long, device=device)
-        pos_ids = (attn_mask.cumsum(dim=-1) - 1).clamp_min(0)
-
+        total_sup_tokens = sum(sum(1 for t in l if t != -100) for l in lbls)
+        total_sup_tokens = max(1, total_sup_tokens)
         opt.zero_grad(set_to_none=True)
-        with torch.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=device.type == "cuda"):
-            out = trainer(
-                input_ids=input_ids,
-                attention_mask=attn_mask,
-                position_ids=pos_ids,
-                labels=labels,
-                use_cache=False,
-            )
-        loss = out.loss
-        loss.backward()
+        step_loss = 0.0
+        for mb_start in range(0, len(seqs), mb_sz):
+            mb_seqs = seqs[mb_start : mb_start + mb_sz]
+            mb_lbls = lbls[mb_start : mb_start + mb_sz]
+            cur_bs = len(mb_seqs)
+            max_len = max(len(s) for s in mb_seqs)
+            input_ids = torch.full((cur_bs, max_len), pad_id, dtype=torch.long, device=device)
+            attn_mask = torch.zeros((cur_bs, max_len), dtype=torch.long, device=device)
+            labels = torch.full((cur_bs, max_len), -100, dtype=torch.long, device=device)
+            for i, (s, l) in enumerate(zip(mb_seqs, mb_lbls)):
+                input_ids[i, : len(s)] = torch.tensor(s, dtype=torch.long, device=device)
+                attn_mask[i, : len(s)] = 1
+                labels[i, : len(l)] = torch.tensor(l, dtype=torch.long, device=device)
+            pos_ids = (attn_mask.cumsum(dim=-1) - 1).clamp_min(0)
+            mb_sup = max(1, sum(sum(1 for t in l if t != -100) for l in mb_lbls))
+            with torch.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=device.type == "cuda"):
+                out = trainer(
+                    input_ids=input_ids,
+                    attention_mask=attn_mask,
+                    position_ids=pos_ids,
+                    labels=labels,
+                    use_cache=False,
+                )
+            weight = float(mb_sup) / float(total_sup_tokens)
+            scaled = out.loss * weight
+            scaled.backward()
+            step_loss += float(out.loss.item()) * weight
+            del out, scaled, input_ids, attn_mask, labels, pos_ids
         torch.nn.utils.clip_grad_norm_(trainer.parameters(), max_norm=args.max_grad_norm)
         opt.step()
-        last_loss = float(loss.item())
-        del out, loss, input_ids, attn_mask, labels, pos_ids
+        if sched is not None:
+            sched.step()
+        last_loss = step_loss
 
-    del opt
+    del opt, sched
     gc.collect()
     torch.cuda.empty_cache()
-    print(f"[{log_prefix} {label:<22}] SFT warmup {sft_steps} steps done | last_loss={last_loss:.4f}", flush=True)
+    print(
+        f"[{log_prefix} {label:<22}] SFT warmup {sft_steps} steps (bs={batch_size}, style={style}, "
+        f"uniform={uniform_data}, pool={len(sft_pool)}) done | last_loss={last_loss:.4f}",
+        flush=True,
+    )
     return last_loss
 
 
@@ -667,12 +750,13 @@ def _build_optimizer_and_scheduler(
     if vcfg.optimizer_kind == "adamw":
         opt: torch.optim.Optimizer = torch.optim.AdamW(trainer.parameters(), lr=lr, weight_decay=0.0)
         warmup = max(1, vcfg.warmup_steps)
+        min_r = float(vcfg.lr_min_ratio)
 
         def _lr_lambda(curr_step: int) -> float:
             if curr_step < warmup:
                 return float(curr_step + 1) / float(warmup)
             progress = min(1.0, float(curr_step - warmup) / float(max(1, args.steps - warmup)))
-            return 0.1 + 0.9 * 0.5 * (1.0 + math.cos(math.pi * progress))
+            return min_r + (1.0 - min_r) * 0.5 * (1.0 + math.cos(math.pi * progress))
 
         sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_lambda=_lr_lambda)
         return opt, sched
@@ -710,8 +794,11 @@ def _sample_rl_batch(
     """Sample one RL batch, optionally resampling via DAPO dynamic sampling for non-zero variance."""
     pad_id = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id
     stop_arg = vcfg.stop_strings or None
-    max_rounds = (4 if eff_group_size >= 16 else 6) if vcfg.dynamic_sampling else 1
-    collected: list[tuple[dict[str, Any], int, int]] = []
+    default_rounds = 4 if eff_group_size >= 16 else 6
+    max_rounds = (
+        int(vcfg.dynamic_max_rounds) if vcfg.dynamic_max_rounds is not None else default_rounds
+    ) if vcfg.dynamic_sampling else 1
+    collected_raw_slices: list[tuple[dict[str, Any], int, int]] = []
     collected_raw: list[float] = []
     collected_shaped: list[float] = []
     fallback: tuple[dict[str, Any], list[float], list[float]] | None = None
@@ -720,13 +807,18 @@ def _sample_rl_batch(
 
     for rnd in range(max_rounds):
         rounds_used = rnd + 1
+        req_prompts = (
+            args.num_prompts
+            if (rnd == 0 or not vcfg.dynamic_sampling)
+            else min(args.num_prompts, max(4, (args.num_prompts - len(collected_raw_slices)) * 2))
+        )
         if curriculum is not None and skill_pools is not None and curr_rng is not None:
-            batch_probs = curriculum.sample_batch(skill_pools, args.num_prompts, curr_rng)
+            batch_probs = curriculum.sample_batch(skill_pools, req_prompts, curr_rng)
         else:
             cursor = step * args.num_prompts + rnd * args.num_prompts * 7
-            batch_probs = _select_batch_prompts(cursor, args.num_prompts, train_problems, muldiv_probs, vcfg.muldiv_frac)
+            batch_probs = _select_batch_prompts(cursor, req_prompts, train_problems, muldiv_probs, vcfg.muldiv_frac)
         grouped_probs = [p for p in batch_probs for _ in range(eff_group_size)]
-        roll = vllm_sample_rollouts(
+        raw_roll = vllm_sample_rollouts(
             llm,
             grouped_probs,
             tokenizer,
@@ -736,8 +828,9 @@ def _sample_rl_batch(
             seed=args.seed + step * 31 + rnd * 1009,
             need_topk=spec_use_sc,
             stop_strings=stop_arg,
+            defer_unpack=True,
         )
-        tok_lens = roll["loss_mask"].long().sum(dim=1).tolist()
+        tok_lens = raw_roll["tok_lens"]
         pairs = [
             compute_shaped_reward(
                 txt,
@@ -746,33 +839,72 @@ def _sample_rl_batch(
                 completion_tokens=int(tlen),
                 max_new_tokens=args.max_new_tokens,
             )
-            for txt, prob, tlen in zip(roll["texts"], grouped_probs, tok_lens)
+            for txt, prob, tlen in zip(raw_roll["texts"], grouped_probs, tok_lens)
         ]
         raw_list = [p[0] for p in pairs]
         shaped_list = [p[1] for p in pairs]
         if rnd == 0:
             init_raw_mean = float(np.mean(raw_list))
-            fallback = (roll, raw_list, shaped_list)
+            fallback = (raw_roll, raw_list, shaped_list)
         if not vcfg.dynamic_sampling:
-            return roll, raw_list, shaped_list, init_raw_mean, 1
+            unpacked = _unpack_vllm_outputs(
+                prompt_id_lists=raw_roll["prompt_id_lists"],
+                tok_seqs=raw_roll["tok_seqs"],
+                lp_seqs=raw_roll["lp_seqs"],
+                texts=raw_roll["texts"],
+                pad_id=pad_id,
+                topk=args.topk,
+                need_topk=spec_use_sc,
+                device=device,
+            )
+            return unpacked, raw_list, shaped_list, init_raw_mean, 1
 
         for g_idx in range(len(batch_probs)):
             s = g_idx * eff_group_size
             e = s + eff_group_size
             if float(np.std(raw_list[s:e])) > 1e-6 and float(np.std(shaped_list[s:e])) > 1e-6:
-                collected.append((roll, s, e))
+                collected_raw_slices.append((raw_roll, s, e))
                 collected_raw.extend(raw_list[s:e])
                 collected_shaped.extend(shaped_list[s:e])
-                if len(collected) >= args.num_prompts:
+                if len(collected_raw_slices) >= args.num_prompts:
                     break
-        if len(collected) >= args.num_prompts:
+        if len(collected_raw_slices) >= args.num_prompts:
             break
 
-    if collected:
-        merged_roll = _concat_rollout_slices(collected, pad_id=pad_id)
+    if collected_raw_slices:
+        sel_pids: list[list[int]] = []
+        sel_toks: list[list[int]] = []
+        sel_lps: list[list[Any]] = []
+        sel_texts: list[str] = []
+        for rr, s, e in collected_raw_slices:
+            sel_pids.extend(rr["prompt_id_lists"][s:e])
+            sel_toks.extend(rr["tok_seqs"][s:e])
+            sel_lps.extend(rr["lp_seqs"][s:e])
+            sel_texts.extend(rr["texts"][s:e])
+        merged_roll = _unpack_vllm_outputs(
+            prompt_id_lists=sel_pids,
+            tok_seqs=sel_toks,
+            lp_seqs=sel_lps,
+            texts=sel_texts,
+            pad_id=pad_id,
+            topk=args.topk,
+            need_topk=spec_use_sc,
+            device=device,
+        )
         return merged_roll, collected_raw, collected_shaped, init_raw_mean, rounds_used
     assert fallback is not None
-    return fallback[0], fallback[1], fallback[2], init_raw_mean, rounds_used
+    fb_roll, fb_raw, fb_shaped = fallback
+    unpacked_fb = _unpack_vllm_outputs(
+        prompt_id_lists=fb_roll["prompt_id_lists"],
+        tok_seqs=fb_roll["tok_seqs"],
+        lp_seqs=fb_roll["lp_seqs"],
+        texts=fb_roll["texts"],
+        pad_id=pad_id,
+        topk=args.topk,
+        need_topk=spec_use_sc,
+        device=device,
+    )
+    return unpacked_fb, fb_raw, fb_shaped, init_raw_mean, rounds_used
 
 
 def run_single_vllm_method(
@@ -829,9 +961,13 @@ def run_single_vllm_method(
             args=args,
             log_prefix=log_prefix,
             label=vcfg.label,
+            batch_size=vcfg.sft_batch_size,
+            micro_batch_size=vcfg.sft_micro_batch_size,
             lr=vcfg.sft_lr,
             exclude_sigs=eval_sigs,
             backward_style=vcfg.sft_backward_style,
+            style=vcfg.sft_style,
+            uniform_data=vcfg.sft_uniform,
         )
 
     ref_model: AutoModelForCausalLM | None = None
@@ -1355,6 +1491,10 @@ METHOD_COLORS: dict[str, str] = {
     "exp9_b_minus1_unbucketed_sc_pp": "#ef4444",
     "exp9_b0_static_uniform_sc_pp": "#3b82f6",
     "exp9_b1_smooth_err_uniform_sc_pp": "#10b981",
+    "exp10_r1a_pure_rl_adamw_b16": "#06b6d4",
+    "exp10_r1b_causal_mitm_sft25_rl75": "#a855f7",
+    "exp10_r2a_fwdv2_sft60_sgd40": "#22c55e",
+    "exp10_r2b_fwdv2_sft60_adamw40": "#ec4899",
 }
 
 
