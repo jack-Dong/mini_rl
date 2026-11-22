@@ -28,6 +28,30 @@ EXPERIMENTS = [
         "log_path": ROOT_DIR / "experiments" / "exp9_uniform_smooth_curriculum" / "train.log",
         "script_name": "experiments/exp9_uniform_smooth_curriculum/run.py",
         "bash_name": "experiments/exp9_uniform_smooth_curriculum/run.sh",
+        "methods": [
+            "exp9_base_best_combo",
+            "exp9_b_minus1_unbucketed_sc_pp",
+            "exp9_b0_static_uniform_sc_pp",
+            "exp9_b1_smooth_err_uniform_sc_pp",
+        ],
+    },
+    {
+        "id": "exp10",
+        "title": "实验十 · 100 步内冲击 ≥98% 迭代优化追踪（严格沿用 Exp9 不可变 256 测试 / 128 验证集）",
+        "subtitle": (
+            "严守零修改、零泄漏测试集与验证集规范，每次最多并行 2 张 A100-80GB、每轮新开分支验证有效再合入 develop，逐轮剖析错题样本与训练日志持续迭代直至 100 步内 ≥98%。"
+        ),
+        "json_path": ROOT_DIR / "experiments" / "exp10_push98" / "results.json",
+        "png_path": ROOT_DIR / "experiments" / "exp10_push98" / "plot.png",
+        "log_path": ROOT_DIR / "experiments" / "exp10_push98" / "train_r1b.log",
+        "script_name": "experiments/exp10_push98/run.py",
+        "bash_name": "experiments/exp10_push98/run.py",
+        "methods": [
+            "exp10_r1a_pure_rl_adamw_b16",
+            "exp10_r1b_causal_mitm_sft25_rl75",
+            "exp10_r2a_fwdv2_sft60_sgd40",
+            "exp10_r2b_fwdv2_sft60_adamw40",
+        ],
     },
 ]
 
@@ -36,6 +60,10 @@ METHOD_ORDER = [
     "exp9_b_minus1_unbucketed_sc_pp",
     "exp9_b0_static_uniform_sc_pp",
     "exp9_b1_smooth_err_uniform_sc_pp",
+    "exp10_r1a_pure_rl_adamw_b16",
+    "exp10_r1b_causal_mitm_sft25_rl75",
+    "exp10_r2a_fwdv2_sft60_sgd40",
+    "exp10_r2b_fwdv2_sft60_adamw40",
 ]
 
 METHOD_META = {
@@ -58,6 +86,26 @@ METHOD_META = {
         "label": "B1: 逐 Iter 平滑失分课程 + SC++",
         "color": "#10b981",
         "badge": "平滑失分课程",
+    },
+    "exp10_r1a_pure_rl_adamw_b16": {
+        "label": "R1-A: Pure RL AdamW (2e-5, 8×G16) [早停]",
+        "color": "#06b6d4",
+        "badge": "R1 纯RL诊断",
+    },
+    "exp10_r1b_causal_mitm_sft25_rl75": {
+        "label": "R1-B: Causal-MITM SFT25 + AdamW(1.5e-5) [早停]",
+        "color": "#a855f7",
+        "badge": "R1 SFT→78.5%",
+    },
+    "exp10_r2a_fwdv2_sft60_sgd40": {
+        "label": "R2-A: Forward-v2 SFT60 + SGD(4e-3) RL40",
+        "color": "#22c55e",
+        "badge": "R2 前向因果+SGD",
+    },
+    "exp10_r2b_fwdv2_sft60_adamw40": {
+        "label": "R2-B: Forward-v2 SFT60 + AdamW(2.5e-6) RL40",
+        "color": "#ec4899",
+        "badge": "R2 前向因果+低LR",
     },
 }
 
@@ -84,22 +132,16 @@ def load_experiment_payload(spec: dict[str, Any]) -> dict[str, Any]:
 
     raw = json.loads(json_path.read_text(encoding="utf-8"))
     results = raw.get("results", [])
-    expected_steps = int(raw.get("args", {}).get("steps", 100))
-    done_methods = {
-        str(r.get("method", ""))
-        for r in results
-        if len(r.get("history", [])) >= expected_steps and r.get("complete", True)
-    }
-    if all(m in done_methods for m in METHOD_ORDER):
-        status = "completed"
-    elif results:
-        status = "running"
+    expected_methods = spec.get("methods") or [str(r.get("method", "")) for r in results]
+    raw_status = raw.get("status")
+    if raw_status in ("completed", "running"):
+        status = raw_status
     else:
-        status = "pending"
+        status = "running" if results else "pending"
 
     mtime = dt.datetime.fromtimestamp(json_path.stat().st_mtime).strftime("%Y-%m-%d %H:%M:%S")
     return {
-        **{k: v for k, v in spec.items() if isinstance(v, str)},
+        **{k: v for k, v in spec.items() if isinstance(v, (str, list))},
         "status": status,
         "args": raw.get("args", {}),
         "probe": raw.get("engine_drift_probe"),
@@ -267,6 +309,26 @@ def build_dynamic_findings(payloads: list[dict[str, Any]]) -> str:
                     f"四难桶差 <strong>{(s0['eval_hard4'] or 0.0) - (sm1['eval_hard4'] or 0.0):+.1f} pp</strong>）。</li>"
                 )
 
+    exp10_pay = next((p for p in payloads if p.get("id") == "exp10"), None)
+    if exp10_pay and exp10_pay.get("results"):
+        by10 = {str(r.get("method", "")): r for r in exp10_pay.get("results", [])}
+        e10_parts = []
+        for mk in exp10_pay.get("methods", []):
+            if mk not in by10:
+                continue
+            s = summarize_method(by10[mk])
+            lbl = METHOD_META.get(mk, {}).get("label", mk)
+            evf = f"{s['eval_final']:.1f}%" if s["eval_final"] is not None else "—"
+            evp = f"{s['eval_peak']:.1f}%" if s["eval_peak"] is not None else "—"
+            e10_parts.append(f"<code>{lbl}</code>（最新 <strong>{evf}</strong> / 峰值 <strong>{evp}</strong>，完成 {s['steps_done']} RL 步）")
+        items.append(
+            "<li><strong>实验十（100 步冲击 ≥98% 迭代进展）</strong>："
+            + "；".join(e10_parts)
+            + "。<strong>Round 1 关键复盘</strong>：① <code>R1-B</code> 仅用 25 步零泄漏因果 MITM 冷启动即在 RL <code>step=0</code> 取得 <strong>78.5%</strong>（打破 Exp9 全场峰值 68.8% <strong>+9.7 pp</strong>，<code>addsub 96.2% / mul_flat 90.2% / div_flat 86.3% / div_parens 84.3%</code>）；"
+            "② 错题剖析确认 <code>mul_parens (35.3%)</code> 偏低的唯一根因是 v1 模板对 <code>T%w==0</code> 做了条件省略导致 0.6B 漏写整除项（9/10 错题源于此），改用无条件前向乘积检索 <code>causal_forward_v2</code> 可彻底消除；"
+            "③ <code>R1-A (AdamW 2e-5)</code> 与 <code>R1-B (AdamW 1.5e-5, kl_beta=0.002)</code> 在 10–15 步均确认 RL 步长过大引发策略崩塌（已早停止损，不合入 <code>develop</code>），Round 2 将切换为 <code>causal_forward_v2</code> 60 步冷启动 + 40 步高锚定稳态 RL（<code>SGD 4e-3</code> vs <code>AdamW 2.5e-6</code>，<code>kl_beta=0.02</code>）。</li>"
+        )
+
     return f"""
     <section class="exp-card findings-card">
       <h2>核心结论与实时实验分析（Key Findings）</h2>
@@ -285,19 +347,13 @@ def build_html(payloads: list[dict[str, Any]]) -> str:
     now_str = dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     safe_json = json.dumps(payloads, ensure_ascii=False).replace("</", "<\\/")
 
-    exp9 = payloads[0] if payloads else {"results": [], "status": "pending", "args": {}}
-    expected_steps = int(exp9.get("args", {}).get("steps", 100))
-    done_arms = sum(
-        1 for r in exp9.get("results", [])
-        if len(r.get("history", [])) >= expected_steps and r.get("complete", True)
-    )
-    total_arms = len(METHOD_ORDER)
+    total_done = sum(1 for p in payloads if p["status"] == "completed")
     overview_badge = (
-        f"全部 {total_arms}/{total_arms} 组对照已完成"
-        if done_arms >= total_arms
-        else f"实时更新中 · 已完成 {done_arms}/{total_arms} 组对照 · 并行运行中 {total_arms - done_arms} 组"
+        f"Exp9 4/4 基线已完成 · Exp10 冲击 ≥98% 迭代进行中"
+        if any(p["id"] == "exp10" for p in payloads)
+        else f"全部 {len(payloads)} 组实验已完成"
     )
-    overview_cls = "badge-done" if done_arms >= total_arms else "badge-run"
+    overview_cls = "badge-run" if any(p["id"] == "exp10" and p["status"] != "completed" for p in payloads) else "badge-done"
 
     probe_label_map = {
         "sampler_engine": "采样推理引擎",
@@ -359,9 +415,12 @@ def build_html(payloads: list[dict[str, Any]]) -> str:
         rows_html = []
         summaries = {r["method"]: summarize_method(r) for r in p["results"]}
         show_skill_cols = any(s.get("eval_mul") is not None for s in summaries.values())
-        for mkey in METHOD_ORDER:
+        card_methods = p.get("methods") or METHOD_ORDER
+        for mkey in card_methods:
             meta = METHOD_META[mkey]
             if mkey not in summaries:
+                if eid == "exp10":
+                    continue
                 empty_skills = "<td>—</td><td>—</td>" if show_skill_cols else ""
                 rows_html.append(
                     f"<tr>"
@@ -422,7 +481,8 @@ def build_html(payloads: list[dict[str, Any]]) -> str:
                 return "—"
             return f"{a[key] - b[key]:+.1f}{unit}"
 
-        feature_matrix_html = f"""
+        if eid == "exp9":
+            feature_matrix_html = f"""
               <div class="sub-section">
                 <h3 class="sub-heading">表 1 · 四组实验配置与核心特征对照（控制变量矩阵）</h3>
                 <p class="sub">共享固定条件：<code>Qwen/Qwen3-0.6B</code> · <code>vLLM V1 FP16 (staleness=2, σ=0.02)</code> · <code>DynSample G16 (4×16)</code> · <code>Stop&lt;/answer&gt;</code> · <code>SoftKL=0.008</code> · <code>Test=256 / Val=128 / Train=1000（严格三方 0 重叠）</code> · <code>100 步 / seed=0 / Modal A100-80GB</code>。</p>
@@ -539,6 +599,47 @@ def build_html(payloads: list[dict[str, Any]]) -> str:
               </div>
               <h3 class="sub-heading">表 3 · 256 题均匀测试集终局指标汇总</h3>
         """
+        else:
+            feature_matrix_html = """
+              <div class="sub-section">
+                <h3 class="sub-heading">Exp10 轮次特征对照与阶段复盘</h3>
+                <div class="table-wrap"><table class="design-table">
+                  <thead>
+                    <tr>
+                      <th>轮次 / 臂</th>
+                      <th>分支与合入状态</th>
+                      <th>总梯度步（≤100）</th>
+                      <th>核心特征（固定 256 测试 / 128 验证零泄漏）</th>
+                      <th>阶段诊断与结论</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>R1-A</strong></td>
+                      <td><code>exp/r1-adamw-and-causal-search</code>（未合入）</td>
+                      <td>0 SFT + 100 RL（第 10 步早停）</td>
+                      <td>纯 RL 规模化：<code>AdamW(lr=2e-5)</code> + <code>8×G16</code> + <code>kl_beta=0.002</code> + SC++</td>
+                      <td>第 10 步 <code>train=1.6% / len=504.1 / max_r=29.2x</code>：证明 <code>AdamW(2e-5)</code> 在 <code>staleness=2, σ=0.02</code> 异步 TIM 下步长过大触发截断崩塌，已止损。</td>
+                    </tr>
+                    <tr>
+                      <td><strong>R1-B</strong></td>
+                      <td><code>exp/r1-adamw-and-causal-search</code>（未合入）</td>
+                      <td>25 SFT + 75 RL（第 15 步早停）</td>
+                      <td>25 步零泄漏因果 MITM 冷启动（<code>bs=64, loss=0.0121</code>）+ <code>AdamW(1.5e-5, kl=0.002)</code></td>
+                      <td><strong>重大发现</strong>：仅 25 步因果冷启动即在 RL <code>step=0</code> 创下 <strong>78.5%</strong>（破 Exp9 纪录 <strong>+9.7 pp</strong>，<code>div=85.3%</code>）；错题确认 <code>mul_parens=35.3%</code> 源于 <code>T%w==0</code> 条件省略，且 RL 阶段 <code>AdamW(1.5e-5)</code> 步长过大冲散低熵 SFT 权重（跌至 33.2%）。</td>
+                    </tr>
+                    <tr class="highlight-row">
+                      <td><strong>R2-A / R2-B</strong></td>
+                      <td><code>exp/r2-forward-causal-and-stable-rl</code>（待验证）</td>
+                      <td>60 SFT + 40 RL = 100</td>
+                      <td>升级零分支前向乘积因果轨迹 <code>causal_forward_v2</code>（消除整除误判与符号翻转）60 步冷启动 + 40 步强 SFT 锚定稳态 RL（<code>kl_beta=0.02</code>，对比 <code>SGD 4e-3</code> vs <code>AdamW 2.5e-6</code>）</td>
+                      <td>同时根治 Round 1 发现的两大瓶颈（条件整除漏项 + 后置 RL 步长过大），冲击 95%–98%+。</td>
+                    </tr>
+                  </tbody>
+                </table></div>
+              </div>
+              <h3 class="sub-heading">Exp10 256 题均匀测试集各轮实测汇总</h3>
+            """
 
         table_html = (
             '<div class="table-wrap"><table><thead><tr>'

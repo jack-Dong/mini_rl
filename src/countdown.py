@@ -467,8 +467,154 @@ def build_uniform_dataset(
     return ordered
 
 
-def build_sft_demonstration(problem: CountdownProblem, backward_style: bool = False) -> str:
+def build_causal_mitm_trace(problem: CountdownProblem) -> str:
+    """Build a 100% causal (zero-hindsight) meet-in-the-middle search trace for 3-operand Countdown.
+
+    Depends strictly on ``(problem.numbers, problem.target)`` without inspecting ``problem.solution``.
+    For each unordered pair (u, v) and remaining pivot w, lists the exact backward target values
+    needed from (u, v) to combine with w into ``target``, then evaluates (u+v, u-v, u*v, u/v)
+    and stops immediately on the first exact match.
+    """
+    if len(problem.numbers) != 3:
+        return build_sft_demonstration(problem, backward_style=False)
+    a, b, c = sorted(problem.numbers, reverse=True)
+    target = int(problem.target)
+    lines = [f"Sort [{a}, {b}, {c}], target {target}."]
+    pairs = [((a, b), c), ((a, c), b), ((b, c), a)]
+    seen: set[tuple[int, int, int]] = set()
+    for (u, v), w in pairs:
+        if (u, v, w) in seen:
+            continue
+        seen.add((u, v, w))
+        need_map: dict[int, tuple[str, str]] = {}
+        need_parts: list[str] = []
+        if target >= w:
+            r = target - w
+            need_map.setdefault(r, (f"{r}+{w}={target}", "({e}) + " + str(w)))
+            need_parts.append(f"{target}-{w}={r}")
+        else:
+            r = w - target
+            need_map.setdefault(r, (f"{w}-{r}={target}", str(w) + " - ({e})"))
+            need_parts.append(f"{w}-{target}={r}")
+        r_add = target + w
+        need_map.setdefault(r_add, (f"{r_add}-{w}={target}", "({e}) - " + str(w)))
+        need_parts.append(f"{target}+{w}={r_add}")
+        if w != 0 and target % w == 0:
+            r_div = target // w
+            need_map.setdefault(r_div, (f"{r_div}*{w}={target}", "({e}) * " + str(w)))
+            need_parts.append(f"{target}/{w}={r_div}")
+        if target != 0 and w % target == 0:
+            r_wdiv = w // target
+            need_map.setdefault(r_wdiv, (f"{w}/{r_wdiv}={target}", str(w) + " / ({e})"))
+            need_parts.append(f"{w}/{target}={r_wdiv}")
+        if target * w <= max(u * v, u + v):
+            r_mul = target * w
+            need_map.setdefault(r_mul, (f"{r_mul}/{w}={target}", "({e}) / " + str(w)))
+            need_parts.append(f"{target}*{w}={r_mul}")
+
+        cands: list[tuple[int, str]] = [
+            (u + v, f"{u} + {v}"),
+            (u - v, f"{u} - {v}"),
+            (u * v, f"{u} * {v}"),
+        ]
+        if v != 0 and u % v == 0:
+            cands.append((u // v, f"{u} / {v}"))
+
+        tried: list[str] = []
+        for val, expr in cands:
+            tried.append(f"{expr.replace(' ', '')}={val}")
+            if val in need_map:
+                check_str, tmpl = need_map[val]
+                final_expr = tmpl.format(e=expr)
+                lines.append(
+                    f"({u},{v})|{w} need [{', '.join(need_parts)}]: "
+                    + ", ".join(tried)
+                    + f" -> HIT {val}! {check_str}."
+                )
+                think = "\n".join(lines)
+                return f"<think>\n{think}\n</think>\n<answer> {final_expr} </answer>"
+        lines.append(
+            f"({u},{v})|{w} need [{', '.join(need_parts)}]: "
+            + ", ".join(tried)
+            + " (no)."
+        )
+    return build_sft_demonstration(problem, backward_style=False)
+
+
+def build_causal_forward_v2_trace(problem: CountdownProblem) -> str:
+    """Build a zero-branching, 100% causal forward-first search trace for 3-operand Countdown.
+
+    Eliminates all ``T % w == 0`` divisibility tests and 3-digit divisions by checking forward
+    products ``val * w == target`` (when ``val <= target``), explicit larger-minus-smaller
+    differences (zero sign-flip ambiguity), and unconditional ``T*w`` lookup for division.
+    """
+    if len(problem.numbers) != 3:
+        return build_sft_demonstration(problem, backward_style=False)
+    a, b, c = sorted(problem.numbers, reverse=True)
+    target = int(problem.target)
+    lines = [f"Sort [{a}, {b}, {c}], target {target}."]
+    pairs = [((a, b), c), ((a, c), b), ((b, c), a)]
+    seen: set[tuple[int, int, int]] = set()
+    for (u, v), w in pairs:
+        if (u, v, w) in seen:
+            continue
+        seen.add((u, v, w))
+        tw = target * w
+        lines.append(f"({u},{v})|{w} (T*w={tw}):")
+        cands: list[tuple[int, str]] = [
+            (u + v, f"{u} + {v}"),
+            (u - v, f"{u} - {v}"),
+            (u * v, f"{u} * {v}"),
+        ]
+        if v != 0 and u % v == 0:
+            cands.append((u // v, f"{u} / {v}"))
+        for val, expr in cands:
+            compact = expr.replace(" ", "")
+            # Immediate exact-lookup checks for division (avoids unnecessary arithmetic)
+            if val == tw:
+                lines.append(f"  {compact}={val}: /{w}={target} == T!")
+                return "<think>\n" + "\n".join(lines) + f"\n</think>\n<answer> ({expr}) / {w} </answer>"
+            if val > 0 and val * target == w:
+                lines.append(f"  {compact}={val}: {w}/{val}={target} == T!")
+                return "<think>\n" + "\n".join(lines) + f"\n</think>\n<answer> {w} / ({expr}) </answer>"
+            checks: list[str] = []
+            s = val + w
+            checks.append(f"+{w}={s}")
+            if s == target:
+                lines.append(f"  {compact}={val}: " + ", ".join(checks) + " == T!")
+                return "<think>\n" + "\n".join(lines) + f"\n</think>\n<answer> ({expr}) + {w} </answer>"
+            if val >= w:
+                d = val - w
+                checks.append(f"-{w}={d}")
+                if d == target:
+                    lines.append(f"  {compact}={val}: " + ", ".join(checks) + " == T!")
+                    return "<think>\n" + "\n".join(lines) + f"\n</think>\n<answer> ({expr}) - {w} </answer>"
+            else:
+                d = w - val
+                checks.append(f"{w}-{val}={d}")
+                if d == target:
+                    lines.append(f"  {compact}={val}: " + ", ".join(checks) + " == T!")
+                    return "<think>\n" + "\n".join(lines) + f"\n</think>\n<answer> {w} - ({expr}) </answer>"
+            if val <= target:
+                m = val * w
+                checks.append(f"*{w}={m}")
+                if m == target:
+                    lines.append(f"  {compact}={val}: " + ", ".join(checks) + " == T!")
+                    return "<think>\n" + "\n".join(lines) + f"\n</think>\n<answer> ({expr}) * {w} </answer>"
+            lines.append(f"  {compact}={val}: " + ", ".join(checks))
+    return build_sft_demonstration(problem, backward_style=False)
+
+
+def build_sft_demonstration(
+    problem: CountdownProblem,
+    backward_style: bool = False,
+    style: str = "default",
+) -> str:
     """Format a concise step-by-step <think>...</think>\\n<answer>...</answer> SFT example."""
+    if style == "causal_mitm":
+        return build_causal_mitm_trace(problem)
+    if style == "causal_forward_v2":
+        return build_causal_forward_v2_trace(problem)
     raw_expr = problem.solution or solve_countdown_structured(problem) or ""
     expr = minimal_parens_expr(raw_expr)
     if "(" in expr:

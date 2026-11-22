@@ -1,0 +1,344 @@
+{
+  "status": "running",
+  "experiment_fingerprint": "2624561d0674806b4243339ae8163a8a6cc6d2908c1215734529be93837763ad",
+  "args": {
+    "model_id": "Qwen/Qwen3-0.6B",
+    "methods": [
+      "exp10_r1a_pure_rl_adamw_b16"
+    ],
+    "steps": 100,
+    "eval_every": 20,
+    "sample_steps": null,
+    "num_prompts": 8,
+    "group_size": 16,
+    "eval_prompts": 256,
+    "val_prompts": 128,
+    "max_new_tokens": 512,
+    "micro_batch_size": 8,
+    "num_operands": 3,
+    "max_number": 25,
+    "max_target": 200,
+    "lr": 2e-05,
+    "max_grad_norm": 1.0,
+    "staleness": 2,
+    "weight_mismatch_sigma": 0.02,
+    "topk": 128,
+    "tis_max": 2.0,
+    "reward_mode": "group_centered",
+    "seed": 0,
+    "vllm_dtype": "float16",
+    "gpu_memory_utilization": 0.3,
+    "max_model_len": 768,
+    "enforce_eager": false,
+    "output_dir": "/outputs/exp10_r1a_v2_a100",
+    "results_filename": "results_r1a.json",
+    "plot_filename": "plot_r1a.png",
+    "resume": true
+  },
+  "engine_drift_probe": {
+    "sampler_engine": "vLLM V1 (float16, uniform-5stratum-256test-128val, max_tok=512, staleness=2, sigma=0.02)",
+    "trainer_engine": "HF FP32 master + BF16 sdpa parallel forward",
+    "mean_abs_logp_diff": 0.03512996807694435,
+    "max_abs_logp_diff": 0.6399226188659668,
+    "initial_kl_samp_train": 0.0009084059856832027,
+    "initial_max_is_ratio": 1.8963340520858765
+  },
+  "results": [
+    {
+      "method": "exp10_r1a_pure_rl_adamw_b16",
+      "name": "R1-A: Pure RL AdamW (8xG16, KL=2e-3)",
+      "elapsed_sec": 60.275097131729126,
+      "history": [
+        {
+          "step": 0.0,
+          "train_reward": 0.1015625,
+          "loss": 0.01297057124611456,
+          "kl_samp_train": 0.003212317557681942,
+          "grad_norm": 0.9397143125534058,
+          "max_is_ratio": 2.893568277359009,
+          "frac_masked": 0.01636270666439407,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 137.5078125,
+          "kl_ref": 0.0005764910056708746,
+          "dyn_rounds": 2.0,
+          "lr": 8.000000000000001e-06,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "eval_reward": 0.12890625,
+          "eval_addsub_reward": 0.38461538461538464,
+          "eval_mul_reward": 0.12745098039215685,
+          "eval_div_reward": 0.0,
+          "eval_parens_reward": 0.06862745098039216,
+          "eval_muldiv_reward": 0.06372549019607843,
+          "eval_expr_muldiv_frac": 0.48484848484848486,
+          "eval_strict_fmt_rate": 0.7890625,
+          "eval_skill_addsub": 0.38461538461538464,
+          "eval_skill_mul_flat": 0.11764705882352941,
+          "eval_skill_div_flat": 0.0,
+          "eval_skill_mul_parens": 0.13725490196078433,
+          "eval_skill_div_parens": 0.0
+        }
+      ],
+      "eval_samples": {
+        "step_0": {
+          "success": [
+            {
+              "numbers": [
+                17,
+                14,
+                4
+              ],
+              "target": 35,
+              "solution": "17 + (4 + 14)",
+              "completion": "To create an equation with the numbers [17, 14, 4] that equals 35, use the arithmetic operation:\n\n$$\n(17 - 14) \\times 4 = 3 \\times 4 = 12 \\quad \\text{(not 35)}\n$$\n\n$$\n(17 - (14 / 4)) = 17 - 3.5 = 13.5 \\quad \\text{(Not 35)}\n$$\n\n$$\n17 + 4 = 21 \\quad \\text{(Not 35)}\n$$\n\n$$\n14 + 17 = 31 \\quad \\text{and} \\quad 31 + 4 = 35\n$$\n\n$$\n(14 + 17) + 4 = 35\n$$\n\n$$\n\\boxed{(14 + 17) + 4 = 35}\n$$\n\n<answer> (14 + 17) + 4 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                23,
+                2,
+                5
+              ],
+              "target": 56,
+              "solution": "2 * (5 + 23)",
+              "completion": "To create an equation that equals 56 using the numbers [23, 2, 5], you can do the following:\n\n$$ (23 - 5) \\times 2 = 18 \\times 2 = 36 $$\n$$ (23 + 5) \\times 2 = 28 \\times 2 = 56 $$\n\nSo the final answer is:\n$$ \\boxed{(23 + 5) \\times 2} $$\n\n<answer> (23 + 5) \u00d7 2 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                14,
+                14,
+                12
+              ],
+              "target": 16,
+              "solution": "(14 + 14) - 12",
+              "completion": "To create an equation using the numbers [14, 14, 12] and basic arithmetic operations that equals 16, we can use:\n\n1 + 12 = 13  \n14 + 13 = 27 (Too high)  \n\nLet\u2019s try a different approach:  \n14 - 12 = 2  \nThen 14 - 2 = 12  \n\nHmm... not quite. Let's try:\n\n14 - 12 = 2  \n1 + 2 = 3  \n\nStill not 16. Let's try directly:\n\n**Answer:** <answer> (14 - 12) + 14 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                6,
+                18,
+                13
+              ],
+              "target": 121,
+              "solution": "13 + (18 * 6)",
+              "completion": "To create an equation using the numbers [6, 18, 13] that equals 121, we can use the following approach:\n\n1. Start by multiplying 13 and 6:  \n   $ 13 \\times 6 = 78 $\n2. Add 18 to the result:  \n   $ 78 + 18 = 96 $\n3. Subtract 121 from 96:  \n   $ 121 - 96 = 25 $\n\nThis does not satisfy the required equation.\n\nTry alternative combinations:\n\n1. $ 18 \\times 13 = 234 $\n2. Subtract 6: $ 234 - 6 = 228 $\n\nStill does not help.\n\nLet's try:\n\n1. $ 6 \\times 18 = 108 $\n2. Add 13: $ 108 + 13 = 121 $\n\nThis works!\n\n**Final Answer:**\n<answer> (6 \u00d7 18) + 13 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                5,
+                24,
+                2
+              ],
+              "target": 58,
+              "solution": "(24 + 5) * 2",
+              "completion": "To create an equation that equals 58 using the numbers [5, 24, 2] once, we use basic arithmetic:\n\n$$\n(24 + 5) \\times 2 = 29 \\times 2 = 58\n$$\n\n<answer> (24 + 5) \u00d7 2 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                25,
+                13,
+                6
+              ],
+              "target": 72,
+              "solution": "(25 - 13) * 6",
+              "completion": "To create an equation with the numbers [25, 13, 6] that equals 72, use the arithmetic operation:\n\n$$\n(25 - 6) \\times 13 = 19 \\times 13 = 247\n$$\n\nTo get 72, we need to find an equation that results in 72:\n\n$$\n(25 - 13) \\times 6 = 12 \\times 6 = 72\n$$\n\nSo the correct equation is:\n\n$$\n\\boxed{(25 - 13) \\times 6}\n$$\n\n<answer> (25 - 13) \u00d7 6 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                17,
+                11,
+                24
+              ],
+              "target": 52,
+              "solution": "24 + (11 + 17)",
+              "completion": "To create an equation using the numbers [17, 11, 24] and basic arithmetic operations that equals 52, we can solve it as follows:\n\n17 + 11 = 28  \n28 + 24 = 52\n\n$$\n<answer> (17 + 11) + 24 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                16,
+                10,
+                18
+              ],
+              "target": 44,
+              "solution": "16 + (10 + 18)",
+              "completion": "To create an equation using the numbers [16, 10, 18] and basic arithmetic operations that equals 44, we can solve it as follows:\n\n1. Add 10 and 16: $10 + 16 = 26$\n2. Add 18 to the result: $26 + 18 = 44$\n\nSo, the equation is:\n\n<answer> (10 + 16) + 18 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                9,
+                24,
+                17
+              ],
+              "target": 177,
+              "solution": "(9 * 17) + 24",
+              "completion": "To create an equation using the numbers [9, 24, 17] that equals 177, we can use the following step-by-step:\n\n1. Add 9 and 17: 9 + 17 = 26  \n2. Multiply the result by 24: 26 \u00d7 24 = 624  \n3. This exceeds 177, so we need to adjust. Try another combination:\n\n1. Multiply 9 by 17: 9 \u00d7 17 = 153  \n2. Add 24 to it: 153 + 24 = 177  \n\nFinal answer:  \n<answer> (9 \u00d7 17) + 24 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                7,
+                13,
+                6
+              ],
+              "target": 14,
+              "solution": "(7 + 13) - 6",
+              "completion": "To create an equation that equals 14 using the numbers [7, 13, 6], you can do the following:\n\n$$\n(7 - 6) + 13\n$$\n\nThis uses each number once and equals 14.\n\n<answer> (7 - 6) + 13 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            }
+          ],
+          "failure": [
+            {
+              "numbers": [
+                6,
+                8,
+                1
+              ],
+              "target": 1,
+              "solution": "(8 - 1) - 6",
+              "completion": "To create an equation using the numbers [6, 8, 1] that equals 1, we can use division:\n\n$$\n(8 - 6) = 1\n$$\n\nSo the equation is:\n\n$$\n\\boxed{(8 - 6) = 1}\n$$\n\n</answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                1,
+                14,
+                5
+              ],
+              "target": 19,
+              "solution": "(14 + 5) * 1",
+              "completion": "To create an equation that equals 19 using the numbers [1, 14, 5], you can do the following:\n\n$$\n(14 - 5) + 1\n$$\n\nThis uses each number once and equals 19.\n\n<answer> (14 - 5) + 1 </answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                14,
+                3,
+                18
+              ],
+              "target": 84,
+              "solution": "14 / (3 / 18)",
+              "completion": "To create an equation with the numbers [14, 3, 18] that equals 84, use the arithmetic operation:\n\n$$\n(18 - 3) \\times 14 = 84\n$$\n\n<answer> (18 - 3) \u00d7 14 </answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                2,
+                10,
+                9
+              ],
+              "target": 108,
+              "solution": "(2 + 10) * 9",
+              "completion": "To create an equation with the numbers [2, 10, 9] that equals 108:\n\n$$\n(9 + 10) \\times 2 = 108\n$$\n\n### Final Answer:\n$$\n\\boxed{(9 + 10) \\times 2 = 108}\n$$",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                6,
+                10,
+                16
+              ],
+              "target": 1,
+              "solution": "16 / (6 + 10)",
+              "completion": "To create an equation that equals 1 using the numbers [6, 10, 16], you can use division:\n\n**6 \u00f7 10 + 16**\n\nThis simplifies to:  \n**6 \u00f7 10 + 16 = 1.6 + 16 = 17.6**\n\nThis doesn't equal 1. Let's try another combination:\n\n**16 \u00f7 (10 - 6)**\n\n**10 - 6 = 4**  \n**16 \u00f7 4 = 4**  \nNot 1.\n\nLet's now try:\n\n**(16 \u00f7 10) + 6**\n\n**16 \u00f7 10 = 1.6**  \n**1.6 + 6 = 7.6**  \nStill not 1.\n\nLet's test:\n\n**6 \u00d7 (10 \u00f7 16)**\n\n**10 \u00f7 16 = 0.625**  \n**6 \u00d7 0.625 = 3.75**  \nStill not 1.\n\nAfter multiple attempts, it seems there might be no simple equation with the number [6, 10, 16] that equals 1 using basic arithmetic. However, here is a more complex attempt:\n\n**16 - 10 - 6 = 0**\n\nStill not 1.\n\nIt's possible that no simple arithmetic expression using the numbers [6, 10, 16] can be used to equal 1. Let's use a final equation:\n\n**6 \u00f7 (10 - 16)**\n\n**10 - 16 = -6**  \n**6 \u00f7 -6 = -1**\n\nStill not 1.\n\nThe correct answer is:  \n**<answer> (16 \u00f7 10) + 6 </answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                1,
+                2,
+                16
+              ],
+              "target": 32,
+              "solution": "(16 * 1) * 2",
+              "completion": "To create an equation that equals 32 using the numbers [1, 2, 16], you can do the following:\n\n$$ (16 - 1) + 2 = 32 $$\n\n**Answer:**  \n<answer> (16 - 1) + 2 </answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                13,
+                7,
+                14
+              ],
+              "target": 26,
+              "solution": "(13 / 7) * 14",
+              "completion": "To create an equation with the numbers [13, 7, 14] that equals 26, use the arithmetic operation:\n\n$$\n(13 - 7) + 14 = 26\n$$\n\nSo the final answer is:\n\n<answer> (13 - 7) + 14 </answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                8,
+                16,
+                5
+              ],
+              "target": 40,
+              "solution": "(16 - 8) * 5",
+              "completion": "To create an equation that equals 40 using the numbers [8, 16, 5], you can do the following:\n\n$$\n(16 - 8) \\times 5 = 8 \\times 5 = 40\n$$\n\nThus, the equation is:\n\n$$\n\\boxed{(16 - 8) \\times 5}\n$$\n\n</answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                8,
+                9,
+                10
+              ],
+              "target": 2,
+              "solution": "(10 + 8) / 9",
+              "completion": "Let's create an equation using the numbers [8, 9, 10] and basic arithmetic operations. One way is:\n\n<answer> (10 - 9) + 8 </answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                24,
+                7,
+                10
+              ],
+              "target": 21,
+              "solution": "(24 - 10) + 7",
+              "completion": "To create an equation with the numbers [24, 7, 10] that equals 21, use the arithmetic operation:\n\n$$\n(24 - 7) + 10 = 21\n$$\n\nSo the final answer is:\n\n<answer> (24 - 7) + 10 </answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
