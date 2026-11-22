@@ -324,9 +324,12 @@ def build_dynamic_findings(payloads: list[dict[str, Any]]) -> str:
         items.append(
             "<li><strong>实验十（100 步冲击 ≥98% 迭代进展）</strong>："
             + "；".join(e10_parts)
-            + "。<strong>Round 1 关键复盘</strong>：① <code>R1-B</code> 仅用 25 步零泄漏因果 MITM 冷启动即在 RL <code>step=0</code> 取得 <strong>78.5%</strong>（打破 Exp9 全场峰值 68.8% <strong>+9.7 pp</strong>，<code>addsub 96.2% / mul_flat 90.2% / div_flat 86.3% / div_parens 84.3%</code>）；"
-            "② 错题剖析确认 <code>mul_parens (35.3%)</code> 偏低的唯一根因是 v1 模板对 <code>T%w==0</code> 做了条件省略导致 0.6B 漏写整除项（9/10 错题源于此），改用无条件前向乘积检索 <code>causal_forward_v2</code> 可彻底消除；"
-            "③ <code>R1-A (AdamW 2e-5)</code> 与 <code>R1-B (AdamW 1.5e-5, kl_beta=0.002)</code> 在 10–15 步均确认 RL 步长过大引发策略崩塌（已早停止损，不合入 <code>develop</code>），Round 2 将切换为 <code>causal_forward_v2</code> 60 步冷启动 + 40 步高锚定稳态 RL（<code>SGD 4e-3</code> vs <code>AdamW 2.5e-6</code>，<code>kl_beta=0.02</code>）。</li>"
+            + "。<strong>Round 1 复盘</strong>：<code>R1-B</code> 25 步零泄漏因果 MITM 冷启动即达 <strong>78.5%</strong>（破 Exp9 纪录 +9.7 pp），但 <code>T%w==0</code> 条件省略致 <code>mul_parens=35.3%</code>，且 <code>AdamW(1.5e-5~2e-5, kl=0.002)</code> 致后置 RL 崩塌（已早停，未合入 <code>develop</code>）。"
+            "<strong>Round 2 重大突破（已合入 <code>develop</code>）</strong>：升级零分支前向乘积轨迹 <code>causal_forward_v2</code>（60 步 SFT + 40 步高锚定 <code>kl_beta=0.02</code> 稳态 RL = 100 总步）后，"
+            "<code>R2-A (SGD 4e-3)</code> 稳步升至 <strong>94.5% (242/256)</strong>，"
+            "<code>R2-B (AdamW 2.5e-6)</code> 从 <code>step=0</code> 的 <code>92.6%</code> 攀升至终评 <strong>97.3% (249/256，较 Exp9 最优 66.8% 暴涨 +30.5 pp)</strong>，"
+            "其中 <code>addsub / mul_flat / mul_parens</code> 全部 <strong>100.0% 满分</strong>、<code>div_flat 98.0%</code>、<code>div_parens 88.2%</code>、<code>strict_fmt 97.7%</code>，距 98.0%（251/256）仅差 <strong>2 题</strong>！"
+            "错题剖析确认剩余 7 题中 6 题为 <code>w/(u±v)=T</code>（因未显式计算 <code>val*T==w</code>），Round 3（<code>causal_forward_v3</code>）将彻底补齐该最后短板冲刺 99%+。</li>"
         )
 
     return f"""
@@ -630,10 +633,10 @@ def build_html(payloads: list[dict[str, Any]]) -> str:
                     </tr>
                     <tr class="highlight-row">
                       <td><strong>R2-A / R2-B</strong></td>
-                      <td><code>exp/r2-forward-causal-and-stable-rl</code>（待验证）</td>
+                      <td><code>exp/r2-forward-causal-and-stable-rl</code>（<strong>已验证有效并合入 develop</strong>）</td>
                       <td>60 SFT + 40 RL = 100</td>
-                      <td>升级零分支前向乘积因果轨迹 <code>causal_forward_v2</code>（消除整除误判与符号翻转）60 步冷启动 + 40 步强 SFT 锚定稳态 RL（<code>kl_beta=0.02</code>，对比 <code>SGD 4e-3</code> vs <code>AdamW 2.5e-6</code>）</td>
-                      <td>同时根治 Round 1 发现的两大瓶颈（条件整除漏项 + 后置 RL 步长过大），冲击 95%–98%+。</td>
+                      <td>零分支前向乘积因果轨迹 <code>causal_forward_v2</code> 60 步冷启动（<code>bs=64, loss=0.0064</code>）+ 40 步强 SFT 锚定稳态 RL（<code>kl_beta=0.02</code>，对比 <code>SGD 4e-3</code> vs <code>AdamW 2.5e-6</code>）</td>
+                      <td><strong>重大突破</strong>：<code>R2-A</code> 终评 <strong>94.5% (242/256)</strong>；<code>R2-B</code> 终评 <strong>97.3% (249/256，+30.5 pp vs Exp9)</strong>，<code>addsub/mul_flat/mul_parens</code> 三桶 <strong>100% 满分</strong>、<code>div_flat 98.0%</code>、<code>div_parens 88.2%</code>，距 98% 仅差 2 题！剩余 7 错题中 6 题源于 <code>w/(u±v)=T</code> 未显式打印 <code>val*T</code> 检查。</td>
                     </tr>
                   </tbody>
                 </table></div>
