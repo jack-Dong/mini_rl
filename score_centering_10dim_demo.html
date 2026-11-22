@@ -1,0 +1,2764 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Score Centering 10 维词表交互式数据血缘 Demo — src/losses.py</title>
+  <style>
+    :root {
+      /* Raw light / dark color tokens */
+      --bg-light: #f6f8fb;
+      --bg-dark: #0d1117;
+      --card-light: #ffffff;
+      --card-dark: #161b22;
+      --card-alt-light: #f0f4f9;
+      --card-alt-dark: #1c222b;
+      --text-light: #111827;
+      --text-dark: #e6edf3;
+      --muted-light: #4b5563;
+      --muted-dark: #8b949e;
+      --border-light: #d0d7de;
+      --border-dark: #30363d;
+
+      --brand-light: #1d4ed8;
+      --brand-dark: #60a5fa;
+      --brand-soft-light: #dbeafe;
+      --brand-soft-dark: #172554;
+
+      --teal-light: #0f766e;
+      --teal-dark: #2dd4bf;
+      --teal-soft-light: #ccfbf1;
+      --teal-soft-dark: #134e4a;
+
+      --green-light: #15803d;
+      --green-dark: #4ade80;
+      --green-soft-light: #dcfce7;
+      --green-soft-dark: #14532d;
+
+      --amber-light: #b45309;
+      --amber-dark: #fbbf24;
+      --amber-soft-light: #fef3c7;
+      --amber-soft-dark: #451a03;
+
+      --red-light: #b91c1c;
+      --red-dark: #f87171;
+      --red-soft-light: #fee2e2;
+      --red-soft-dark: #450a0a;
+
+      --purple-light: #6d28d9;
+      --purple-dark: #c084fc;
+      --purple-soft-light: #ede9fe;
+      --purple-soft-dark: #2e1065;
+
+      /* Fallback defaults (light) */
+      --bg: var(--bg-light);
+      --card: var(--card-light);
+      --card-alt: var(--card-alt-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --border: var(--border-light);
+      --brand: var(--brand-light);
+      --brand-soft: var(--brand-soft-light);
+      --teal: var(--teal-light);
+      --teal-soft: var(--teal-soft-light);
+      --green: var(--green-light);
+      --green-soft: var(--green-soft-light);
+      --amber: var(--amber-light);
+      --amber-soft: var(--amber-soft-light);
+      --red: var(--red-light);
+      --red-soft: var(--red-soft-light);
+      --purple: var(--purple-light);
+      --purple-soft: var(--purple-soft-light);
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --code-muted: #94a3b8;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+
+      /* Mandatory fallback for browsers without light-dark() */
+      @media (prefers-color-scheme: dark) {
+        --bg: var(--bg-dark);
+        --card: var(--card-dark);
+        --card-alt: var(--card-alt-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --border: var(--border-dark);
+        --brand: var(--brand-dark);
+        --brand-soft: var(--brand-soft-dark);
+        --teal: var(--teal-dark);
+        --teal-soft: var(--teal-soft-dark);
+        --green: var(--green-dark);
+        --green-soft: var(--green-soft-dark);
+        --amber: var(--amber-dark);
+        --amber-soft: var(--amber-soft-dark);
+        --red: var(--red-dark);
+        --red-soft: var(--red-soft-dark);
+        --purple: var(--purple-dark);
+        --purple-soft: var(--purple-soft-dark);
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      }
+
+      /* Modern light-dark() enhancement */
+      @supports (color: light-dark(white, black)) {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --card: light-dark(var(--card-light), var(--card-dark));
+        --card-alt: light-dark(var(--card-alt-light), var(--card-alt-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --brand: light-dark(var(--brand-light), var(--brand-dark));
+        --brand-soft: light-dark(var(--brand-soft-light), var(--brand-soft-dark));
+        --teal: light-dark(var(--teal-light), var(--teal-dark));
+        --teal-soft: light-dark(var(--teal-soft-light), var(--teal-soft-dark));
+        --green: light-dark(var(--green-light), var(--green-dark));
+        --green-soft: light-dark(var(--green-soft-light), var(--green-soft-dark));
+        --amber: light-dark(var(--amber-light), var(--amber-dark));
+        --amber-soft: light-dark(var(--amber-soft-light), var(--amber-soft-dark));
+        --red: light-dark(var(--red-light), var(--red-dark));
+        --red-soft: light-dark(var(--red-soft-light), var(--red-soft-dark));
+        --purple: light-dark(var(--purple-light), var(--purple-dark));
+        --purple-soft: light-dark(var(--purple-soft-light), var(--purple-soft-dark));
+      }
+
+      color-scheme: light dark;
+      accent-color: var(--brand);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: var(--bg-light);
+      --card: var(--card-light);
+      --card-alt: var(--card-alt-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --border: var(--border-light);
+      --brand: var(--brand-light);
+      --brand-soft: var(--brand-soft-light);
+      --teal: var(--teal-light);
+      --teal-soft: var(--teal-soft-light);
+      --green: var(--green-light);
+      --green-soft: var(--green-soft-light);
+      --amber: var(--amber-light);
+      --amber-soft: var(--amber-soft-light);
+      --red: var(--red-light);
+      --red-soft: var(--red-soft-light);
+      --purple: var(--purple-light);
+      --purple-soft: var(--purple-soft-light);
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: var(--bg-dark);
+      --card: var(--card-dark);
+      --card-alt: var(--card-alt-dark);
+      --text: var(--text-dark);
+      --muted: var(--muted-dark);
+      --border: var(--border-dark);
+      --brand: var(--brand-dark);
+      --brand-soft: var(--brand-soft-dark);
+      --teal: var(--teal-dark);
+      --teal-soft: var(--teal-soft-dark);
+      --green: var(--green-dark);
+      --green-soft: var(--green-soft-dark);
+      --amber: var(--amber-dark);
+      --amber-soft: var(--amber-soft-dark);
+      --red: var(--red-dark);
+      --red-soft: var(--red-soft-dark);
+      --purple: var(--purple-dark);
+      --purple-soft: var(--purple-soft-dark);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--card) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      display: inline-grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--brand);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+    .brand-title h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .brand-title p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-link, .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+    .nav-link:hover, .btn:hover {
+      background: var(--card-alt);
+      border-color: var(--brand);
+    }
+    .btn:focus-visible, .nav-link:focus-visible, .chip:focus-visible, .var-pill:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+    .btn-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--brand);
+      filter: brightness(1.08);
+    }
+
+    /* Main Layout */
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .step-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+    .section-sub {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Guided Stepper Bar */
+    .stepper-card {
+      background: linear-gradient(135deg, var(--card) 0%, var(--card-alt) 100%);
+      border: 1.5px solid var(--brand);
+    }
+    .stepper-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .step-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .step-btn:hover { border-color: var(--brand); color: var(--text); }
+    .step-btn.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+    .stepper-body {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+    .stepper-text { flex: 1 1 520px; }
+    .stepper-text strong { color: var(--brand); font-size: 14px; }
+    .stepper-text p { margin: 4px 0 0; font-size: 13px; color: var(--text); }
+    .stepper-nav { display: flex; gap: 6px; flex-shrink: 0; }
+
+    /* Sticky Formula Inspector Banner */
+    .inspector-bar {
+      position: sticky;
+      top: 56px;
+      z-index: 35;
+      background: var(--card);
+      border: 1.5px solid var(--teal);
+      border-radius: 12px;
+      padding: 10px 14px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.10);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .inspector-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1 1 540px;
+    }
+    .inspector-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--teal);
+    }
+    .inspector-formula {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .inspector-note {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .legend-inline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    /* Control Deck */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+    .control-box {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .control-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .control-val {
+      font-size: 12px;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-weight: 700;
+    }
+    .chip-group {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .chip:hover { border-color: var(--brand); }
+    .chip.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+    .chip.tok-head { border-left: 3px solid var(--brand); }
+    .chip.tok-tail { border-left: 3px solid var(--amber); }
+
+    /* Modern Range Slider (per modern-web-guidance `slider`) */
+    input[type="range"].sc-slider {
+      --slider-track-size: 0.45rem;
+      --slider-thumb-size: 1.1rem;
+      --slider-track-radius: 999px;
+      --slider-thumb-radius: 50%;
+      --slider-track-color: var(--border);
+      --slider-fill-color: var(--brand);
+      --slider-thumb-color: var(--brand);
+      --slider-direction: to right;
+      --attr-min: attr(min type(<number>), 0);
+      --attr-max: attr(max type(<number>), 100);
+      --control-value: attr(value type(<number>), 50);
+      --slider-progress: calc(
+        progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%
+      );
+
+      appearance: none;
+      inline-size: 100%;
+      block-size: 2rem;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    @supports not (opacity: progress(1, 0, 100)) {
+      input[type="range"].sc-slider {
+        --slider-progress: calc(
+          (var(--control-value) - var(--attr-min)) /
+          (var(--attr-max) - var(--attr-min)) * 100%
+        );
+      }
+    }
+    input[type="range"].sc-slider::-webkit-slider-runnable-track {
+      block-size: var(--slider-track-size);
+      border: 0;
+      border-radius: var(--slider-track-radius);
+      background: linear-gradient(
+        var(--slider-direction),
+        var(--slider-fill-color) var(--slider-progress),
+        var(--slider-track-color) var(--slider-progress)
+      );
+    }
+    input[type="range"].sc-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+      border: 2px solid var(--card);
+      border-radius: var(--slider-thumb-radius);
+      background: var(--slider-thumb-color);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+    }
+    input[type="range"].sc-slider::-moz-range-track {
+      block-size: var(--slider-track-size);
+      border: 0;
+      border-radius: var(--slider-track-radius);
+      background: var(--slider-track-color);
+    }
+    input[type="range"].sc-slider::-moz-range-progress {
+      block-size: var(--slider-track-size);
+      border-radius: var(--slider-track-radius);
+      background: var(--slider-fill-color);
+    }
+    input[type="range"].sc-slider::-moz-range-thumb {
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      border: 2px solid var(--card);
+      border-radius: var(--slider-thumb-radius);
+      background: var(--slider-thumb-color);
+    }
+    input[type="range"].sc-slider:focus-visible {
+      outline: 2px solid var(--slider-fill-color);
+      outline-offset: 4px;
+    }
+    input[type="range"].sc-slider:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Interactive Variable Pills + Dependency Highlight States */
+    .var-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      user-select: none;
+    }
+    .var-pill:hover { border-color: var(--brand); transform: translateY(-1px); }
+
+    .var-pill.hl-selected,
+    .kpi.hl-selected {
+      outline: 2.5px solid var(--brand);
+      outline-offset: 1px;
+      background: var(--brand-soft);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent);
+    }
+    .var-pill.hl-upstream,
+    .kpi.hl-upstream {
+      outline: 2px solid var(--teal);
+      background: var(--teal-soft);
+    }
+    .var-pill.hl-downstream,
+    .kpi.hl-downstream {
+      outline: 2px solid var(--amber);
+      background: var(--amber-soft);
+    }
+
+    /* SVG Dataflow Graph */
+    .flow-wrap {
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    svg.flow-svg {
+      width: 100%;
+      min-width: 960px;
+      height: auto;
+      display: block;
+    }
+    .f-node {
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+    .f-node:hover rect.node-box {
+      stroke-width: 2.4;
+    }
+    .f-node rect.node-box {
+      rx: 10;
+      ry: 10;
+      fill: var(--card);
+      stroke: var(--border);
+      stroke-width: 1.5;
+      transition: fill 0.15s ease, stroke 0.15s ease, stroke-width 0.15s ease;
+    }
+    .f-node.hl-selected rect.node-box {
+      fill: var(--brand-soft);
+      stroke: var(--brand);
+      stroke-width: 2.6;
+    }
+    .f-node.hl-upstream rect.node-box {
+      fill: var(--teal-soft);
+      stroke: var(--teal);
+      stroke-width: 2.2;
+    }
+    .f-node.hl-downstream rect.node-box {
+      fill: var(--amber-soft);
+      stroke: var(--amber);
+      stroke-width: 2.2;
+    }
+    .f-edge {
+      fill: none;
+      stroke: var(--border);
+      stroke-width: 1.8;
+      transition: stroke 0.15s ease, stroke-width 0.15s ease, opacity 0.15s ease;
+    }
+    .f-edge.hl-up {
+      stroke: var(--teal);
+      stroke-width: 2.8;
+    }
+    .f-edge.hl-down {
+      stroke: var(--amber);
+      stroke-width: 2.8;
+    }
+    .f-edge.dim { opacity: 0.25; }
+    .node-kicker { font-size: 10px; font-weight: 700; fill: var(--muted); }
+    .node-title { font-size: 12px; font-weight: 700; fill: var(--text); }
+    .node-val { font-size: 12px; font-weight: 800; fill: var(--brand); }
+    .node-sub { font-size: 10px; fill: var(--muted); }
+    .badge-grad { fill: var(--green); }
+    .badge-detach { fill: var(--purple); }
+
+    /* Responsive Data Tables (per modern-web-guidance `responsive-table`) */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(560px, 75vh);
+      container-type: inline-size;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .table-wrapper:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 12.5px;
+    }
+    table.data-table caption {
+      text-align: left;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--card-alt);
+      border-bottom: 1px solid var(--border);
+    }
+    table.data-table thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+    }
+    table.data-table thead th {
+      background: var(--card-alt);
+      color: var(--text);
+      font-weight: 700;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      white-space: nowrap;
+    }
+    table.data-table thead th:first-child,
+    table.data-table thead th:nth-child(2) {
+      text-align: left;
+    }
+    table.data-table tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--card);
+      text-align: left;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    table.data-table tbody td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      white-space: nowrap;
+    }
+    table.data-table tbody td:nth-child(2) { text-align: left; }
+    table.data-table tbody tr.row-tail th,
+    table.data-table tbody tr.row-tail td {
+      background: color-mix(in srgb, var(--card-alt) 55%, var(--card));
+    }
+    table.data-table tbody tr.row-sampled th,
+    table.data-table tbody tr.row-sampled td {
+      background: color-mix(in srgb, var(--brand-soft) 55%, var(--card));
+    }
+    table.data-table tbody tr.row-divider td,
+    table.data-table tbody tr.row-divider th {
+      border-top: 2px dashed var(--amber);
+    }
+    table.data-table tbody tr:last-child th,
+    table.data-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+    .tag {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .tag-head { background: var(--brand-soft); color: var(--brand); }
+    .tag-tail { background: var(--amber-soft); color: var(--amber); }
+    .tag-clip { background: var(--red-soft); color: var(--red); }
+    .tag-ok { background: var(--green-soft); color: var(--green); }
+    .tag-drop { background: var(--purple-soft); color: var(--purple); }
+    .tag-sampled { background: var(--brand); color: #fff; margin-left: 4px; }
+
+    @container (width < 580px) {
+      table.data-table.responsive-stack,
+      table.data-table.responsive-stack thead,
+      table.data-table.responsive-stack tbody,
+      table.data-table.responsive-stack tr,
+      table.data-table.responsive-stack th,
+      table.data-table.responsive-stack td {
+        display: block;
+      }
+      table.data-table.responsive-stack thead { display: none; }
+      table.data-table.responsive-stack tbody tr {
+        margin: 8px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      table.data-table.responsive-stack tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background: var(--card-alt);
+      }
+      table.data-table.responsive-stack tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        text-align: right;
+        padding: 6px 10px;
+      }
+      table.data-table.responsive-stack tbody td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: var(--muted);
+        text-align: left;
+        margin-right: 12px;
+      }
+    }
+
+    /* Two-column layouts */
+    .split-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 960px) {
+      .split-2 { grid-template-columns: 1fr; }
+    }
+
+    /* Mini KPI strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .kpi:hover { border-color: var(--brand); }
+    .kpi-name { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .kpi-val { font-size: 18px; font-weight: 800; color: var(--text); margin-top: 2px; }
+    .kpi-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Gradient Cancellation SVG */
+    .grad-chart-wrap {
+      overflow-x: auto;
+    }
+    svg.grad-svg {
+      width: 100%;
+      min-width: 780px;
+      height: auto;
+      display: block;
+    }
+    .tok-col { cursor: pointer; }
+    .tok-col:hover rect.col-bg { fill: color-mix(in srgb, var(--brand-soft) 55%, transparent); }
+    .tok-col.selected rect.col-bg {
+      fill: color-mix(in srgb, var(--brand-soft) 75%, transparent);
+      stroke: var(--brand);
+      stroke-width: 1.5;
+    }
+
+    .token-detail-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .td-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+    }
+    .td-item .td-label { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .td-item .td-math { font-size: 12.5px; font-weight: 700; margin-top: 3px; color: var(--text); }
+    .td-item .td-note { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+    /* Code Trace Panel */
+    .code-panel {
+      color-scheme: dark;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 11px;
+      padding: 12px 0;
+      overflow-x: auto;
+      font-size: 12px;
+      line-height: 1.65;
+    }
+    .code-row {
+      display: grid;
+      grid-template-columns: 44px minmax(360px, 1fr) auto;
+      gap: 10px;
+      padding: 4px 14px;
+      border-left: 3px solid transparent;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+      align-items: center;
+    }
+    .code-row:hover { background: rgba(96, 165, 250, 0.14); }
+    .code-row:focus-visible {
+      outline: 2px solid #60a5fa;
+      outline-offset: -2px;
+    }
+    .code-row.hl-selected {
+      background: rgba(59, 130, 246, 0.30);
+      border-left-color: #60a5fa;
+      color: #f8fafc;
+    }
+    .code-row.hl-upstream {
+      background: rgba(20, 184, 166, 0.22);
+      border-left-color: #2dd4bf;
+      color: #f0fdfa;
+    }
+    .code-row.hl-downstream {
+      background: rgba(245, 158, 11, 0.22);
+      border-left-color: #fbbf24;
+      color: #fffbeb;
+    }
+    .code-ln { color: #64748b; user-select: none; text-align: right; }
+    .code-src { white-space: pre; }
+    .code-live {
+      justify-self: end;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(148, 163, 184, 0.16);
+      color: #93c5fd;
+      white-space: nowrap;
+    }
+    .code-live.grad-ok { background: rgba(34, 197, 94, 0.22); color: #86efac; }
+    .code-live.detach-tag { background: rgba(192, 132, 252, 0.20); color: #e9d5ff; }
+
+    /* Callout */
+    .callout {
+      padding: 11px 14px;
+      border-radius: 10px;
+      border-left: 4px solid var(--brand);
+      background: var(--card-alt);
+      font-size: 12.5px;
+    }
+    .callout.warn { border-left-color: var(--red); background: color-mix(in srgb, var(--red-soft) 50%, var(--card)); }
+    .callout.good { border-left-color: var(--green); background: color-mix(in srgb, var(--green-soft) 50%, var(--card)); }
+
+    .num-pos { color: var(--green); font-weight: 700; }
+    .num-neg { color: var(--red); font-weight: 700; }
+    .num-zero { color: var(--muted); font-weight: 700; }
+
+    /* log_mass & is_weight Anatomy Lab */
+    .lm-calls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .lm-call-card {
+      text-align: left;
+      background: var(--card-alt);
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 13px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .lm-call-card:hover { border-color: var(--brand); transform: translateY(-1px); }
+    .lm-call-card.active {
+      border-color: var(--brand);
+      background: color-mix(in srgb, var(--brand-soft) 55%, var(--card));
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 16%, transparent);
+    }
+    .lm-call-card:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    .lm-call-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .lm-call-sig {
+      margin-top: 5px;
+      font-size: 11.5px;
+      color: var(--brand);
+      font-weight: 700;
+      word-break: break-all;
+    }
+    .lm-call-math {
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--text);
+    }
+    .lm-call-res {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .lm-subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .lm-axis-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+      padding: 8px 10px;
+    }
+    svg.lm-svg {
+      width: 100%;
+      min-width: 540px;
+      height: auto;
+      display: block;
+    }
+    .trace-row {
+      display: grid;
+      grid-template-columns: 42px minmax(260px, 1fr) auto;
+      gap: 8px;
+      padding: 4px 12px;
+      border-left: 3px solid transparent;
+      align-items: center;
+      font-size: 11.8px;
+      transition: background 0.12s ease;
+    }
+    .trace-row.hit {
+      background: rgba(34, 197, 94, 0.14);
+      border-left-color: #4ade80;
+    }
+    .trace-row.hit-warn {
+      background: rgba(248, 113, 113, 0.16);
+      border-left-color: #f87171;
+    }
+    .trace-row.skip {
+      opacity: 0.42;
+    }
+    .trace-row.section-sep {
+      background: rgba(148, 163, 184, 0.10);
+      color: #93c5fd;
+      font-weight: 700;
+      grid-template-columns: 1fr;
+      padding: 4px 12px;
+    }
+
+    footer {
+      max-width: 1280px;
+      margin: 0 auto 28px;
+      padding: 0 18px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-title">
+      <div class="brand-badge">SC10</div>
+      <div>
+        <h1>Score Centering · 10 维词表数字血缘交互 Demo</h1>
+        <p>严格对齐 <span class="mono">src/losses.py</span>（<span class="mono">L242–L367</span>）· 点击任意数字，立刻高亮它的上游来源与下游去向</p>
+      </div>
+    </div>
+    <nav class="nav-actions" aria-label="页面导航与操作">
+      <a class="nav-link" href="#sec-flow">1. 数据血缘图</a>
+      <a class="nav-link" href="#sec-logmass">2. log_mass / is_weight 解剖</a>
+      <a class="nav-link" href="#sec-table">3. 10 维总表 &amp; 代码</a>
+      <a class="nav-link" href="#sec-grad">4. 10 维梯度抵消</a>
+      <a class="nav-link" href="#sec-compare">5. 方法横向对比</a>
+      <button type="button" class="btn" id="btnReset">恢复默认数据</button>
+      <button type="button" class="btn" id="btnTheme" aria-label="切换浅色或深色主题">切换深浅色</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- Guided 6-Step Walkthrough -->
+  <section class="card stepper-card" aria-label="6 步分步导览">
+    <div class="section-head" style="margin-bottom:10px;">
+      <div>
+        <h2><span class="step-tag">导览</span> 6 步看穿全部数字之间的因果链条</h2>
+        <p class="section-sub">每一步都会自动选中关键变量，并把下面“数据血缘图”、“10 维表”和“PyTorch 源码”里相关的数字联动点亮。</p>
+      </div>
+    </div>
+    <div class="stepper-pills" id="stepperPills" role="tablist" aria-label="计算步骤"></div>
+    <div class="stepper-body">
+      <div class="stepper-text" id="stepperText"></div>
+      <div class="stepper-nav">
+        <button type="button" class="btn" id="btnPrevStep">← 上一步</button>
+        <button type="button" class="btn btn-primary" id="btnNextStep">下一步 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Controls -->
+  <section class="card" aria-label="交互参数面板">
+    <div class="controls-grid">
+      <div class="control-box">
+        <div class="control-label">
+          <span>① 算法与截断规则 (<span class="mono">ISCorrection</span>)</span>
+          <span class="control-val mono" id="lblMethod">tis_sc</span>
+        </div>
+        <div class="chip-group" id="methodChips" role="group" aria-label="选择算法">
+          <button type="button" class="chip active" data-method="tis_sc">TIS + SC</button>
+          <button type="button" class="chip" data-method="sc">纯 SC (w=1)</button>
+          <button type="button" class="chip" data-method="ppo_sc">PPO/GRPO + SC</button>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);" id="methodHint"></div>
+      </div>
+
+      <div class="control-box">
+        <div class="control-label">
+          <span>② 优势场景 (<span class="mono">advantage</span>)</span>
+          <span class="control-val mono" id="lblAdv">A ≡ +1</span>
+        </div>
+        <div class="chip-group" id="advChips" role="group" aria-label="选择优势场景">
+          <button type="button" class="chip active" data-adv="const_pos">常数 A=+1</button>
+          <button type="button" class="chip" data-adv="const_neg">常数 A=-1</button>
+          <button type="button" class="chip" data-adv="signal">仅 Token 3 对</button>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);" id="advHint"></div>
+      </div>
+
+      <div class="control-box">
+        <div class="control-label">
+          <span>③ 本次采到的词 (<span class="mono">sampled_token</span>)</span>
+          <span class="control-val mono" id="lblSampled">y = 3 (Head)</span>
+        </div>
+        <div class="chip-group" id="tokenChips" role="group" aria-label="选择采样到的 Token"></div>
+      </div>
+
+      <div class="control-box">
+        <div class="control-label">
+          <label for="sliderTis">④ TIS 截断上限 <span class="mono">high</span></label>
+          <span class="control-val mono" id="lblTis">2.00</span>
+        </div>
+        <input type="range" id="sliderTis" class="sc-slider" min="1.1" max="3.5" step="0.1" value="2.0">
+        <div style="font-size:11.5px;color:var(--muted);">调过 <strong>2.50</strong>（尾部比率）和 <strong>3.00</strong>（Token 3 比率）观察 <span class="mono">alpha</span> 与 <span class="mono">residual</span> 跳变！</div>
+      </div>
+
+      <div class="control-box">
+        <div class="control-label">
+          <label for="sliderMismatch">⑤ 训推失配程度 (<span class="mono">q vs p</span>)</label>
+          <span class="control-val mono" id="lblMismatch">100%</span>
+        </div>
+        <input type="range" id="sliderMismatch" class="sc-slider" min="0" max="100" step="5" value="100">
+        <div style="font-size:11.5px;color:var(--muted);">0% = 完全 On-policy (<span class="mono">q=p</span>)；100% = 经典 10 维 Demo 分布。</div>
+      </div>
+
+      <div class="control-box">
+        <div class="control-label">
+          <span>⑥ 尾部 <span class="mono">q[4..9]</span> 分布假设</span>
+          <span class="control-val mono" id="lblTailMode">均匀尾部</span>
+        </div>
+        <div class="chip-group" id="tailChips" role="group" aria-label="选择尾部是否均匀">
+          <button type="button" class="chip active" data-tail="uniform">Case A: 均匀尾部</button>
+          <button type="button" class="chip" data-tail="nonuniform">Case B: 非均匀尾部</button>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);">模型看不到 <span class="mono">q[4..9]</span>，只知总和 <span class="mono">q_tail</span>。切换可验证非均匀误差。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sticky Formula Inspector -->
+  <div class="inspector-bar" role="status" aria-live="polite" id="inspectorBar">
+    <div class="inspector-left">
+      <div class="inspector-title">
+        <span>🔍 公式血缘追踪器</span>
+        <span class="mono" id="inspVarName">alpha</span>
+        <span class="tag tag-ok" id="inspBadge">点击图中节点或表格数字即可切换追踪</span>
+      </div>
+      <div class="inspector-formula mono" id="inspFormula"></div>
+      <div class="inspector-note" id="inspNote"></div>
+    </div>
+    <div class="legend-inline">
+      <span><span class="dot" style="background:var(--brand);"></span>当前选中</span>
+      <span><span class="dot" style="background:var(--teal);"></span>上游来源（算它用到的数）</span>
+      <span><span class="dot" style="background:var(--amber);"></span>下游去向（它流向的数）</span>
+    </div>
+  </div>
+
+  <!-- Section 1: Interactive Dataflow Graph -->
+  <section class="card" id="sec-flow">
+    <div class="section-head">
+      <div>
+        <h2><span class="step-tag">模块 1</span> 全局数字血缘图：每一个数从哪来、流向哪？</h2>
+        <p class="section-sub">点击或悬停任意方框，青色连线显示它的<strong>直接上游输入</strong>，橙色连线显示它的<strong>直接下游输出</strong>。<span style="color:var(--green);font-weight:700;">绿标 = 带梯度</span>，<span style="color:var(--purple);font-weight:700;">紫标 = detach 常数</span>。</p>
+      </div>
+    </div>
+
+    <div class="flow-wrap">
+      <svg class="flow-svg" id="flowSvg" viewBox="0 0 1120 430" role="img" aria-label="Score Centering 10 维计算数据血缘图">
+        <defs>
+          <marker id="arr-def" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--border)"/>
+          </marker>
+          <marker id="arr-up" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--teal)"/>
+          </marker>
+          <marker id="arr-down" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--amber)"/>
+          </marker>
+        </defs>
+        <g id="flowEdges"></g>
+        <g id="flowNodes"></g>
+      </svg>
+    </div>
+
+    <!-- Quick KPI summary strip -->
+    <div class="kpi-grid" id="kpiStrip"></div>
+  </section>
+
+  <!-- Section 2: Deep Dive into log_mass & is_weight -->
+  <section class="card" id="sec-logmass">
+    <div class="section-head">
+      <div>
+        <h2><span class="step-tag">模块 2</span> 核心引擎解剖：<span class="mono">log_mass</span> 与 <span class="mono">is_weight</span> 到底怎么“一函数三用”？</h2>
+        <p class="section-sub">整份 <span class="mono">src/losses.py</span> 最绕的地方，就是同一个 <span class="mono">log_mass(log_p, log_q, positive, c)</span> 被连续调用了 <strong>3 次</strong>，分别算出 <span class="mono">token_weight</span>、<span class="mono">alpha</span> 和 <span class="mono">mass</span>。点击下方 3 张卡片，看它在对数数轴上逐行怎么跑！</p>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-bottom:12px;">
+      <strong>先记住唯一的一条核心定义：</strong>
+      <span class="mono">log_mass(log_p, log_q, positive, c)</span> 做的事情永远只有一件 —— 在对数空间计算 <strong><span class="mono">ln( q · w(p / q) )</span></strong>，其中：
+      若比率 <span class="mono">p/q</span> 落在安全区间（<span class="mono">in_band = True</span>），则不截断（权重 <span class="mono">w = p/q</span>，所以 <span class="mono">q·w = p</span>，输出就是 <span class="mono">log_p</span>）；若越界，则按策略 <strong>卡死在边界（<span class="mono">clamp</span>）</strong> 或 <strong>直接清零（<span class="mono">drop → -∞</span>）</strong>。
+    </div>
+
+    <!-- 3 Call-Site Cards -->
+    <div class="lm-calls-grid" id="lmCallCards" role="tablist" aria-label="切换 log_mass 的 3 次调用"></div>
+
+    <!-- Sub-bar (shows Head token selector for Call 3, plus algebraic trick summary) -->
+    <div class="lm-subbar" id="lmSubbar"></div>
+
+    <div class="split-2">
+      <!-- Left: Log-Space Number Line SVG + Algebra breakdown -->
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="lm-axis-wrap">
+          <svg class="lm-svg" id="lmAxisSvg" viewBox="0 0 600 225" role="img" aria-label="log_mass 对数数轴映射图"></svg>
+        </div>
+        <div class="callout good" id="lmWhyTrick"></div>
+      </div>
+
+      <!-- Right: Line-by-line Execution Trace of is_weight & log_mass -->
+      <div>
+        <div class="code-panel mono" id="lmTracePanel" aria-label="is_weight 与 log_mass 逐行执行追踪"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: 10-Dim Table + Synchronized PyTorch Code -->
+  <section class="card" id="sec-table">
+    <div class="section-head">
+      <div>
+        <h2><span class="step-tag">模块 3</span> 10 维词表逐项明细 × <span class="mono">src/losses.py</span> 源码同步点读</h2>
+        <p class="section-sub">左侧看 Head（0..3）与 Tail（4..9）每一个词的数值变化；右侧看每一行 PyTorch 代码此刻算出的实时结果。点击表格中的数字或代码行都会同步高亮血缘关系！</p>
+      </div>
+    </div>
+
+    <div class="split-2">
+      <!-- Left: 10-dim Table -->
+      <div>
+        <div tabindex="0" role="region" aria-labelledby="cap-vocab" class="table-wrapper">
+          <table class="data-table responsive-stack" id="vocabTable">
+            <caption id="cap-vocab">10 维词表（Top-4 Head 可见 q，后 6 维 Tail 仅知总和 q_tail）</caption>
+            <thead>
+              <tr>
+                <th scope="col">Token</th>
+                <th scope="col">区域</th>
+                <th scope="col">训练 p</th>
+                <th scope="col">采样 q</th>
+                <th scope="col">比率 p/q</th>
+                <th scope="col">有效质量 mass</th>
+                <th scope="col">α · p</th>
+                <th scope="col">残差 residual</th>
+              </tr>
+            </thead>
+            <tbody id="vocabTbody"></tbody>
+          </table>
+        </div>
+        <div class="callout" style="margin-top:10px;" id="headTailNote"></div>
+      </div>
+
+      <!-- Right: Live Code Trace -->
+      <div>
+        <div class="code-panel mono" id="codePanel" aria-label="src/losses.py 核心代码实时数值追踪"></div>
+        <div class="callout good" style="margin-top:10px;">
+          <strong>为什么要把 <code>p_head / alpha / mass / residual</code> 全部 <code>.detach()</code>？</strong><br>
+          因为反向传播时，我们只希望通过 <code>head_logp</code> 对模型 logits 求导（产生 <code>residual · ∇log p(v)</code>）。如果没 detach，自动求导还会对权重系数本身求导，破坏 Score Centering 恒等式。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: 10-Dim Gradient Cancellation Visualizer -->
+  <section class="card" id="sec-grad">
+    <div class="section-head">
+      <div>
+        <h2><span class="step-tag">模块 4</span> 10 维 Logit 期望梯度抵消图（为什么只算 Top-4 能把 Tail 6 维一起清零？）</h2>
+        <p class="section-sub" id="gradSubtitle"></p>
+      </div>
+      <div class="mono" style="font-size:12px;font-weight:700;" id="gradSummaryBadges"></div>
+    </div>
+
+    <div class="grad-chart-wrap">
+      <svg class="grad-svg" id="gradSvg" viewBox="0 0 1000 370" role="img" aria-label="10 维 Logit 期望梯度抵消柱状图"></svg>
+    </div>
+
+    <div class="token-detail-box" id="tokenDetailBox"></div>
+  </section>
+
+  <!-- Section 4: Cross-Method Comparison -->
+  <section class="card" id="sec-compare">
+    <div class="section-head">
+      <div>
+        <h2><span class="step-tag">模块 5</span> 同一组 10 维数据下，7 种 RL 方法横向对比</h2>
+        <p class="section-sub">点击表格中任意一行方法，上方所有图表会对应高亮说明；注意对比 <strong>无 SC</strong> 与 <strong>+ SC</strong> 的期望偏置变化。</p>
+      </div>
+    </div>
+
+    <div tabindex="0" role="region" aria-labelledby="cap-compare" class="table-wrapper">
+      <table class="data-table responsive-stack" id="compareTable">
+        <caption id="cap-compare">7 种方法在当前分布、当前优势模式与当前采样词下的核心指标对比</caption>
+        <thead>
+          <tr>
+            <th scope="col">方法</th>
+            <th scope="col">机制特点</th>
+            <th scope="col">采样词权重 w(y)</th>
+            <th scope="col">尾部系数 α</th>
+            <th scope="col">单步 Loss</th>
+            <th scope="col">期望偏置 L2</th>
+            <th scope="col">Head 最大偏置</th>
+            <th scope="col">Tail 最大偏置</th>
+            <th scope="col">关键结论</th>
+          </tr>
+        </thead>
+        <tbody id="compareTbody"></tbody>
+      </table>
+    </div>
+    <div class="callout" style="margin-top:12px;" id="signalCallout"></div>
+  </section>
+</main>
+
+<footer>
+  基于 <span class="mono">mini_rl/src/losses.py</span> 官方 <span class="mono">ISCorrection</span> + Top-k Score Centering 实现 · 全部数值均由浏览器端实时精确计算（零外部依赖，可离线打开）
+</footer>
+
+<script>
+(() => {
+  "use strict";
+
+  // ============================================================
+  // 1. Canonical 10-Dim Data & Exact Math Mirror of src/losses.py
+  // ============================================================
+  const P_BASE = [0.20, 0.10, 0.15, 0.30, 0.075, 0.060, 0.050, 0.030, 0.020, 0.015];
+  const Q_UNIFORM = [0.40, 0.25, 0.15, 0.10, 0.030, 0.024, 0.020, 0.012, 0.008, 0.006];
+  const P_NONUNIF = [0.20, 0.10, 0.15, 0.30, 0.060, 0.060, 0.050, 0.040, 0.025, 0.015];
+  const Q_NONUNIF = [0.40, 0.25, 0.15, 0.10, 0.040, 0.020, 0.015, 0.010, 0.010, 0.005];
+  const TOPK = 4;
+  const DUAL_CLIP = 3.0;
+  const EPS = 1e-3;
+
+  const state = {
+    method: "tis_sc",       // "tis_sc" | "sc" | "ppo_sc"
+    advMode: "const_pos",   // "const_pos" | "const_neg" | "signal"
+    sampledY: 3,            // 0..9
+    tisHigh: 2.0,           // 1.1..3.5
+    mismatch: 100,          // 0..100 (%)
+    tailMode: "uniform",    // "uniform" | "nonuniform"
+    selectedVar: "residual",
+    selectedTok: 4,         // inspected token in gradient cancellation chart
+    guideStep: 0,           // 0..5
+    lmCallMode: "weight",   // "weight" | "alpha" | "mass"
+    lmHeadIdx: 3,           // 0..3 when inspecting Call 3 (mass)
+  };
+
+  function getCorrection(methodKey, tisHigh) {
+    switch (methodKey) {
+      case "pg":     return { useSc: false, level: null,    low: 0.0, high: Infinity, outside: "drop",  sign: "both" };
+      case "sc":     return { useSc: true,  level: null,    low: 0.0, high: Infinity, outside: "drop",  sign: "both" };
+      case "is":     return { useSc: false, level: "token", low: 0.0, high: Infinity, outside: "drop",  sign: "both" };
+      case "tis":    return { useSc: false, level: "token", low: 0.0, high: tisHigh,  outside: "clamp", sign: "both" };
+      case "tis_sc": return { useSc: true,  level: "token", low: 0.0, high: tisHigh,  outside: "clamp", sign: "both" };
+      case "ppo":    return { useSc: false, level: "token", low: 0.8, high: 1.2,      outside: "drop",  sign: "ppo" };
+      case "ppo_sc": return { useSc: true,  level: "token", low: 0.8, high: 1.2,      outside: "drop",  sign: "ppo" };
+      default: throw new Error("Unknown method: " + methodKey);
+    }
+  }
+
+  function baseOf(methodKey) {
+    if (methodKey === "tis_sc") return "tis";
+    if (methodKey === "sc") return "pg";
+    if (methodKey === "ppo_sc") return "ppo";
+    return methodKey;
+  }
+
+  // Exact mirror of src/losses.py:log_mass (L242-L282)
+  function logMassScalar(logP, logQ, positive, c) {
+    if (!c || c.level === null) return logQ;
+    const lo = c.low > 0 ? logQ + Math.log(c.low) : -Infinity;
+    const hi = Number.isFinite(c.high) ? logQ + Math.log(c.high) : Infinity;
+    let inBand;
+    if (c.sign === "ppo") {
+      inBand = positive ? (logP <= hi) : (logP >= lo && logP <= logQ + Math.log(DUAL_CLIP));
+    } else {
+      inBand = (logP >= lo) && (logP <= hi);
+    }
+    const outsideVal = c.outside === "clamp"
+      ? Math.min(Math.max(logP, lo), hi)
+      : -Infinity;
+    return inBand ? logP : outsideVal;
+  }
+
+  // Exact mirror of src/losses.py:is_weight (L285-L295)
+  function isWeightScalar(logRatio, positive, c) {
+    if (!c || c.level === null) return 1.0;
+    const clipped = Math.max(-20.0, Math.min(20.0, logRatio));
+    return Math.exp(logMassScalar(clipped, 0.0, positive, c));
+  }
+
+  function getDistributions() {
+    const pArr = state.tailMode === "uniform" ? [...P_BASE] : [...P_NONUNIF];
+    const qRaw = state.tailMode === "uniform" ? [...Q_UNIFORM] : [...Q_NONUNIF];
+    const t = state.mismatch / 100.0;
+    const qArr = pArr.map((pv, i) => (1 - t) * pv + t * qRaw[i]);
+    // Ensure exact sum = 1
+    const sumQ = qArr.reduce((a, b) => a + b, 0);
+    const qNorm = qArr.map(v => v / sumQ);
+    return { p: pArr, q: qNorm };
+  }
+
+  function getAdvVector() {
+    if (state.advMode === "const_pos") return Array(10).fill(1.0);
+    if (state.advMode === "const_neg") return Array(10).fill(-1.0);
+    // Signal mode: only Token 3 is correct (+1), all other 9 tokens are wrong (-1)
+    return Array.from({ length: 10 }, (_, i) => (i === 3 ? 1.0 : -1.0));
+  }
+
+  function computeMethod(methodKey, p, q, advVec, sampledY, tisHigh) {
+    const c = getCorrection(methodKey, tisHigh);
+    const logP = p.map(Math.log);
+    const logQ = q.map(Math.log);
+    const pHead = p.slice(0, TOPK);
+    const qHead = q.slice(0, TOPK);
+    const headLogP = logP.slice(0, TOPK);
+    const sampLogP = logQ.slice(0, TOPK);
+    const pHeadSum = pHead.reduce((a, b) => a + b, 0);
+    const qHeadSum = qHead.reduce((a, b) => a + b, 0);
+    const pTail = Math.max(1.0 - pHeadSum, EPS);
+    const qTail = Math.max(1.0 - qHeadSum, EPS);
+    const rho = Math.max(1e-3, Math.min(1e3, qTail / pTail));
+
+    function evalForSign(positive) {
+      const tokenC = c.level === "token" ? c : null;
+      const alpha = c.useSc ? Math.exp(logMassScalar(0.0, Math.log(rho), positive, tokenC)) : 0.0;
+      const massAll = p.map((_, i) => Math.exp(logMassScalar(logP[i], logQ[i], positive, tokenC)));
+      const massHead = massAll.slice(0, TOPK);
+      const alphaPHead = pHead.map(pv => alpha * pv);
+      const residual = c.useSc ? massHead.map((m, i) => m - alphaPHead[i]) : [0, 0, 0, 0];
+      const sumResidual = residual.reduce((a, b) => a + b, 0);
+      const corrTerm = c.useSc ? residual.reduce((acc, r, i) => acc + r * headLogP[i], 0) : 0.0;
+      // d(corr_term)/d z_j = r_j * 1_{j in H} - R * p_j
+      const dCorrDz = p.map((pj, j) => (j < TOPK ? residual[j] : 0.0) - sumResidual * pj);
+      return { alpha, massAll, massHead, alphaPHead, residual, sumResidual, corrTerm, dCorrDz };
+    }
+
+    const posSample = advVec[sampledY] >= 0;
+    const scSample = evalForSign(posSample);
+    const tokenLogP = logP[sampledY];
+    const sampTokenLogP = logQ[sampledY];
+    const logRatioTok = Math.max(-20.0, Math.min(20.0, tokenLogP - sampTokenLogP));
+    const tokenWeight = isWeightScalar(logRatioTok, posSample, c.level === "token" ? c : null);
+    const advS = advVec[sampledY];
+    const lossSample = -advS * (tokenWeight * tokenLogP - scSample.corrTerm);
+
+    const singleGradZ = p.map((pj, j) => {
+      const dLogPDz = (j === sampledY ? 1.0 : 0.0) - pj;
+      return -advS * (tokenWeight * dLogPDz - scSample.dCorrDz[j]);
+    });
+
+    // Exact expected gradient over y ~ q (all 10 tokens)
+    const expGradZ = Array(10).fill(0.0);
+    const expBaseGradZ = Array(10).fill(0.0);
+    const expCorrContribZ = Array(10).fill(0.0);
+    for (let y = 0; y < 10; y++) {
+      const ay = advVec[y];
+      const posY = ay >= 0;
+      const scY = evalForSign(posY);
+      const lrY = Math.max(-20.0, Math.min(20.0, logP[y] - logQ[y]));
+      const wy = isWeightScalar(lrY, posY, c.level === "token" ? c : null);
+      for (let j = 0; j < 10; j++) {
+        const dLogPDz = (j === y ? 1.0 : 0.0) - p[j];
+        const baseG = -ay * (wy * dLogPDz);
+        const corrG = ay * scY.dCorrDz[j];
+        expBaseGradZ[j] += q[y] * baseG;
+        expCorrContribZ[j] += q[y] * corrG;
+        expGradZ[j] += q[y] * (baseG + corrG);
+      }
+    }
+
+    const l2Bias = Math.sqrt(expGradZ.reduce((a, x) => a + x * x, 0));
+    const headMaxBias = Math.max(...expGradZ.slice(0, TOPK).map(Math.abs));
+    const tailMaxBias = Math.max(...expGradZ.slice(TOPK).map(Math.abs));
+    const zmAll = scSample.massAll.reduce((a, b) => a + b, 0);
+
+    return {
+      methodKey, c, p, q, logP, logQ,
+      pHead, qHead, headLogP, sampLogP, pHeadSum, qHeadSum, pTail, qTail, rho,
+      tokenLogP, sampTokenLogP, logRatioTok, tokenWeight, advS, posSample,
+      ...scSample,
+      zmAll,
+      lossSample, singleGradZ,
+      expBaseGradZ, expCorrContribZ, expGradZ,
+      l2Bias, headMaxBias, tailMaxBias,
+    };
+  }
+
+  // ============================================================
+  // 2. Variable Dependency Graph (Upstream / Downstream Links)
+  // ============================================================
+  const VAR_GRAPH = {
+    inputs_p:       { up: [],                                       down: ["p_tail", "token_weight", "mass", "residual", "loss", "grad_cancel"] },
+    inputs_q:       { up: [],                                       down: ["q_tail", "token_weight", "mass"] },
+    p_tail:         { up: ["inputs_p"],                             down: ["rho"] },
+    q_tail:         { up: ["inputs_q"],                             down: ["rho"] },
+    rho:            { up: ["p_tail", "q_tail"],                     down: ["alpha"] },
+    alpha:          { up: ["rho"],                                  down: ["residual"] },
+    mass:           { up: ["inputs_p", "inputs_q"],                 down: ["residual"] },
+    token_weight:   { up: ["inputs_p", "inputs_q"],                 down: ["loss"] },
+    residual:       { up: ["mass", "alpha", "inputs_p"],            down: ["corr_term", "grad_cancel"] },
+    corr_term:      { up: ["residual", "inputs_p"],                 down: ["loss", "grad_cancel"] },
+    loss:           { up: ["token_weight", "inputs_p", "corr_term"], down: ["grad_cancel"] },
+    grad_cancel:    { up: ["loss", "residual", "corr_term", "inputs_p"], down: [] },
+  };
+
+  // 6 Guided Steps
+  const GUIDE_STEPS = [
+    {
+      label: "1. 10 维输入 (p vs q)",
+      varId: "inputs_q",
+      tok: 3,
+      title: "第 1 步：认识 10 维词表与 Top-4 信息不对称",
+      body: "训练器能算出全部 10 个词的 p[0..9]，但推理机（vLLM）只返回前 4 名（Head: 0,1,2,3）的 q[0..3]。后 6 个词（Tail: 4..9）各自的概率看不到，但能用 1 - Σq_H 精确反推出尾部总概率 q_tail。"
+    },
+    {
+      label: "2. 采样词权重 token_weight",
+      varId: "token_weight",
+      tok: 3,
+      title: "第 2 步：给本次采到的词算权重（截断导致账不平）",
+      body: "默认采到 Token 3（p=0.30, q=0.10, 比率 r=3.0）。在 TIS(high=2.0) 下，权重被封顶截断成 2.0（PPO 下甚至直接丢弃为 0）。截断避免了方差爆炸，但也导致有效质量 mass 小于 p，在无信号时产生系统性漂移。"
+    },
+    {
+      label: "3. 尾部比值 rho → alpha",
+      varId: "alpha",
+      tok: 4,
+      title: "第 3 步：用尾部总概率比 rho 算出尾部折算系数 alpha",
+      body: "先算尾部缩水比 rho = q_tail / p_tail（默认 0.10 / 0.25 = 0.40，意味着尾部平均比率 p/q = 2.50）。再调用 log_mass(0, ln ρ) 计算 α = ρ · w(1/ρ)（TIS 下 0.40 × 2.0 = 0.80），表示尾部每个词的估计有效质量 ≈ α · p_v。"
+    },
+    {
+      label: "4. 核心残差 residual = mass - α·p_head",
+      varId: "residual",
+      tok: 3,
+      title: "第 4 步：为什么一定要减去 α · p_head？",
+      body: "因为全词表满足 Σ_V p_v · ∇log p_v = 0！把全词表同时减去 α·p_v 不改变梯度，却能把未知 Tail 6 维的估算质量 α·p_v 恰好消成 0，同时把尾部误差等价折算进已知的 Top-4 残差 residual = mass - α·p_head！"
+    },
+    {
+      label: "5. 居中修正项 correction_term 与 Loss",
+      varId: "corr_term",
+      tok: 3,
+      title: "第 5 步：拼出 correction_term（注意：它不依赖采到哪个词！）",
+      body: "correction_term = Σ_{v∈Head} residual[v] · head_logp[v]。注意 residual 已 detach，只有 head_logp 保留梯度。不管本步采到哪个 token，这个修正项都固定存在，用来抵消采样分布 q 带来的期望偏置。"
+    },
+    {
+      label: "6. 10 维梯度镜像抵消",
+      varId: "grad_cancel",
+      tok: 4,
+      title: "第 6 步：看模块 3 —— 只算 Top-4，如何自动清零 Tail 6 维的偏置？",
+      body: "因为 log p(v) 的 Softmax 分母耦合了全部 10 个 logits，对 correction_term 求导会在每个词 j 上产生 r_j·1_{j∈H} - R·p_j（R = Σresidual）。即使 Tail Token 4 不在 Top-4 内，也会收到 -R·p[4]，与无 SC 偏置镜像抵消成 0.00000！"
+    }
+  ];
+
+  // ============================================================
+  // 3. Formatting Helpers
+  // ============================================================
+  const f4 = (x) => (Math.abs(x) < 5e-7 ? "0.0000" : x.toFixed(4));
+  const f5 = (x) => (Math.abs(x) < 5e-8 ? "0.00000" : x.toFixed(5));
+  const fs2 = (x) => (Math.abs(x) < 5e-5 ? "0.00" : (x > 0 ? "+" : "") + x.toFixed(2));
+  const fs4 = (x) => (Math.abs(x) < 5e-7 ? "0.0000" : (x > 0 ? "+" : "") + x.toFixed(4));
+  const fs5 = (x) => (Math.abs(x) < 5e-8 ? "0.00000" : (x > 0 ? "+" : "") + x.toFixed(5));
+  const f2 = (x) => x.toFixed(2);
+  const numClass = (x) => (Math.abs(x) < 1e-6 ? "num-zero" : x > 0 ? "num-pos" : "num-neg");
+
+  // ============================================================
+  // 4. Formula Inspector Explanations (Dynamic with Live Numbers)
+  // ============================================================
+  function describeVariable(varId, res) {
+    const y = state.sampledY;
+    const methodNames = { tis_sc: "TIS + SC", sc: "纯 SC (w=1)", ppo_sc: "PPO/GRPO + SC" };
+    const mName = methodNames[state.method];
+    switch (varId) {
+      case "inputs_p":
+        return {
+          name: "train_logp / p[0..9]",
+          badge: "带梯度 · 全部 10 维已知",
+          formula: `p_head = [${res.pHead.map(f2).join(", ")}] (和=${f4(res.pHeadSum)}) | p_tail = ${f4(res.pTail)}`,
+          note: "训练器前向传播得到全部 10 维 logits 和 log_softmax。其中 token_logp 和 head_logp 保留计算图，反向传播会把梯度传回全部 10 维 logits。"
+        };
+      case "inputs_q":
+        return {
+          name: "samp_logp / q[0..3] (Top-4)",
+          badge: "常量 · 仅前 4 维可见",
+          formula: `q_head = [${res.qHead.map(f2).join(", ")}] (和=${f4(res.qHeadSum)}) | q_tail = 1 - ${f4(res.qHeadSum)} = ${f4(res.qTail)}`,
+          note: "vLLM 采样器只返回 Top-4 词的概率（以及本次采样词 y 的 log q）。Tail 6 个词各自的概率不可见，只能靠总和反推 q_tail。"
+        };
+      case "p_tail":
+        return {
+          name: "p_tail = 1 - Σ p_head",
+          badge: "detach 常数 · L358",
+          formula: `p_tail = 1 - (${res.pHead.map(f2).join(" + ")}) = 1 - ${f4(res.pHeadSum)} = ${f4(res.pTail)}`,
+          note: "训练器分配给后 6 个尾部词的总概率质量，用来和 q_tail 一起计算尾部平均缩放比 rho。"
+        };
+      case "q_tail":
+        return {
+          name: "q_tail = 1 - Σ q_head",
+          badge: "常量 · L359",
+          formula: `q_tail = 1 - (${res.qHead.map(f2).join(" + ")}) = 1 - ${f4(res.qHeadSum)} = ${f4(res.qTail)}`,
+          note: "采样器分配给后 6 个尾部词的总概率质量。即便不知道 q[4..9] 各自是多少，它们的总和 q_tail 是完全精确的！"
+        };
+      case "rho":
+        return {
+          name: "rho = q_tail / p_tail",
+          badge: "尾部缩放比 · L360",
+          formula: `rho = ${f4(res.qTail)} / ${f4(res.pTail)} = ${f4(res.rho)}   (等价平均重要性比率 p_tail/q_tail = 1/rho = ${f4(1 / res.rho)})`,
+          note: "假设尾部每个词的 q_v / p_v 近似等于整体比值 rho，即 q_v ≈ rho · p_v，从而把 6 个未知尾部词压缩成 1 个标量。"
+        };
+      case "alpha":
+        return {
+          name: `alpha = log_mass(0.0, ln(rho)).exp() [${mName}]`,
+          badge: "detach 常数 · L362",
+          formula: state.method === "sc"
+            ? `alpha = rho × 1 = ${f4(res.rho)}  (纯 SC 权重恒为 1)`
+            : state.method === "tis_sc"
+            ? `alpha = rho × min(1/rho, ${f2(state.tisHigh)}) = ${f4(res.rho)} × min(${f4(1 / res.rho)}, ${f2(state.tisHigh)}) = ${f4(res.alpha)}`
+            : `alpha = rho × w_ppo(1/rho = ${f4(1 / res.rho)}, A${res.posSample ? "≥0" : "<0"}) = ${f4(res.alpha)}`,
+          note: "log_mass(0, ln ρ) 算的是 ρ·w(1/ρ)。它代表尾部每个词的有效质量与 p_v 的折算系数：m_v ≈ alpha · p_v，使得 m_tail_est = alpha · p_tail。"
+        };
+      case "mass":
+        return {
+          name: `mass = q_head · w(p_head / q_head) [${mName}]`,
+          badge: "detach 常数 · L363",
+          formula: `mass = [${res.massHead.map(f4).join(", ")}]   (其中 Token 3: p=${f2(res.p[3])}, q=${f2(res.q[3])}, r=${f2(res.p[3]/res.q[3])} → mass[3]=${f4(res.massHead[3])})`,
+          note: "Head 前 4 个词在当前截断规则下的真实有效质量。如果没截断，mass = p；一旦触发 TIS 封顶或 PPO 丢弃，mass 会小于 p（产生漂移偏置的根源）。"
+        };
+      case "token_weight":
+        return {
+          name: `token_weight = w(p[${y}] / q[${y}])`,
+          badge: "detach 常数 · L330",
+          formula: `r[${y}] = p[${y}]/q[${y}] = ${f4(res.p[y])}/${f4(res.q[y])} = ${f4(res.p[y]/res.q[y])}  →  token_weight = ${f4(res.tokenWeight)}`,
+          note: `本次采样到 Token ${y}。重要性比率经过 ${mName} 的规则映射后得到标量权重，乘在 token_logp 上。`
+        };
+      case "residual":
+        return {
+          name: "residual = mass - alpha × p_head",
+          badge: "核心魔术 · L364",
+          formula: `residual = [${res.massHead.map(f2).join(", ")}] - ${f4(res.alpha)}×[${res.pHead.map(f2).join(", ")}] = [${res.residual.map(fs4).join(", ")}]   (残差和 R = ${fs4(res.sumResidual)})`,
+          note: "减去 alpha·p_head 是利用 Σ_V p_v ∇log p_v = 0，把未知 Tail 的估计质量 alpha·p_tail 隔空折算到已知 Top-4 上！注意残差和 R 会通过 -R·p_j 自动补偿全部 Tail 6 维。"
+        };
+      case "corr_term":
+        return {
+          name: "correction_term = Σ (residual × head_logp)",
+          badge: "带梯度 (经 head_logp) · L365",
+          formula: res.residual.map((r, i) => `(${fs4(r)})×(${f4(res.headLogP[i])})`).join(" + ") + ` = ${fs4(res.corrTerm)}`,
+          note: "只对 Top-4 求和！与本次采到哪个词无关。反向传播对任意 logit z_j 求导，恰好生成 r_j·1_{j∈H} - R·p_j，精准镜像抵消无 SC 的期望偏置。"
+        };
+      case "loss":
+        return {
+          name: "loss = -A × (token_weight × token_logp - correction_term)",
+          badge: "最终每 token 损失 · L366",
+          formula: `loss = -(${fs4(res.advS)}) × (${f4(res.tokenWeight)}×(${f4(res.tokenLogP)}) - (${fs4(res.corrTerm)})) = ${fs4(res.lossSample)}`,
+          note: `去掉 correction_term 时的纯基础损失为 ${fs4(-res.advS * res.tokenWeight * res.tokenLogP)}。减去 correction_term 后，采样分布 q 造成的系统漂移被消除。`
+        };
+      case "grad_cancel":
+      default:
+        return {
+          name: "10 维期望梯度抵消验证 E_q[∂L/∂z]",
+          badge: state.advMode === "signal" ? "真实信号模式 · 保留学习方向" : `10 维偏置 L2 = ${f5(res.l2Bias)}`,
+          formula: state.advMode === "signal"
+            ? `Token 3 (对) 更新=${fs4(-res.expGradZ[3])} ↑ | 错词 Token 4 (Tail) 更新=${fs4(-res.expGradZ[4])} ↓ (无SC时请对比模块3/4)`
+            : `E_q[∂L_base/∂z] + E_q[+A·∂corr/∂z] = E_q[∂L_SC/∂z]  →  Head 最大偏置=${f5(res.headMaxBias)}, Tail 最大偏置=${f5(res.tailMaxBias)}`,
+          note: state.advMode === "signal"
+            ? "当 Token 3 正确(+1)、其余 9 个词错误(-1)时，Score Centering 不会消灭信号，反而防止错误尾部词被负优势下的 TIM 偏置错误推高！"
+            : "在零信息（常数 A）测试下，无 SC 方法的期望梯度明显偏离 0；加上 SC 后，Head 与 Tail 共 10 维全部被拉回 0！"
+        };
+    }
+  }
+
+  // ============================================================
+  // 5. Build Interactive SVG Dataflow Graph
+  // ============================================================
+  const FLOW_LAYOUT = [
+    // Stage 1: Inputs (x=14)
+    { id: "inputs_p",     x: 14,  y: 26,  w: 196, h: 98, kicker: "INPUT · 10 维全知", title: "Trainer p & train_logp", badge: "grad" },
+    { id: "inputs_q",     x: 14,  y: 256, w: 196, h: 98, kicker: "INPUT · 仅 Top-4",  title: "Sampler q_head & log_q", badge: "detach" },
+    // Stage 2: Split / Ratios (x=250)
+    { id: "token_weight", x: 252, y: 20,  w: 190, h: 82, kicker: "L317–L330 · 采样分支", title: "token_weight w(y)", badge: "detach" },
+    { id: "mass",         x: 252, y: 126, w: 190, h: 86, kicker: "L363 · Head 质量",  title: "mass = q_H · w(p/q)", badge: "detach" },
+    { id: "p_tail",       x: 252, y: 236, w: 190, h: 66, kicker: "L358 · 尾部总概率", title: "p_tail = 1 - Σp_H", badge: "detach" },
+    { id: "q_tail",       x: 252, y: 322, w: 190, h: 66, kicker: "L359 · 尾部总概率", title: "q_tail = 1 - Σq_H", badge: "detach" },
+    // Stage 3: Tail alpha & rho (x=482)
+    { id: "rho",          x: 482, y: 274, w: 170, h: 74, kicker: "L360 · 尾部缩水比", title: "rho = q_tail / p_tail", badge: "detach" },
+    { id: "alpha",        x: 482, y: 162, w: 170, h: 84, kicker: "L362 · 尾部折算系数", title: "alpha = ρ·w(1/ρ)", badge: "detach" },
+    // Stage 4: Residual & Correction Term (x=692)
+    { id: "residual",     x: 692, y: 146, w: 192, h: 98, kicker: "L364 · Head 残差", title: "residual = mass - α·p_H", badge: "detach" },
+    { id: "corr_term",    x: 692, y: 274, w: 192, h: 90, kicker: "L365 · Top-4 修正项", title: "correction_term", badge: "grad" },
+    // Stage 5: Loss & 10-Dim Verification (x=920)
+    { id: "loss",         x: 920, y: 42,  w: 186, h: 106, kicker: "L366 · 最终 Loss", title: "loss_sc", badge: "grad" },
+    { id: "grad_cancel",  x: 920, y: 220, w: 186, h: 126, kicker: "反向传播 · 全部 10 维", title: "E_q[∂L/∂z] 抵消", badge: "grad" },
+  ];
+
+  const FLOW_EDGES = [
+    ["inputs_p", "token_weight"],
+    ["inputs_q", "token_weight"],
+    ["inputs_p", "mass"],
+    ["inputs_q", "mass"],
+    ["inputs_p", "p_tail"],
+    ["inputs_q", "q_tail"],
+    ["p_tail", "rho"],
+    ["q_tail", "rho"],
+    ["rho", "alpha"],
+    ["mass", "residual"],
+    ["alpha", "residual"],
+    ["inputs_p", "residual", "corridor"],
+    ["inputs_p", "loss", "toparc"],
+    ["residual", "corr_term"],
+    ["token_weight", "loss"],
+    ["corr_term", "loss"],
+    ["loss", "grad_cancel"],
+    ["corr_term", "grad_cancel"],
+  ];
+
+  function renderFlowGraph(res) {
+    const nodeMap = Object.fromEntries(FLOW_LAYOUT.map(n => [n.id, n]));
+    const sel = state.selectedVar;
+    const upSet = new Set(VAR_GRAPH[sel]?.up || []);
+    const downSet = new Set(VAR_GRAPH[sel]?.down || []);
+
+    const valLines = {
+      inputs_p:     [`p_H=[${res.pHead.map(f2).join(",")}]`, `p_T=${f2(res.pTail)} (6 维)`],
+      inputs_q:     [`q_H=[${res.qHead.map(f2).join(",")}]`, `q_T=${f2(res.qTail)} (未知逐项)`],
+      token_weight: [`y=${state.sampledY}, r=${f2(res.p[state.sampledY]/res.q[state.sampledY])}`, `w = ${f4(res.tokenWeight)}`],
+      mass:         [`[${res.massHead.map(f2).join(", ")}]`, `ΣHead=${f2(res.massHead.reduce((a,b)=>a+b,0))}`],
+      p_tail:       [`1 - ${f2(res.pHeadSum)} = ${f4(res.pTail)}`, ""],
+      q_tail:       [`1 - ${f2(res.qHeadSum)} = ${f4(res.qTail)}`, ""],
+      rho:          [`${f2(res.qTail)} / ${f2(res.pTail)} = ${f4(res.rho)}`, `1/ρ = ${f2(1/res.rho)}`],
+      alpha:        [`α = ${f4(res.alpha)}`, `估尾质量 α·p_T=${f2(res.alpha*res.pTail)}`],
+      residual:     [`[${res.residual.map(fs2).join(",")}]`, `残差和 R = ${fs4(res.sumResidual)}`],
+      corr_term:    [`Σ(r·log p) = ${fs4(res.corrTerm)}`, `不依赖 y=${state.sampledY}`],
+      loss:         [`${fs4(res.lossSample)}`, `A=${fs4(res.advS)} (纯基础 ${fs4(-res.advS*res.tokenWeight*res.tokenLogP)})`],
+      grad_cancel:  [
+        state.advMode === "signal" ? `Tok3 ↑ ${fs4(-res.expGradZ[3])}` : `L2 偏置 = ${f5(res.l2Bias)}`,
+        state.advMode === "signal" ? `Tail4 ↓ ${fs4(-res.expGradZ[4])}` : `Head=${f4(res.headMaxBias)} | Tail=${f4(res.tailMaxBias)}`
+      ],
+    };
+
+    // Draw edges
+    const edgesEl = document.getElementById("flowEdges");
+    edgesEl.innerHTML = FLOW_EDGES.map(([aId, bId, route]) => {
+      const a = nodeMap[aId], b = nodeMap[bId];
+      let d;
+      if (route === "toparc") {
+        d = `M ${a.x + a.w / 2} ${a.y} C ${a.x + a.w / 2} 4, ${b.x + b.w / 2} 4, ${b.x + b.w / 2} ${b.y}`;
+      } else if (route === "corridor") {
+        d = `M ${a.x + a.w} ${a.y + 82} C 235 114, 650 114, ${b.x} ${b.y + 22}`;
+      } else if (a.x === b.x) {
+        const x = a.x + a.w / 2;
+        const y1 = a.y < b.y ? a.y + a.h : a.y;
+        const y2 = a.y < b.y ? b.y : b.y + b.h;
+        d = `M ${x} ${y1} L ${x} ${y2}`;
+      } else {
+        const x1 = a.x + a.w;
+        const y1 = a.y + a.h / 2;
+        const x2 = b.x;
+        const y2 = b.y + b.h / 2;
+        const dx = Math.max(24, Math.abs(x2 - x1) * 0.45);
+        d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+      }
+
+      let cls = "f-edge";
+      let marker = "url(#arr-def)";
+      if (bId === sel && upSet.has(aId)) { cls += " hl-up"; marker = "url(#arr-up)"; }
+      else if (aId === sel && downSet.has(bId)) { cls += " hl-down"; marker = "url(#arr-down)"; }
+      else { cls += " dim"; }
+
+      return `<path class="${cls}" d="${d}" marker-end="${marker}" />`;
+    }).join("");
+
+    // Draw nodes
+    const nodesEl = document.getElementById("flowNodes");
+    nodesEl.innerHTML = FLOW_LAYOUT.map(n => {
+      let cls = "f-node";
+      if (n.id === sel) cls += " hl-selected";
+      else if (upSet.has(n.id)) cls += " hl-upstream";
+      else if (downSet.has(n.id)) cls += " hl-downstream";
+
+      const [v1, v2] = valLines[n.id];
+      const badgeTxt = n.badge === "grad" ? "grad ✓" : "detach ✂";
+      const badgeCls = n.badge === "grad" ? "badge-grad" : "badge-detach";
+      return `
+        <g class="${cls}" data-var="${n.id}" tabindex="0" role="button" aria-label="${n.title}">
+          <rect class="node-box" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}"/>
+          <text class="node-kicker" x="${n.x + 10}" y="${n.y + 17}">${n.kicker}</text>
+          <text class="${badgeCls}" x="${n.x + n.w - 10}" y="${n.y + 17}" text-anchor="end" font-size="9.5" font-weight="800">${badgeTxt}</text>
+          <text class="node-title" x="${n.x + 10}" y="${n.y + 35}">${n.title}</text>
+          <text class="node-val mono" x="${n.x + 10}" y="${n.y + 56}">${v1}</text>
+          ${v2 ? `<text class="node-sub mono" x="${n.x + 10}" y="${n.y + 74}">${v2}</text>` : ""}
+        </g>
+      `;
+    }).join("");
+
+    // Bind click/hover/keyboard on SVG nodes
+    nodesEl.querySelectorAll(".f-node").forEach(el => {
+      const vid = el.getAttribute("data-var");
+      el.addEventListener("click", () => selectVar(vid));
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectVar(vid); }
+      });
+    });
+
+    // KPI strip
+    const kpis = [
+      { id: "p_tail", name: "p_tail / q_tail", val: `${f2(res.pTail)} / ${f2(res.qTail)}`, desc: `rho = ${f4(res.rho)} (1/ρ=${f2(1/res.rho)})` },
+      { id: "alpha", name: "尾部折算系数 alpha", val: f4(res.alpha), desc: `估尾质量 α·p_T = ${f4(res.alpha * res.pTail)}` },
+      { id: "residual", name: "Head 残差和 R = Σr", val: fs4(res.sumResidual), desc: "通过 -R·p_j 补偿 Tail 6 维" },
+      { id: "corr_term", name: "correction_term", val: fs4(res.corrTerm), desc: "仅 Top-4 求和 · 与 y 无关" },
+      { id: "loss", name: `单步 Loss (y=${state.sampledY})`, val: fs4(res.lossSample), desc: `w(y)=${f2(res.tokenWeight)} · A=${fs4(res.advS)}` },
+      { id: "grad_cancel", name: state.advMode === "signal" ? "Token 3 更新方向" : "10 维期望偏置 L2", val: state.advMode === "signal" ? fs4(-res.expGradZ[3]) : f5(res.l2Bias), desc: state.advMode === "signal" ? `错词 Tail4: ${fs4(-res.expGradZ[4])}` : "越接近 0 越无偏" },
+    ];
+    const kpiStrip = document.getElementById("kpiStrip");
+    kpiStrip.innerHTML = kpis.map(k => {
+      let cls = "kpi";
+      if (k.id === sel) cls += " hl-selected";
+      else if (upSet.has(k.id)) cls += " hl-upstream";
+      else if (downSet.has(k.id)) cls += " hl-downstream";
+      return `
+        <div class="${cls}" data-var="${k.id}" tabindex="0" role="button">
+          <div class="kpi-name">${k.name}</div>
+          <div class="kpi-val mono">${k.val}</div>
+          <div class="kpi-desc mono">${k.desc}</div>
+        </div>
+      `;
+    }).join("");
+    kpiStrip.querySelectorAll(".kpi").forEach(el => {
+      const vid = el.getAttribute("data-var");
+      el.addEventListener("click", () => selectVar(vid));
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectVar(vid); }
+      });
+    });
+  }
+
+  // ============================================================
+  // 5B. Deep Dive Lab: log_mass & is_weight (One Function, 3 Uses)
+  // ============================================================
+  function traceLogMass(logP, logQ, positive, tokenC) {
+    if (!tokenC || tokenC.level === null) {
+      return {
+        bypass: true,
+        lo: -Infinity,
+        hi: Infinity,
+        dualHi: Infinity,
+        inBand: null,
+        outsideVal: null,
+        logM: logQ,
+        outVal: Math.exp(logQ),
+      };
+    }
+    const lo = tokenC.low > 0 ? logQ + Math.log(tokenC.low) : -Infinity;
+    const hi = Number.isFinite(tokenC.high) ? logQ + Math.log(tokenC.high) : Infinity;
+    const dualHi = logQ + Math.log(DUAL_CLIP);
+    let inBand;
+    if (tokenC.sign === "ppo") {
+      inBand = positive ? (logP <= hi) : (logP >= lo && logP <= dualHi);
+    } else {
+      inBand = (logP >= lo) && (logP <= hi);
+    }
+    const outsideVal = tokenC.outside === "clamp"
+      ? Math.min(Math.max(logP, lo), hi)
+      : -Infinity;
+    const logM = inBand ? logP : outsideVal;
+    const outVal = Number.isFinite(logM) ? Math.exp(logM) : 0.0;
+    return { bypass: false, lo, hi, dualHi, inBand, outsideVal, logM, outVal };
+  }
+
+  function fmtInf(x) {
+    if (x === Infinity) return "+∞";
+    if (x === -Infinity) return "-∞";
+    return fs4(x);
+  }
+
+  function renderLogMassLab(res) {
+    const tokenC = res.c.level === "token" ? res.c : null;
+    const y = state.sampledY;
+    const hiIdx = state.lmHeadIdx;
+    const pos = res.posSample;
+
+    // The 3 call sites in src/losses.py
+    const calls = [
+      {
+        id: "weight",
+        badge: "调用 ① · L295 (is_weight)",
+        title: "算采样词权重 token_weight",
+        sig: `is_weight(log_ratio=${fs4(res.logRatioTok)}) → log_mass(clipped, 0.0)`,
+        logP: res.logRatioTok,
+        logQ: 0.0,
+        pVirtLabel: `p_虚 = r[${y}] = ${f4(Math.exp(res.logRatioTok))}`,
+        qVirtLabel: `q_虚 = e⁰ = 1.0000`,
+        formulaHtml: `q·w(p/q) = <strong>1 · w(r[${y}]) = w(${f2(Math.exp(res.logRatioTok))})</strong>`,
+        whyHtml:
+          `<strong>为什么 <code>is_weight</code> 要传 <code>(clipped, 0.0)</code>？</strong><br>` +
+          `因为 <code>log_mass(log_p, log_q)</code> 算的是 <code>ln(q · w(p/q))</code>。只要人为把第二个参数设成 <code>log_q = 0.0</code>（即 <code>q = e⁰ = 1</code>），把第一个参数设成 <code>log_p = ln(p/q) = ln(r)</code>（即 <code>p = r</code>），代入进去就变成 <code>1 · w(r/1) = <strong>w(r)</strong></code>！` +
+          `这样就<strong>不用再单独写一遍 TIS/MIS/PPO/DAPO 的截断逻辑</strong>，全复用 <code>log_mass</code>，最后 <code>.exp().detach()</code> 拿到权重 <code>${f4(res.tokenWeight)}</code>。`,
+        isWeightWrapper: true,
+      },
+      {
+        id: "alpha",
+        badge: "调用 ② · L362 (算 alpha)",
+        title: "算尾部折算系数 alpha",
+        sig: `log_mass(0.0, ln(rho)=${fs4(Math.log(res.rho))}).exp()`,
+        logP: 0.0,
+        logQ: Math.log(res.rho),
+        pVirtLabel: `p_虚 = e⁰ = 1.0000`,
+        qVirtLabel: `q_虚 = rho = ${f4(res.rho)}`,
+        formulaHtml: `q·w(p/q) = <strong>ρ · w(1/ρ) = ${f2(res.rho)} · w(${f2(1 / res.rho)})</strong>`,
+        whyHtml:
+          `<strong>为什么算 <code>alpha</code> 要传 <code>(0.0, rho.log())</code>？</strong><br>` +
+          `对尾部任意一个看不见的词 v，我们假设 <code>q_v ≈ ρ · p_v</code>（这里 <code>ρ = q_tail/p_tail = ${f4(res.rho)}</code>），于是比率 <code>p_v/q_v ≈ 1/ρ = ${f4(1/res.rho)}</code>。它的有效质量就是 <code>m_v = q_v·w(p_v/q_v) ≈ (ρ·p_v)·w(1/ρ) = <strong>[ρ·w(1/ρ)]</strong>·p_v</code>！` +
+          `把 <code>p = 1 (log_p=0.0)</code>、<code>q = ρ (log_q=ln ρ)</code> 喂进 <code>log_mass</code>，直接吐出 <code>ln(ρ·w(1/ρ))</code>，取 <code>.exp()</code> 恰好就是 <code>alpha = ${f4(res.alpha)}</code>！`,
+        isWeightWrapper: false,
+      },
+      {
+        id: "mass",
+        badge: `调用 ③ · L363 (Head Token ${hiIdx})`,
+        title: "算 Head 有效质量 mass[i]",
+        sig: `log_mass(head_logp[${hiIdx}]=${f4(res.headLogP[hiIdx])}, samp_logp[${hiIdx}]=${f4(res.sampLogP[hiIdx])}).exp()`,
+        logP: res.headLogP[hiIdx],
+        logQ: res.sampLogP[hiIdx],
+        pVirtLabel: `真实 p[${hiIdx}] = ${f4(res.pHead[hiIdx])}`,
+        qVirtLabel: `真实 q[${hiIdx}] = ${f4(res.qHead[hiIdx])}`,
+        formulaHtml: `q·w(p/q) = <strong>${f2(res.qHead[hiIdx])} · w(${f2(res.pHead[hiIdx]/res.qHead[hiIdx])})</strong>`,
+        whyHtml:
+          `<strong>这里才是 <code>log_mass</code> 最本来的用途！</strong><br>` +
+          `对 Top-4 里的第 <code>${hiIdx}</code> 号词，传入它真实的 <code>log_p = ${f4(res.headLogP[hiIdx])}</code> 和 <code>log_q = ${f4(res.sampLogP[hiIdx])}</code>，算出有效概率质量 <code>m[${hiIdx}] = q[${hiIdx}] · w(p[${hiIdx}]/q[${hiIdx}]) = ${f4(res.massHead[hiIdx])}</code>。` +
+          `在真实 LLM 中 probabilities 常小到 <code>1e-12</code>，全程在 <code>log</code> 空间加减比较（<code>log_q + ln(high)</code>）比直接做除法 <code>p/q</code> 数值稳定得多！`,
+        isWeightWrapper: false,
+      },
+    ];
+
+    // Render 3 call-site cards
+    const cardsEl = document.getElementById("lmCallCards");
+    cardsEl.innerHTML = calls.map(item => {
+      const tr = traceLogMass(item.logP, item.logQ, pos, tokenC);
+      const outNum = (item.isWeightWrapper && !tokenC) ? 1.0 : tr.outVal;
+      const isAct = state.lmCallMode === item.id;
+      return `
+        <button type="button" class="lm-call-card ${isAct ? "active" : ""}" role="tab" aria-selected="${isAct}" data-lmcall="${item.id}">
+          <div class="lm-call-top">
+            <span>${item.title}</span>
+            <span class="tag ${isAct ? "tag-sampled" : "tag-head"}">${item.badge}</span>
+          </div>
+          <div class="lm-call-sig mono">${item.sig}</div>
+          <div class="lm-call-math">${item.formulaHtml}</div>
+          <div class="lm-call-res mono">
+            <span>${item.pVirtLabel} | ${item.qVirtLabel}</span>
+            <strong style="color:var(--brand);">→ ${f4(outNum)}</strong>
+          </div>
+        </button>
+      `;
+    }).join("");
+
+    cardsEl.querySelectorAll(".lm-call-card").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.lmCallMode = btn.getAttribute("data-lmcall");
+        renderLogMassLab(res);
+      });
+    });
+
+    const activeCall = calls.find(c => c.id === state.lmCallMode) || calls[0];
+    const tr = traceLogMass(activeCall.logP, activeCall.logQ, pos, tokenC);
+    const finalOut = (activeCall.isWeightWrapper && !tokenC) ? 1.0 : tr.outVal;
+
+    // Sub-bar
+    const subbar = document.getElementById("lmSubbar");
+    const cDesc = !tokenC
+      ? `c.level = None（纯 SC：不裁剪，直接返回 log_q）`
+      : `c = ISCorrection(low=${tokenC.low}, high=${Number.isFinite(tokenC.high) ? f2(tokenC.high) : "∞"}, outside="${tokenC.outside}", sign="${tokenC.sign}")`;
+    subbar.innerHTML = `
+      <div>
+        <strong>当前解剖：</strong><span class="mono">${activeCall.badge}</span> ·
+        <span class="mono" style="color:var(--muted);">${cDesc}</span> ·
+        <span class="tag ${pos ? "tag-ok" : "tag-clip"}">positive = ${pos ? "True (A≥0)" : "False (A<0)"}</span>
+      </div>
+      ${state.lmCallMode === "mass" ? `
+        <div class="chip-group" role="group" aria-label="选择要解剖的 Head Token">
+          <span style="font-weight:700;align-self:center;margin-right:4px;">切换 Head Token:</span>
+          ${[0, 1, 2, 3].map(idx => `<button type="button" class="chip ${idx === hiIdx ? "active" : ""}" data-lmhead="${idx}">Token ${idx} (r=${f2(res.pHead[idx]/res.qHead[idx])}×)</button>`).join("")}
+        </div>
+      ` : `<div class="mono" style="font-weight:700;color:var(--brand);">输出值 = ${f4(finalOut)}</div>`}
+    `;
+    subbar.querySelectorAll("[data-lmhead]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.lmHeadIdx = Number(btn.getAttribute("data-lmhead"));
+        renderLogMassLab(res);
+      });
+    });
+
+    document.getElementById("lmWhyTrick").innerHTML = activeCall.whyHtml;
+
+    // ---- Draw Log-Space Number Line SVG ----
+    const svg = document.getElementById("lmAxisSvg");
+    const W = 600, axisY = 122, xMin = 44, xMax = 556;
+    const dMin = -1.45, dMax = 1.45; // delta = log_p - log_q = ln(p/q), spans 0.23x .. 4.26x
+    const toX = (delta) => {
+      const clamped = Math.max(dMin, Math.min(dMax, delta));
+      return xMin + ((clamped - dMin) / (dMax - dMin)) * (xMax - xMin);
+    };
+
+    const deltaIn = activeCall.logP - activeCall.logQ;
+    const ratioIn = Math.exp(deltaIn);
+
+    // Determine safe-band [bandLo, bandHi] in delta coordinates
+    let bandLo = dMin, bandHi = dMax;
+    if (tokenC) {
+      if (tokenC.sign === "ppo") {
+        if (pos) {
+          bandLo = dMin;
+          bandHi = Math.log(tokenC.high); // ln(1.2)
+        } else {
+          bandLo = Math.log(tokenC.low);  // ln(0.8)
+          bandHi = Math.log(DUAL_CLIP);   // ln(3.0)
+        }
+      } else {
+        bandLo = tokenC.low > 0 ? Math.log(tokenC.low) : dMin;
+        bandHi = Number.isFinite(tokenC.high) ? Math.log(tokenC.high) : dMax;
+      }
+    }
+
+    let s = `
+      <defs>
+        <marker id="lm-arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--red)"/>
+        </marker>
+        <marker id="lm-arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--teal)"/>
+        </marker>
+      </defs>
+      <text x="12" y="18" font-size="11.5" font-weight="800" fill="var(--text)">对数数轴映射：log_p 相对 log_q 的位置（上：对数坐标 / 下：线性比率 p/q）</text>
+    `;
+
+    // Background full track (out-of-band color)
+    if (tokenC) {
+      s += `<rect x="${xMin}" y="${axisY - 12}" width="${xMax - xMin}" height="24" rx="6" fill="${tokenC.outside === "drop" ? "var(--red-soft)" : "var(--amber-soft)"}" opacity="0.75"/>`;
+      // Safe band rect
+      const bx1 = toX(bandLo), bx2 = toX(bandHi);
+      s += `<rect x="${bx1}" y="${axisY - 12}" width="${Math.max(2, bx2 - bx1)}" height="24" rx="4" fill="var(--green-soft)" stroke="var(--green)" stroke-width="1.4"/>`;
+      s += `<text x="${(bx1 + bx2) / 2}" y="${axisY + 4}" text-anchor="middle" font-size="10" font-weight="800" fill="var(--green)">in_band 安全区（保留 log_p）</text>`;
+
+      // Boundary markers
+      if (bandLo > dMin + 1e-6) {
+        s += `<line x1="${bx1}" y1="${axisY - 28}" x2="${bx1}" y2="${axisY + 28}" stroke="var(--amber)" stroke-width="1.8" stroke-dasharray="3 2"/>`;
+        s += `<text class="mono" x="${bx1}" y="${axisY - 33}" text-anchor="middle" font-size="10" font-weight="800" fill="var(--amber)">lo=${f2(activeCall.logQ + bandLo)}</text>`;
+      }
+      if (bandHi < dMax - 1e-6) {
+        s += `<line x1="${bx2}" y1="${axisY - 28}" x2="${bx2}" y2="${axisY + 28}" stroke="var(--red)" stroke-width="1.8" stroke-dasharray="3 2"/>`;
+        const hiName = (tokenC.sign === "ppo" && !pos) ? "dual=ln3" : "hi";
+        s += `<text class="mono" x="${bx2}" y="${axisY - 33}" text-anchor="middle" font-size="10" font-weight="800" fill="var(--red)">${hiName}=${f2(activeCall.logQ + bandHi)}</text>`;
+      }
+    } else {
+      s += `<rect x="${xMin}" y="${axisY - 12}" width="${xMax - xMin}" height="24" rx="6" fill="var(--teal-soft)" opacity="0.65"/>`;
+      s += `<text x="${(xMin + xMax) / 2}" y="${axisY + 4}" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--teal)">${activeCall.isWeightWrapper ? "level=None：is_weight 直接返回 1.0" : "level=None：log_mass 直接返回 log_q（权重恒为 1）"}</text>`;
+    }
+
+    // Center axis line & reference ratio ticks
+    s += `<line x1="${xMin}" y1="${axisY}" x2="${xMax}" y2="${axisY}" stroke="var(--border)" stroke-width="1.2"/>`;
+    const ticks = [0.4, 0.8, 1.0, 1.2, 2.0, 3.0];
+    ticks.forEach(r => {
+      const tx = toX(Math.log(r));
+      s += `<line x1="${tx}" y1="${axisY + 12}" x2="${tx}" y2="${axisY + 18}" stroke="var(--muted)" stroke-width="1.2"/>`;
+      s += `<text class="mono" x="${tx}" y="${axisY + 31}" text-anchor="middle" font-size="10" fill="${r === 1.0 ? "var(--text)" : "var(--muted)"}" font-weight="${r === 1.0 ? "800" : "500"}">${r.toFixed(1)}×</text>`;
+    });
+    // Mark log_q at ratio 1.0
+    const xQ = toX(0);
+    s += `<circle cx="${xQ}" cy="${axisY}" r="3.5" fill="var(--text)"/>`;
+    s += `<text class="mono" x="${xQ}" y="${axisY + 45}" text-anchor="middle" font-size="9.5" fill="var(--muted)">log_q=${f2(activeCall.logQ)}</text>`;
+
+    // Input log_p dot & Output mapping arrow
+    const xIn = toX(deltaIn);
+    s += `<circle cx="${xIn}" cy="${axisY}" r="7" fill="var(--brand)" stroke="var(--card)" stroke-width="2"/>`;
+    s += `<text class="mono" x="${xIn}" y="${axisY - 48}" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--brand)">输入 log_p=${f2(activeCall.logP)} (${f2(ratioIn)}×)</text>`;
+    s += `<line x1="${xIn}" y1="${axisY - 43}" x2="${xIn}" y2="${axisY - 8}" stroke="var(--brand)" stroke-width="1.2" stroke-dasharray="2 2"/>`;
+
+    if (!tokenC) {
+      if (!activeCall.isWeightWrapper) {
+        // Maps straight to log_q
+        s += `<path d="M ${xIn} ${axisY + 8} Q ${(xIn + xQ) / 2} ${axisY + 62}, ${xQ} ${axisY + 8}" fill="none" stroke="var(--teal)" stroke-width="2.4" marker-end="url(#lm-arr-teal)"/>`;
+        s += `<text class="mono" x="${(xIn + xQ) / 2}" y="${axisY + 76}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--teal)">直接返回 log_q=${f4(activeCall.logQ)} → exp = ${f4(finalOut)}</text>`;
+      } else {
+        s += `<text class="mono" x="${W / 2}" y="${axisY + 76}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--teal)">c.level=None：跳过 log_mass，直接返回 token_weight = 1.0000</text>`;
+      }
+    } else if (tr.inBand) {
+      s += `<circle cx="${xIn}" cy="${axisY}" r="12" fill="none" stroke="var(--green)" stroke-width="2.4"/>`;
+      s += `<text class="mono" x="${W / 2}" y="${axisY + 76}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--green)">✅ 落在安全区！log_m = log_p = ${f4(tr.logM)} → exp = ${f4(finalOut)}</text>`;
+    } else if (tokenC.outside === "clamp") {
+      const xOut = toX(tr.logM - activeCall.logQ);
+      s += `<circle cx="${xOut}" cy="${axisY}" r="6.5" fill="var(--red)" stroke="var(--card)" stroke-width="2"/>`;
+      s += `<path d="M ${xIn} ${axisY + 8} Q ${(xIn + xOut) / 2} ${axisY + 58}, ${xOut} ${axisY + 9}" fill="none" stroke="var(--red)" stroke-width="2.6" marker-end="url(#lm-arr-red)"/>`;
+      s += `<text class="mono" x="${W / 2}" y="${axisY + 76}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--red)">✂️ 越界触发 clamp！卡死在边界 log_m = ${f4(tr.logM)} → exp = ${f4(finalOut)}</text>`;
+    } else {
+      s += `<path d="M ${xIn} ${axisY + 9} Q ${xIn} ${axisY + 52}, ${xMin + 24} ${axisY + 62}" fill="none" stroke="var(--red)" stroke-width="2.4" stroke-dasharray="5 3" marker-end="url(#lm-arr-red)"/>`;
+      s += `<text class="mono" x="${W / 2}" y="${axisY + 78}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--red)">🗑️ 越界触发 drop！置为 log_m = -∞ → exp(-∞) = 0.0000</text>`;
+    }
+    svg.innerHTML = s;
+
+    // ---- Render Line-by-Line Execution Trace ----
+    const rows = [];
+    if (activeCall.isWeightWrapper) {
+      rows.push({ sep: true, text: "── 外层包装：is_weight(log_ratio, positive, c)  [src/losses.py L285–L295] ──" });
+      rows.push({
+        ln: 292,
+        src: "if c is None or c.level is None: return 1.0",
+        live: !tokenC ? "命中 → 返回 1.0000" : "False（继续）",
+        cls: !tokenC ? "hit" : "skip",
+      });
+      rows.push({
+        ln: 294,
+        src: "clipped = log_ratio.clamp(-20.0, 20.0)",
+        live: !tokenC ? "跳过" : `clipped = ${fs4(activeCall.logP)}`,
+        cls: !tokenC ? "skip" : "hit",
+      });
+      rows.push({
+        ln: 295,
+        src: "return log_mass(clipped, 0.0, positive, c).exp().detach()",
+        live: !tokenC ? "跳过" : `设 log_q=0.0 → 调用下方 log_mass`,
+        cls: !tokenC ? "skip" : "hit",
+      });
+    }
+
+    const skipInner = activeCall.isWeightWrapper && !tokenC;
+    rows.push({ sep: true, text: "── 核心引擎：log_mass(log_p, log_q, positive, c)  [src/losses.py L242–L282] ──" });
+    rows.push({
+      ln: 252,
+      src: "if c is None or c.level is None: return log_q",
+      live: skipInner ? "未进入" : (!tokenC ? `命中 → 返回 ${f4(activeCall.logQ)}` : "False"),
+      cls: skipInner ? "skip" : (!tokenC ? "hit" : "skip"),
+    });
+
+    const entered = !skipInner && !!tokenC;
+    rows.push({
+      ln: 255,
+      src: "lo = log_q + math.log(c.low) if c.low > 0 else -inf",
+      live: entered ? `lo = ${fmtInf(tr.lo)}` : "跳过",
+      cls: entered ? "hit" : "skip",
+    });
+    rows.push({
+      ln: 256,
+      src: "hi = log_q + math.log(c.high) if c.high < inf else +inf",
+      live: entered ? `hi = ${fmtInf(tr.hi)}` : "跳过",
+      cls: entered ? "hit" : "skip",
+    });
+
+    if (entered && tokenC.sign === "ppo") {
+      rows.push({
+        ln: 263,
+        src: "elif c.sign == 'ppo':",
+        live: `命中 PPO 符号分支 (positive=${pos})`,
+        cls: "hit",
+      });
+      rows.push({
+        ln: 266,
+        src: "  pos: log_p <= hi  |  neg: lo <= log_p <= log_q + ln(3.0)",
+        live: `in_band = ${tr.inBand ? "True ✅" : "False ❌"}`,
+        cls: tr.inBand ? "hit" : "hit-warn",
+      });
+    } else {
+      rows.push({
+        ln: 270,
+        src: "else: in_band = (log_p >= lo) & (log_p <= hi)",
+        live: entered ? `${f4(activeCall.logP)} ∈ [${fmtInf(tr.lo)}, ${fmtInf(tr.hi)}] → ${tr.inBand ? "True ✅" : "False ❌"}` : "跳过",
+        cls: !entered ? "skip" : (tr.inBand ? "hit" : "hit-warn"),
+      });
+    }
+
+    rows.push({
+      ln: 272,
+      src: "if c.outside == 'clamp': outside_val = clamp(log_p, lo, hi)",
+      live: entered && tokenC.outside === "clamp" ? `outside_val = ${fmtInf(tr.outsideVal)}` : "未选 clamp",
+      cls: entered && tokenC.outside === "clamp" ? (tr.inBand ? "hit" : "hit-warn") : "skip",
+    });
+    rows.push({
+      ln: 275,
+      src: "else: outside_val = -inf   # drop 模式：exp(-inf) = 0",
+      live: entered && tokenC.outside === "drop" ? "outside_val = -∞" : "未选 drop",
+      cls: entered && tokenC.outside === "drop" ? (tr.inBand ? "hit" : "hit-warn") : "skip",
+    });
+    rows.push({
+      ln: 277,
+      src: "log_m = where(in_band, log_p, outside_val)",
+      live: entered ? `log_m = ${fmtInf(tr.logM)}` : "跳过",
+      cls: entered ? (tr.inBand ? "hit" : "hit-warn") : "skip",
+    });
+    rows.push({
+      ln: 282,
+      src: "return log_m   →   调用处 .exp().detach()",
+      live: `最终结果 = ${f4(finalOut)}`,
+      cls: "hit",
+    });
+
+    const panel = document.getElementById("lmTracePanel");
+    panel.innerHTML = rows.map(r => {
+      if (r.sep) return `<div class="trace-row section-sep">${r.text}</div>`;
+      return `
+        <div class="trace-row ${r.cls}">
+          <span class="code-ln">${r.ln}</span>
+          <span class="code-src">${r.src}</span>
+          <span class="code-live">${r.live}</span>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // ============================================================
+  // 6. Render 10-Dim Table & Synchronized PyTorch Code
+  // ============================================================
+  function renderVocabTable(res) {
+    const tbody = document.getElementById("vocabTbody");
+    const sel = state.selectedVar;
+    const upSet = new Set(VAR_GRAPH[sel]?.up || []);
+    const downSet = new Set(VAR_GRAPH[sel]?.down || []);
+
+    const hlCls = (vid) => {
+      if (vid === sel) return "hl-selected";
+      if (upSet.has(vid)) return "hl-upstream";
+      if (downSet.has(vid)) return "hl-downstream";
+      return "";
+    };
+
+    const rows = [];
+    for (let i = 0; i < 10; i++) {
+      const isHead = i < TOPK;
+      const isSampled = i === state.sampledY;
+      const ratio = res.p[i] / res.q[i];
+      const estTailMass = res.alpha * res.p[i];
+      const trueMass = res.massAll[i];
+      const resVal = isHead ? res.residual[i] : (trueMass - estTailMass);
+
+      let statusTag = "";
+      if (state.method === "tis_sc" && ratio > state.tisHigh + 1e-9) {
+        statusTag = `<span class="tag tag-clip">截断</span>`;
+      } else if (state.method === "ppo_sc") {
+        const dropped = res.posSample ? (ratio > 1.2 + 1e-9) : (ratio < 0.8 - 1e-9 || ratio > DUAL_CLIP + 1e-9);
+        if (dropped) statusTag = `<span class="tag tag-drop">丢弃</span>`;
+      }
+
+      const rowCls = [
+        isHead ? "row-head" : "row-tail",
+        isSampled ? "row-sampled" : "",
+        i === TOPK ? "row-divider" : "",
+      ].filter(Boolean).join(" ");
+
+      rows.push(`
+        <tr class="${rowCls}">
+          <th scope="row" class="mono">
+            Token ${i}
+            ${isSampled ? `<span class="tag tag-sampled">采中 y</span>` : ""}
+          </th>
+          <td data-label="区域">
+            <span class="tag ${isHead ? "tag-head" : "tag-tail"}">${isHead ? "Head (Top-4)" : "Tail (未知 q)"}</span>
+            ${statusTag}
+          </td>
+          <td data-label="训练 p" class="mono">
+            <button type="button" class="var-pill ${hlCls("inputs_p")}" data-var="inputs_p">${f4(res.p[i])}</button>
+          </td>
+          <td data-label="采样 q" class="mono">
+            ${isHead
+              ? `<button type="button" class="var-pill ${hlCls("inputs_q")}" data-var="inputs_q">${f4(res.q[i])}</button>`
+              : `<span title="训练代码看不到真实 q[${i}]，此处仅用于上帝视角检验" style="color:var(--muted);">${f4(res.q[i])} <small>(暗)</small></span>`}
+          </td>
+          <td data-label="比率 p/q" class="mono">${f2(ratio)}×</td>
+          <td data-label="有效质量 mass" class="mono">
+            ${isHead
+              ? `<button type="button" class="var-pill ${hlCls("mass")}" data-var="mass">${f4(trueMass)}</button>`
+              : `<span style="color:var(--muted);">${f4(trueMass)} <small>(真)</small></span>`}
+          </td>
+          <td data-label="α · p" class="mono">
+            <button type="button" class="var-pill ${hlCls("alpha")}" data-var="alpha">${f4(estTailMass)}</button>
+          </td>
+          <td data-label="残差 residual" class="mono">
+            ${isHead
+              ? `<button type="button" class="var-pill ${hlCls("residual")} ${numClass(resVal)}" data-var="residual">${fs4(resVal)}</button>`
+              : `<span class="${numClass(resVal)}" title="代码假设尾部残差为 0；这里展示真值与估计值之差">${Math.abs(resVal) < 1e-6 ? "0 (假设抵消)" : fs4(resVal) + " (微差)"}</span>`}
+          </td>
+        </tr>
+      `);
+    }
+    tbody.innerHTML = rows.join("");
+    tbody.querySelectorAll("[data-var]").forEach(el => {
+      el.addEventListener("click", () => selectVar(el.getAttribute("data-var")));
+    });
+
+    const tailEst = res.alpha * res.pTail;
+    const tailTrue = res.massAll.slice(TOPK).reduce((a, b) => a + b, 0);
+    document.getElementById("headTailNote").innerHTML =
+      `<strong>Head 与 Tail 衔接检查：</strong>` +
+      `Head 残差之和 <span class="mono">R = Σ(mass - α·p_head) = <strong>${fs4(res.sumResidual)}</strong></span>；` +
+      `尾部估算总质量 <span class="mono">α·p_tail = ${f4(res.alpha)} × ${f4(res.pTail)} = <strong>${f4(tailEst)}</strong></span>` +
+      `（上帝视角尾部真实总质量为 <span class="mono">${f4(tailTrue)}</span>，${Math.abs(tailEst - tailTrue) < 1e-6 ? "<strong>两者严丝合缝！</strong>" : `相差 <span class="mono">${fs4(tailTrue - tailEst)}</span>，因 Case B 尾部不均匀`}）。`;
+  }
+
+  function renderCodePanel(res) {
+    const sel = state.selectedVar;
+    const upSet = new Set(VAR_GRAPH[sel]?.up || []);
+    const downSet = new Set(VAR_GRAPH[sel]?.down || []);
+
+    const lines = [
+      { ln: 317, v: "inputs_p",     src: "token_logp = train_logp.gather(-1, sampled_token)", live: `${f4(res.tokenLogP)}`, tag: "grad" },
+      { ln: 318, v: "token_weight", src: "log_ratio_tok = (token_logp - samp_token_logp).clamp(-20, 20)", live: `${fs4(res.logRatioTok)} (r=${f2(Math.exp(res.logRatioTok))})`, tag: "" },
+      { ln: 330, v: "token_weight", src: "token_weight = is_weight(log_ratio_tok, positive, token_c)", live: `w = ${f4(res.tokenWeight)}`, tag: "detach" },
+      { ln: 355, v: "inputs_p",     src: "head_logp = train_logp.gather(-1, topk_ids)", live: `[${res.headLogP.map(f2).join(", ")}]`, tag: "grad" },
+      { ln: 356, v: "inputs_p",     src: "p_head = head_logp.exp().detach()", live: `[${res.pHead.map(f2).join(", ")}]`, tag: "detach" },
+      { ln: 357, v: "inputs_q",     src: "q_head = samp_logp.exp()", live: `[${res.qHead.map(f2).join(", ")}]`, tag: "detach" },
+      { ln: 358, v: "p_tail",       src: "p_tail = (1.0 - p_head.sum(dim=-1)).clamp_min(eps)", live: `p_tail = ${f4(res.pTail)}`, tag: "detach" },
+      { ln: 359, v: "q_tail",       src: "q_tail = (1.0 - q_head.sum(dim=-1)).clamp_min(eps)", live: `q_tail = ${f4(res.qTail)}`, tag: "detach" },
+      { ln: 360, v: "rho",          src: "rho = (q_tail / p_tail).clamp(1e-3, 1e3)", live: `rho = ${f4(res.rho)}`, tag: "detach" },
+      { ln: 362, v: "alpha",        src: "alpha = log_mass(0.0, rho.log(), positive, token_c).exp().detach()", live: `alpha = ${f4(res.alpha)}`, tag: "detach" },
+      { ln: 363, v: "mass",         src: "mass = log_mass(head_logp.detach(), samp_logp, pos, token_c).exp().detach()", live: `[${res.massHead.map(f2).join(", ")}]`, tag: "detach" },
+      { ln: 364, v: "residual",     src: "residual = mass - alpha.unsqueeze(-1) * p_head", live: `[${res.residual.map(fs2).join(", ")}]`, tag: "detach" },
+      { ln: 365, v: "corr_term",    src: "correction_term = (residual * head_logp).sum(dim=-1)", live: `${fs4(res.corrTerm)}`, tag: "grad" },
+      { ln: 366, v: "loss",         src: "loss = -eff_adv * (token_weight * token_logp - correction_term)", live: `loss = ${fs4(res.lossSample)}`, tag: "grad" },
+    ];
+
+    const panel = document.getElementById("codePanel");
+    panel.innerHTML = lines.map(l => {
+      let cls = "code-row";
+      if (l.v === sel) cls += " hl-selected";
+      else if (upSet.has(l.v)) cls += " hl-upstream";
+      else if (downSet.has(l.v)) cls += " hl-downstream";
+      const badgeCls = l.tag === "grad" ? "grad-ok" : l.tag === "detach" ? "detach-tag" : "";
+      const badgePrefix = l.tag === "grad" ? "grad ✓ · " : l.tag === "detach" ? "detach · " : "";
+      return `
+        <div class="${cls}" data-var="${l.v}" tabindex="0" role="button">
+          <span class="code-ln">${l.ln}</span>
+          <span class="code-src">${l.src}</span>
+          <span class="code-live ${badgeCls}">${badgePrefix}${l.live}</span>
+        </div>
+      `;
+    }).join("");
+
+    panel.querySelectorAll(".code-row").forEach(el => {
+      const vid = el.getAttribute("data-var");
+      el.addEventListener("click", () => selectVar(vid));
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectVar(vid); }
+      });
+    });
+  }
+
+  // ============================================================
+  // 7. Render 10-Dim Gradient Cancellation Bar Chart
+  // ============================================================
+  function renderGradChart(res, baseRes) {
+    const isSignal = state.advMode === "signal";
+    const baseName = { tis_sc: "纯 TIS", sc: "纯 PG", ppo_sc: "纯 PPO/GRPO" }[state.method];
+    const scName = { tis_sc: "TIS + SC", sc: "纯 SC", ppo_sc: "PPO/GRPO + SC" }[state.method];
+
+    document.getElementById("gradSubtitle").innerHTML = isSignal
+      ? `<strong>真实信号模式（仅 Token 3 正确 A=+1，其余 9 个词错误 A=-1）：</strong>下图显示 <strong>参数更新方向 −E<sub>q</sub>[∂L/∂z]</strong>（向上 = 提高概率，向下 = 压低概率）。点击任意一列（尤其点 <strong>Tail Token 4</strong>）看详算！`
+      : `<strong>零信息验证（常数 A = ${res.advS > 0 ? "+1" : "-1"}）：</strong>理想期望梯度应全为 0。对比 <strong>① ${baseName} 期望梯度</strong>、<strong>② +correction_term 补偿梯度</strong> 与 <strong>③ ${scName} 相加结果</strong>。点击任意 Token 列展开逐项算式！`;
+
+    document.getElementById("gradSummaryBadges").innerHTML = isSignal
+      ? `<span class="tag tag-ok">Tok3 更新: ${fs4(-res.expGradZ[3])}</span> <span class="tag ${-baseRes.expGradZ[4] > 0 ? "tag-clip" : "tag-ok"}">${baseName} Tail4: ${fs4(-baseRes.expGradZ[4])}</span> <span class="tag tag-ok">${scName} Tail4: ${fs4(-res.expGradZ[4])}</span>`
+      : `<span class="tag tag-clip">${baseName} 偏置 L2: ${f5(baseRes.l2Bias)}</span> → <span class="tag tag-ok">${scName} 偏置 L2: ${f5(res.l2Bias)}</span>`;
+
+    // Tracks: if constant A -> show [Base dL/dz, +Corr dL/dz, SC dL/dz]; if signal -> show [Base update (-dL/dz), SC update (-dL/dz), Diff]
+    const track1 = isSignal ? baseRes.expGradZ.map(x => -x) : res.expBaseGradZ;
+    const track2 = isSignal ? res.expCorrContribZ.map(x => -x) : res.expCorrContribZ;
+    const track3 = isSignal ? res.expGradZ.map(x => -x) : res.expGradZ;
+
+    const labels = isSignal
+      ? [`① ${baseName} 更新方向`, `② SC 修正量`, `③ ${scName} 最终更新`]
+      : [`① ${baseName} 期望梯度`, `② +corr_term 补偿`, `③ ${scName} 最终期望梯度`];
+
+    const maxAbs = Math.max(
+      0.04,
+      ...track1.map(Math.abs),
+      ...track2.map(Math.abs),
+      ...track3.map(Math.abs)
+    ) * 1.15;
+
+    const svg = document.getElementById("gradSvg");
+    const padL = 175, padR = 20, width = 1000;
+    const colW = (width - padL - padR) / 10;
+    const trackYs = [72, 184, 296];
+    const halfH = 42;
+
+    let out = "";
+    // Head / Tail zone headers
+    out += `<rect x="${padL}" y="6" width="${colW * 4 - 4}" height="20" rx="5" fill="var(--brand-soft)"/>`;
+    out += `<text x="${padL + colW * 2 - 2}" y="20" text-anchor="middle" font-size="11" font-weight="800" fill="var(--brand)">Head Top-4（代码直接求和）</text>`;
+    out += `<rect x="${padL + colW * 4 + 4}" y="6" width="${colW * 6 - 4}" height="20" rx="5" fill="var(--amber-soft)"/>`;
+    out += `<text x="${padL + colW * 7 + 2}" y="20" text-anchor="middle" font-size="11" font-weight="800" fill="var(--amber)">Tail 后 6 维（未知 q，靠 Softmax -R·p_j 自动补偿！）</text>`;
+
+    // Dashed divider between Token 3 and Token 4
+    const divX = padL + colW * 4;
+    out += `<line x1="${divX}" y1="26" x2="${divX}" y2="348" stroke="var(--amber)" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+
+    // Track baselines & labels
+    const trackColors = ["var(--red)", "var(--teal)", "var(--green)"];
+    trackYs.forEach((cy, ti) => {
+      out += `<text x="10" y="${cy - 4}" font-size="12" font-weight="700" fill="${trackColors[ti]}">${labels[ti]}</text>`;
+      out += `<text x="10" y="${cy + 13}" font-size="10.5" fill="var(--muted)">${ti === 2 && !isSignal ? "目标 = 0.00000" : ti === 1 ? "r_j·1_H - R·p_j" : ""}</text>`;
+      out += `<line x1="${padL}" y1="${cy}" x2="${width - padR}" y2="${cy}" stroke="var(--border)" stroke-width="1.2"/>`;
+    });
+
+    // Draw 10 columns
+    const allTracks = [track1, track2, track3];
+    for (let j = 0; j < 10; j++) {
+      const cx = padL + j * colW;
+      const isSelTok = j === state.selectedTok;
+      out += `<g class="tok-col ${isSelTok ? "selected" : ""}" data-tok="${j}" tabindex="0" role="button" aria-label="查看 Token ${j} 的梯度算式">`;
+      out += `<rect class="col-bg" x="${cx + 2}" y="28" width="${colW - 4}" height="320" rx="7" fill="transparent"/>`;
+
+      allTracks.forEach((arr, ti) => {
+        const val = arr[j];
+        const cy = trackYs[ti];
+        const barH = Math.min(halfH, (Math.abs(val) / maxAbs) * halfH);
+        const yTop = val >= 0 ? cy - barH : cy;
+        let fill = trackColors[ti];
+        if (isSignal && ti === 0 && j !== 3 && val > 1e-6) {
+          fill = "var(--red)"; // wrong token wrongly pushed UP!
+        } else if (isSignal && ti === 2) {
+          fill = (j === 3 ? val > 0 : val <= 1e-6) ? "var(--green)" : "var(--red)";
+        }
+        const drawH = Math.max(barH, Math.abs(val) > 1e-6 ? 2.5 : 1.5);
+        const drawY = Math.abs(val) <= 1e-6 ? cy - 0.75 : yTop;
+        out += `<rect x="${cx + 14}" y="${drawY}" width="${colW - 28}" height="${drawH}" rx="3" fill="${fill}" opacity="0.88"/>`;
+        const txtY = val >= 0 ? Math.max(cy - halfH + 9, yTop - 4) : Math.min(cy + halfH + 11, yTop + drawH + 12);
+        const displayTxt = Math.abs(val) < 1e-6 ? "0" : (val > 0 ? "+" : "") + val.toFixed(j >= 4 ? 4 : 3);
+        out += `<text class="mono" x="${cx + colW / 2}" y="${txtY}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${Math.abs(val) < 1e-6 ? "var(--green)" : "var(--text)"}">${displayTxt}</text>`;
+      });
+
+      out += `<text class="mono" x="${cx + colW / 2}" y="364" text-anchor="middle" font-size="11.5" font-weight="${isSelTok ? "800" : "600"}" fill="${isSelTok ? "var(--brand)" : "var(--text)"}">Tok ${j}</text>`;
+      out += `</g>`;
+    }
+
+    svg.innerHTML = out;
+    svg.querySelectorAll(".tok-col").forEach(el => {
+      const idx = Number(el.getAttribute("data-tok"));
+      el.addEventListener("click", () => {
+        state.selectedTok = idx;
+        renderGradChart(res, baseRes);
+      });
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          state.selectedTok = idx;
+          renderGradChart(res, baseRes);
+        }
+      });
+    });
+
+    // Selected token arithmetic breakdown
+    const j = state.selectedTok;
+    const isHead = j < TOPK;
+    const rj = isHead ? res.residual[j] : 0.0;
+    const pj = res.p[j];
+    const mj = res.massAll[j];
+    const dCorrJ = res.dCorrDz[j];
+    const box = document.getElementById("tokenDetailBox");
+
+    if (!isSignal) {
+      const signStr = res.advS > 0 ? "+1" : "-1";
+      box.innerHTML = `
+        <div class="td-item">
+          <div class="td-label">① ${baseName} 在 Token ${j} (${isHead ? "Head" : "Tail"}) 上的期望梯度</div>
+          <div class="td-math mono">A·(Z_m·p[${j}] − m[${j}]) = (${signStr})×(${f4(res.zmAll)}×${f4(pj)} − ${f4(mj)}) = ${fs5(res.expBaseGradZ[j])}</div>
+          <div class="td-note">全词表有效总质量 Z_m = ${f4(res.zmAll)}；若无截断且 w=p/q 则 Z_m·p = m，偏置为 0。</div>
+        </div>
+        <div class="td-item">
+          <div class="td-label">② +correction_term 贡献的补偿梯度（仅算 Top-4！）</div>
+          <div class="td-math mono">A·(${isHead ? `r[${j}]` : "0 (不在Top-4)"} − R·p[${j}]) = (${signStr})×(${fs4(rj)} − (${fs4(res.sumResidual)})×${f4(pj)}) = ${fs5(res.expCorrContribZ[j])}</div>
+          <div class="td-note">${isHead ? `Token ${j} 在 Top-4 内，既有直接残差 r[${j}] 也有 Softmax 分母项 -R·p[${j}]。` : `关键！Token ${j} 不在 Top-4 内，但它通过 Softmax 分母自动收到 −R·p[${j}] = ${fs5(res.expCorrContribZ[j])}！`}</div>
+        </div>
+        <div class="td-item" style="border-color:var(--green);">
+          <div class="td-label">③ 相加结果：${scName} 在 Token ${j} 上的最终期望梯度</div>
+          <div class="td-math mono ${numClass(res.expGradZ[j])}">${fs5(res.expBaseGradZ[j])} + (${fs5(res.expCorrContribZ[j])}) = ${fs5(res.expGradZ[j])}</div>
+          <div class="td-note">${Math.abs(res.expGradZ[j]) < 1e-6 ? "✅ 严丝合缝归零！完全消除训推不匹配偏置。" : "⚠️ 因 Case B 尾部不均匀，残存极微小误差（真实模型 Top-128 尾部极小）。"}</div>
+        </div>
+      `;
+    } else {
+      const baseUp = -baseRes.expGradZ[j];
+      const scUp = -res.expGradZ[j];
+      const rightTxt = j === 3 ? "正确答案 (A=+1)，应该 ↑ 为正" : "错误答案 (A=-1)，应该 ↓ 为负";
+      box.innerHTML = `
+        <div class="td-item">
+          <div class="td-label">Token ${j} (${isHead ? "Head" : "Tail"}) 角色</div>
+          <div class="td-math">${rightTxt}</div>
+          <div class="td-note">p[${j}]=${f4(pj)}, q[${j}]=${f4(res.q[j])}, 比率 p/q = ${f2(pj/res.q[j])}×</div>
+        </div>
+        <div class="td-item">
+          <div class="td-label">${baseName} 的期望更新方向 −E[∂L/∂z]</div>
+          <div class="td-math mono ${j === 3 ? (baseUp > 0 ? "num-pos" : "num-neg") : (baseUp > 0 ? "num-neg" : "num-pos")}">${fs5(baseUp)}</div>
+          <div class="td-note">${j !== 3 && baseUp > 1e-6 ? "🚨 方向反了！明明是错词，却被负优势下的 TIM 偏置往上升！" : "注意与右侧加上 SC 后的对比。"}</div>
+        </div>
+        <div class="td-item" style="border-color:var(--green);">
+          <div class="td-label">${scName} 的期望更新方向 −E[∂L/∂z]</div>
+          <div class="td-math mono ${j === 3 ? (scUp > 0 ? "num-pos" : "num-neg") : (scUp <= 1e-6 ? "num-pos" : "num-neg")}">${fs5(scUp)}</div>
+          <div class="td-note">${j === 3 ? "✅ 正确推高正确答案概率！" : (scUp <= 1e-6 ? "✅ 正确压低错误词概率！" : "因尾部极端不均匀略偏。")}</div>
+        </div>
+      `;
+    }
+  }
+
+  // ============================================================
+  // 8. Render 7-Method Comparison Table
+  // ============================================================
+  function renderCompareTable(p, q, advVec) {
+    const specs = [
+      { key: "pg",     label: "PG (Vanilla)",    desc: "w = 1，无纠偏",         tip: "单步梯度 p - e_y，期望偏置 p - q" },
+      { key: "sc",     label: "Score Centering", desc: "w = 1 + Top-4 SC",      tip: "把单步梯度改为 q - e_y，低方差且去偏" },
+      { key: "is",     label: "Naive IS",        desc: "w = p/q，无截断",       tip: "无偏但高比率词方差极大（r=3× 放大）" },
+      { key: "tis",    label: "TIS",             desc: `w = min(p/q, ${f2(state.tisHigh)})`, tip: "控方差但截断带来非零偏置" },
+      { key: "tis_sc", label: "TIS + SC",        desc: `TIS(${f2(state.tisHigh)}) + Top-4 SC`, tip: "控方差 + 抵消截断偏置" },
+      { key: "ppo",    label: "PPO / GRPO",      desc: "裁剪 [0.8, 1.2] 丢弃",  tip: "丢弃越界词造成较大偏置" },
+      { key: "ppo_sc", label: "PPO / GRPO + SC", desc: "PPO/GRPO + Top-4 SC",   tip: "结合裁剪稳定性与 SC 无偏性" },
+    ];
+
+    const tbody = document.getElementById("compareTbody");
+    const isSignal = state.advMode === "signal";
+    const results = specs.map(sp => ({ sp, r: computeMethod(sp.key, p, q, advVec, state.sampledY, state.tisHigh) }));
+
+    tbody.innerHTML = results.map(({ sp, r }) => {
+      const isActive = sp.key === state.method || sp.key === baseOf(state.method);
+      const biasTxt = isSignal
+        ? `Tok3:${fs4(-r.expGradZ[3])} / Tail4:${fs4(-r.expGradZ[4])}`
+        : f5(r.l2Bias);
+      return `
+        <tr class="${sp.key === state.method ? "row-sampled" : ""}" style="cursor:${["sc","tis_sc","ppo_sc"].includes(sp.key) ? "pointer" : "default"};" data-m="${sp.key}">
+          <th scope="row" class="mono">${sp.label} ${sp.key === state.method ? `<span class="tag tag-sampled">当前</span>` : ""}</th>
+          <td data-label="机制特点">${sp.desc}</td>
+          <td data-label="采样词权重 w(y)" class="mono">${f4(r.tokenWeight)}</td>
+          <td data-label="尾部系数 α" class="mono">${r.c.useSc ? f4(r.alpha) : "—"}</td>
+          <td data-label="单步 Loss" class="mono">${fs4(r.lossSample)}</td>
+          <td data-label="期望偏置 L2" class="mono ${!isSignal && r.l2Bias < 1e-5 ? "num-pos" : (!isSignal && r.l2Bias > 0.05 ? "num-neg" : "")}">${biasTxt}</td>
+          <td data-label="Head 最大偏置" class="mono">${isSignal ? "—" : f5(r.headMaxBias)}</td>
+          <td data-label="Tail 最大偏置" class="mono">${isSignal ? "—" : f5(r.tailMaxBias)}</td>
+          <td data-label="关键结论" style="text-align:left;white-space:normal;">${sp.tip}</td>
+        </tr>
+      `;
+    }).join("");
+
+    tbody.querySelectorAll("tr[data-m]").forEach(tr => {
+      const m = tr.getAttribute("data-m");
+      if (["sc", "tis_sc", "ppo_sc"].includes(m)) {
+        tr.addEventListener("click", () => {
+          state.method = m;
+          syncUI();
+        });
+      }
+    });
+
+    const pgR = results.find(x => x.sp.key === "pg").r;
+    const scR = results.find(x => x.sp.key === "sc").r;
+    const callout = document.getElementById("signalCallout");
+    if (isSignal) {
+      callout.className = "callout warn";
+      callout.innerHTML =
+        `<strong>💡 真实信号模式解读：</strong>在“仅 Token 3 对（+1）、其余 9 个词错（-1）”时，<strong>PG</strong> 对错误尾部词 Token 4 的更新方向竟然是 <strong class="mono">${fs4(-pgR.expGradZ[4])}</strong>（往上升！因为 90% 的负样本在 TIM 下产生了反向漂移）；而 <strong>SC</strong> 将 Token 4 稳稳压回 <strong class="mono">${fs4(-scR.expGradZ[4])}</strong>，同时保持正确答案 Token 3 稳步上升 <strong class="mono">${fs4(-scR.expGradZ[3])}</strong>！`;
+    } else {
+      callout.className = "callout";
+      callout.innerHTML =
+        `<strong>💡 关键规律：</strong>观察 <strong>PG vs SC</strong>：纯 SC 并不放大单步权重（<span class="mono">w=1</span>），却把单步梯度从 <span class="mono">p − e_y</span> 改成了 <span class="mono">q − e_y</span>；即使在 <strong>Case B（非均匀尾部）</strong>下，纯 SC 的 <strong>Head 最大偏置依然严格为 0.00000</strong>！`;
+    }
+  }
+
+  // ============================================================
+  // 9. Inspector, Stepper & Full UI Sync
+  // ============================================================
+  function selectVar(varId) {
+    state.selectedVar = varId;
+    if (varId === "token_weight") state.lmCallMode = "weight";
+    else if (varId === "alpha" || varId === "rho") state.lmCallMode = "alpha";
+    else if (varId === "mass") state.lmCallMode = "mass";
+    syncUI();
+  }
+
+  function renderStepper() {
+    const pills = document.getElementById("stepperPills");
+    pills.innerHTML = GUIDE_STEPS.map((st, idx) =>
+      `<button type="button" class="step-btn ${idx === state.guideStep ? "active" : ""}" role="tab" aria-selected="${idx === state.guideStep}" data-step="${idx}">${st.label}</button>`
+    ).join("");
+    pills.querySelectorAll(".step-btn").forEach(btn => {
+      btn.addEventListener("click", () => goToStep(Number(btn.getAttribute("data-step"))));
+    });
+
+    const cur = GUIDE_STEPS[state.guideStep];
+    document.getElementById("stepperText").innerHTML = `<strong>${cur.title}</strong><p>${cur.body}</p>`;
+    document.getElementById("btnPrevStep").disabled = state.guideStep === 0;
+    document.getElementById("btnNextStep").disabled = state.guideStep === GUIDE_STEPS.length - 1;
+  }
+
+  function goToStep(idx) {
+    state.guideStep = Math.max(0, Math.min(GUIDE_STEPS.length - 1, idx));
+    const cur = GUIDE_STEPS[state.guideStep];
+    state.selectedVar = cur.varId;
+    state.selectedTok = cur.tok;
+    if (cur.varId === "token_weight") state.lmCallMode = "weight";
+    else if (cur.varId === "alpha") state.lmCallMode = "alpha";
+    else if (cur.varId === "mass" || cur.varId === "residual") state.lmCallMode = "mass";
+    syncUI();
+  }
+
+  function syncSliderCSS(slider) {
+    slider.style.setProperty("--attr-min", slider.min || "0");
+    slider.style.setProperty("--attr-max", slider.max || "100");
+    slider.style.setProperty("--control-value", slider.value);
+  }
+
+  function syncUI() {
+    const { p, q } = getDistributions();
+    const advVec = getAdvVector();
+    const res = computeMethod(state.method, p, q, advVec, state.sampledY, state.tisHigh);
+    const baseRes = computeMethod(baseOf(state.method), p, q, advVec, state.sampledY, state.tisHigh);
+
+    // Control labels & active chips
+    document.getElementById("lblMethod").textContent = state.method;
+    document.getElementById("methodHint").textContent = {
+      tis_sc: `权重 w(r) = min(r, ${f2(state.tisHigh)})，超出上限封顶截断 (outside="clamp")`,
+      sc: `权重 w(r) ≡ 1，无重要性比放大，直接按 q 居中`,
+      ppo_sc: `PPO/GRPO 区间 [0.8, 1.2]（负优势双截断至 3.0），越界直接丢弃为 0`,
+    }[state.method];
+
+    document.getElementById("lblAdv").textContent = {
+      const_pos: "A ≡ +1",
+      const_neg: "A ≡ -1",
+      signal: "Tok3:+1 / 余:-1",
+    }[state.advMode];
+    document.getElementById("advHint").textContent = {
+      const_pos: "所有词优势相同 (+1)：理想期望梯度必须严格为 0。",
+      const_neg: "所有词优势相同 (-1)：模拟全错批次，PG 会反向拉大 KL。",
+      signal: "模拟 10% 成功率难题：检验 SC 能否保真学习信号且不推高错词。",
+    }[state.advMode];
+
+    document.getElementById("lblSampled").textContent = `y = ${state.sampledY} (${state.sampledY < TOPK ? "Head" : "Tail"})`;
+    document.getElementById("lblTis").textContent = f2(state.tisHigh);
+    document.getElementById("lblMismatch").textContent = `${state.mismatch}%`;
+    document.getElementById("lblTailMode").textContent = state.tailMode === "uniform" ? "均匀尾部" : "非均匀尾部";
+
+    const sliderTis = document.getElementById("sliderTis");
+    sliderTis.disabled = state.method !== "tis_sc";
+    sliderTis.value = state.tisHigh;
+    sliderTis.setAttribute("aria-valuetext", `TIS 截断上限 ${f2(state.tisHigh)}`);
+    syncSliderCSS(sliderTis);
+
+    const sliderMis = document.getElementById("sliderMismatch");
+    sliderMis.value = state.mismatch;
+    sliderMis.setAttribute("aria-valuetext", `训推失配程度 ${state.mismatch}%`);
+    syncSliderCSS(sliderMis);
+
+    document.querySelectorAll("#methodChips .chip").forEach(b => b.classList.toggle("active", b.dataset.method === state.method));
+    document.querySelectorAll("#advChips .chip").forEach(b => b.classList.toggle("active", b.dataset.adv === state.advMode));
+    document.querySelectorAll("#tailChips .chip").forEach(b => b.classList.toggle("active", b.dataset.tail === state.tailMode));
+    document.querySelectorAll("#tokenChips .chip").forEach(b => b.classList.toggle("active", Number(b.dataset.tok) === state.sampledY));
+
+    // Formula Inspector
+    const info = describeVariable(state.selectedVar, res);
+    document.getElementById("inspVarName").textContent = info.name;
+    document.getElementById("inspBadge").textContent = info.badge;
+    document.getElementById("inspFormula").textContent = info.formula;
+    document.getElementById("inspNote").textContent = info.note;
+
+    renderStepper();
+    renderFlowGraph(res);
+    renderLogMassLab(res);
+    renderVocabTable(res);
+    renderCodePanel(res);
+    renderGradChart(res, baseRes);
+    renderCompareTable(p, q, advVec);
+  }
+
+  // ============================================================
+  // 10. Event Wiring & Init
+  // ============================================================
+  function init() {
+    // Build token chips 0..9
+    const tokWrap = document.getElementById("tokenChips");
+    tokWrap.innerHTML = Array.from({ length: 10 }, (_, i) =>
+      `<button type="button" class="chip ${i < TOPK ? "tok-head" : "tok-tail"}" data-tok="${i}">${i}</button>`
+    ).join("");
+    tokWrap.querySelectorAll(".chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.sampledY = Number(btn.dataset.tok);
+        state.selectedVar = "token_weight";
+        syncUI();
+      });
+    });
+
+    document.querySelectorAll("#methodChips .chip").forEach(btn => {
+      btn.addEventListener("click", () => { state.method = btn.dataset.method; syncUI(); });
+    });
+    document.querySelectorAll("#advChips .chip").forEach(btn => {
+      btn.addEventListener("click", () => { state.advMode = btn.dataset.adv; syncUI(); });
+    });
+    document.querySelectorAll("#tailChips .chip").forEach(btn => {
+      btn.addEventListener("click", () => { state.tailMode = btn.dataset.tail; syncUI(); });
+    });
+
+    const sliderTis = document.getElementById("sliderTis");
+    sliderTis.addEventListener("input", () => {
+      state.tisHigh = parseFloat(sliderTis.value);
+      syncUI();
+    });
+    const sliderMis = document.getElementById("sliderMismatch");
+    sliderMis.addEventListener("input", () => {
+      state.mismatch = parseInt(sliderMis.value, 10);
+      syncUI();
+    });
+
+    document.getElementById("btnPrevStep").addEventListener("click", () => goToStep(state.guideStep - 1));
+    document.getElementById("btnNextStep").addEventListener("click", () => goToStep(state.guideStep + 1));
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      state.method = "tis_sc";
+      state.advMode = "const_pos";
+      state.sampledY = 3;
+      state.tisHigh = 2.0;
+      state.mismatch = 100;
+      state.tailMode = "uniform";
+      state.selectedVar = "residual";
+      state.selectedTok = 4;
+      state.guideStep = 3;
+      syncUI();
+    });
+
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      const root = document.documentElement;
+      const cur = root.getAttribute("data-theme");
+      if (!cur) {
+        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        root.setAttribute("data-theme", prefersDark ? "light" : "dark");
+      } else {
+        root.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+      }
+    });
+
+    // Start on Step 4 (residual) or Step 1 (guided walkthrough start)
+    goToStep(0);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

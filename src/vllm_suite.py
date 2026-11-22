@@ -30,10 +30,13 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 from vllm import LLM, SamplingParams
 
 from src.countdown import (
+    SKILL_STRATA,
     CountdownProblem,
     build_balanced_dataset,
     build_dataset,
     build_sft_demonstration,
+    build_uniform_dataset,
+    build_uniform_skill_dataset,
     classify_problem_skill,
     compute_reward,
     compute_shaped_reward,
@@ -42,6 +45,7 @@ from src.countdown import (
     has_strict_single_answer_format,
     requires_muldiv,
 )
+from src.curriculum import GradientBucketCurriculum, SmoothErrorCurriculum, partition_problems_by_skill
 
 
 @dataclass(frozen=True)
@@ -59,11 +63,34 @@ class VariantConfig:
     dynamic_sampling: bool = False
     muldiv_frac: float = 0.0
     sft_steps: int = 0
+    sft_lr: float = 1e-5
+    sft_backward_style: bool = False
+    sft_anchor_ref: bool = False
     optimizer_kind: str = "sgd"
     lr: float | None = None
+    lr_schedule: str = "constant"  # "constant" | "cosine"
+    lr_min_ratio: float = 0.2
     warmup_steps: int = 0
     group_size: int | None = None
     use_balanced_data: bool | None = None
+    dr_grpo_norm: bool = False
+    adaptive_curriculum: bool = False
+    curriculum_kind: str = "mirror"  # "mirror" | "smooth_error"
+    curriculum_every: int = 20
+    curriculum_eta: float = 1.5
+    curriculum_decay: float = 0.15
+    curriculum_eps: float = 0.30
+    curriculum_min_w: float = 0.06
+    curriculum_max_w: float = 0.40
+    curriculum_prior: dict[str, float] | None = None
+    curriculum_min_weights: dict[str, float] | None = None
+    curriculum_max_weights: dict[str, float] | None = None
+    curriculum_step_gamma: float = 0.08
+    curriculum_smoothing_alpha: float = 1.0
+    curriculum_prior_power: float = 1.0
+    curriculum_acc_ema: float = 0.0
+    val_ratio: float | None = 1.0  # Default: validation set has exact same size & distribution as test set
+    val_per_skill: int | None = None  # Legacy override when uniform-per-skill val is explicitly requested
 from src.engine import (
     build_prompt_ids_list,
     make_fixed_noise,
@@ -284,6 +311,42 @@ def _summarize_eval_metrics(
         if vals:
             metrics[f"eval_skill_{skill}"] = float(np.mean(vals))
     return metrics
+
+
+@torch.no_grad()
+def _evaluate_val_buckets(
+    llm: LLM,
+    trainer_model: AutoModelForCausalLM,
+    vllm_dtype: torch.dtype,
+    val_problems: list[CountdownProblem],
+    tokenizer: AutoTokenizer,
+    max_new_tokens: int,
+    stop_strings: tuple[str, ...] | list[str] | None = None,
+    already_loaded_clean: bool = False,
+) -> dict[str, float]:
+    """Run deterministic greedy eval on independent val_problems to measure per-bucket accuracy."""
+    if not already_loaded_clean:
+        clean_weights = build_sampler_weights(trainer_model, vllm_dtype, fixed_noise=None, fp8_quant=False)
+        load_weights_into_vllm(llm, clean_weights)
+    sp_kwargs: dict[str, Any] = {
+        "temperature": 0.0,
+        "max_tokens": max_new_tokens,
+    }
+    if stop_strings:
+        sp_kwargs["stop"] = list(stop_strings)
+        sp_kwargs["include_stop_str_in_output"] = True
+    sp = SamplingParams(**sp_kwargs)
+    prompt_id_lists = build_prompt_ids_list(val_problems, tokenizer)
+    outputs = llm.generate(
+        [{"prompt_token_ids": seq} for seq in prompt_id_lists],
+        sampling_params=sp,
+        use_tqdm=False,
+    )
+    texts = [tokenizer.decode(list(req.outputs[0].token_ids), skip_special_tokens=True) for req in outputs]
+    by_skill: dict[str, list[float]] = {s: [] for s in SKILL_STRATA}
+    for prob, txt in zip(val_problems, texts):
+        by_skill[classify_problem_skill(prob)].append(compute_reward(txt, prob))
+    return {s: (float(np.mean(vals)) if vals else 0.5) for s, vals in by_skill.items()}
 
 
 @torch.no_grad()
@@ -510,6 +573,7 @@ def _run_sft_warmstart(
     batch_size: int = 8,
     lr: float = 1e-5,
     exclude_sigs: set[tuple[tuple[int, ...], int]] | None = None,
+    backward_style: bool = False,
 ) -> float:
     """Warm-start weights on balanced minimal-parens Countdown CoT demos before RL."""
     sft_pool = build_balanced_dataset(
@@ -531,7 +595,7 @@ def _run_sft_warmstart(
         seqs: list[list[int]] = []
         lbls: list[list[int]] = []
         for p in probs:
-            demo = build_sft_demonstration(p) or ""
+            demo = build_sft_demonstration(p, backward_style=backward_style) or ""
             msgs = format_messages(p)
             p_ids = build_prompt_ids_list([p], tokenizer)[0]
             try:
@@ -598,7 +662,7 @@ def _build_optimizer_and_scheduler(
     vcfg: VariantConfig,
     args: argparse.Namespace,
 ) -> tuple[torch.optim.Optimizer, torch.optim.lr_scheduler.LRScheduler | None]:
-    """Create either baseline SGD or warmup+cosine AdamW optimizer for RL updates."""
+    """Create SGD or AdamW optimizer with optional warmup+cosine LR decay schedule."""
     lr = vcfg.lr if vcfg.lr is not None else args.lr
     if vcfg.optimizer_kind == "adamw":
         opt: torch.optim.Optimizer = torch.optim.AdamW(trainer.parameters(), lr=lr, weight_decay=0.0)
@@ -612,7 +676,20 @@ def _build_optimizer_and_scheduler(
 
         sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_lambda=_lr_lambda)
         return opt, sched
-    return torch.optim.SGD(trainer.parameters(), lr=lr), None
+
+    opt = torch.optim.SGD(trainer.parameters(), lr=lr)
+    if vcfg.lr_schedule == "cosine":
+        warmup = max(0, vcfg.warmup_steps)
+        min_r = float(vcfg.lr_min_ratio)
+
+        def _sgd_cosine(curr_step: int) -> float:
+            if warmup > 0 and curr_step < warmup:
+                return float(curr_step + 1) / float(warmup)
+            progress = min(1.0, float(curr_step - warmup) / float(max(1, args.steps - warmup)))
+            return min_r + (1.0 - min_r) * 0.5 * (1.0 + math.cos(math.pi * progress))
+
+        return opt, torch.optim.lr_scheduler.LambdaLR(opt, lr_lambda=_sgd_cosine)
+    return opt, None
 
 
 def _sample_rl_batch(
@@ -626,6 +703,9 @@ def _sample_rl_batch(
     eff_group_size: int,
     args: argparse.Namespace,
     device: torch.device,
+    curriculum: GradientBucketCurriculum | None = None,
+    skill_pools: dict[str, list[CountdownProblem]] | None = None,
+    curr_rng: random.Random | None = None,
 ) -> tuple[dict[str, Any], list[float], list[float], float, int]:
     """Sample one RL batch, optionally resampling via DAPO dynamic sampling for non-zero variance."""
     pad_id = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id
@@ -640,8 +720,11 @@ def _sample_rl_batch(
 
     for rnd in range(max_rounds):
         rounds_used = rnd + 1
-        cursor = step * args.num_prompts + rnd * args.num_prompts * 7
-        batch_probs = _select_batch_prompts(cursor, args.num_prompts, train_problems, muldiv_probs, vcfg.muldiv_frac)
+        if curriculum is not None and skill_pools is not None and curr_rng is not None:
+            batch_probs = curriculum.sample_batch(skill_pools, args.num_prompts, curr_rng)
+        else:
+            cursor = step * args.num_prompts + rnd * args.num_prompts * 7
+            batch_probs = _select_batch_prompts(cursor, args.num_prompts, train_problems, muldiv_probs, vcfg.muldiv_frac)
         grouped_probs = [p for p in batch_probs for _ in range(eff_group_size)]
         roll = vllm_sample_rollouts(
             llm,
@@ -654,7 +737,17 @@ def _sample_rl_batch(
             need_topk=spec_use_sc,
             stop_strings=stop_arg,
         )
-        pairs = [compute_shaped_reward(txt, prob, vcfg.reward_shaping) for txt, prob in zip(roll["texts"], grouped_probs)]
+        tok_lens = roll["loss_mask"].long().sum(dim=1).tolist()
+        pairs = [
+            compute_shaped_reward(
+                txt,
+                prob,
+                vcfg.reward_shaping,
+                completion_tokens=int(tlen),
+                max_new_tokens=args.max_new_tokens,
+            )
+            for txt, prob, tlen in zip(roll["texts"], grouped_probs, tok_lens)
+        ]
         raw_list = [p[0] for p in pairs]
         shaped_list = [p[1] for p in pairs]
         if rnd == 0:
@@ -666,7 +759,7 @@ def _sample_rl_batch(
         for g_idx in range(len(batch_probs)):
             s = g_idx * eff_group_size
             e = s + eff_group_size
-            if float(np.std(shaped_list[s:e])) > 1e-6:
+            if float(np.std(raw_list[s:e])) > 1e-6 and float(np.std(shaped_list[s:e])) > 1e-6:
                 collected.append((roll, s, e))
                 collected_raw.extend(raw_list[s:e])
                 collected_shaped.extend(shaped_list[s:e])
@@ -704,6 +797,7 @@ def run_single_vllm_method(
     training_state_path: Path | None = None,
     experiment_id: str | None = None,
     resume_training: bool = False,
+    val_problems: list[CountdownProblem] | None = None,
 ) -> dict[str, object]:
     """Train one RL method or VariantConfig ablation with shared vLLM sampler and HF trainer."""
     vcfg = variant or VariantConfig(key=method_key, label=METHODS[method_key].name, base_method=method_key)
@@ -724,7 +818,7 @@ def run_single_vllm_method(
 
     eval_sigs = {
         (tuple(sorted(p.numbers)), p.target)
-        for p in (eval_problems + eval_extra_problems + (alt_eval_problems or []))
+        for p in (eval_problems + eval_extra_problems + (alt_eval_problems or []) + (val_problems or []))
     }
     if vcfg.sft_steps > 0:
         _run_sft_warmstart(
@@ -735,7 +829,9 @@ def run_single_vllm_method(
             args=args,
             log_prefix=log_prefix,
             label=vcfg.label,
+            lr=vcfg.sft_lr,
             exclude_sigs=eval_sigs,
+            backward_style=vcfg.sft_backward_style,
         )
 
     ref_model: AutoModelForCausalLM | None = None
@@ -745,7 +841,8 @@ def run_single_vllm_method(
             dtype=torch.bfloat16,
             attn_implementation=attn_impl,
         ).to(device)
-        ref_model.load_state_dict({k: v.to(torch.bfloat16) for k, v in base_state.items()})
+        ref_src = trainer.state_dict() if (vcfg.sft_steps > 0 and vcfg.sft_anchor_ref) else base_state
+        ref_model.load_state_dict({k: v.detach().to(torch.bfloat16) for k, v in ref_src.items()})
         ref_model.eval()
         for p in ref_model.parameters():
             p.requires_grad_(False)
@@ -757,8 +854,48 @@ def run_single_vllm_method(
     )
     optimizer, scheduler = _build_optimizer_and_scheduler(trainer, vcfg, args)
     muldiv_probs = [p for p in train_problems if requires_muldiv(p)] if vcfg.muldiv_frac > 0.0 else []
-    history: list[dict[str, float]] = []
+    history: list[dict[str, Any]] = []
     eval_samples: dict[str, dict[str, list[dict[str, object]]]] = {}
+    curriculum: GradientBucketCurriculum | SmoothErrorCurriculum | None = None
+    skill_pools: dict[str, list[CountdownProblem]] | None = None
+    curr_rng: random.Random | None = None
+    if vcfg.adaptive_curriculum and val_problems:
+        val_counts = {s: 0 for s in SKILL_STRATA}
+        for _vp in val_problems:
+            _sk = classify_problem_skill(_vp)
+            val_counts[_sk] = val_counts.get(_sk, 0) + 1
+        if vcfg.curriculum_kind == "smooth_error":
+            inferred_prior = vcfg.curriculum_prior
+            if inferred_prior is None and eval_problems:
+                ev_counts = {s: 0 for s in SKILL_STRATA}
+                for _ep in eval_problems:
+                    _sk = classify_problem_skill(_ep)
+                    ev_counts[_sk] = ev_counts.get(_sk, 0) + 1
+                inferred_prior = {s: float(c) / len(eval_problems) for s, c in ev_counts.items()}
+            curriculum = SmoothErrorCurriculum(
+                target_prior=inferred_prior,
+                val_n_per_bucket=val_counts,
+                smoothing_alpha=vcfg.curriculum_smoothing_alpha,
+                prior_power=vcfg.curriculum_prior_power,
+                acc_ema=vcfg.curriculum_acc_ema,
+                floor_eps=vcfg.curriculum_eps,
+                step_gamma=vcfg.curriculum_step_gamma,
+                min_w=vcfg.curriculum_min_w,
+                max_w=vcfg.curriculum_max_w,
+            )
+        else:
+            curriculum = GradientBucketCurriculum(
+                eta=vcfg.curriculum_eta,
+                decay=vcfg.curriculum_decay,
+                eps=vcfg.curriculum_eps,
+                min_w=vcfg.curriculum_min_w,
+                max_w=vcfg.curriculum_max_w,
+                prior_weights=vcfg.curriculum_prior,
+                min_weights=vcfg.curriculum_min_weights,
+                max_weights=vcfg.curriculum_max_weights,
+            )
+        skill_pools = partition_problems_by_skill(train_problems)
+        curr_rng = random.Random(args.seed + 4242)
     cached_sampler_weights: list[tuple[str, Tensor]] | None = None
     weights_dirty = True
     vllm_has_sampler_weights = False
@@ -771,8 +908,12 @@ def run_single_vllm_method(
             raise ValueError("Cannot resume training: checkpoint does not match this experiment")
         trainer.load_state_dict(state["trainer"])
         optimizer.load_state_dict(state["optimizer"])
-        if scheduler is not None:
+        if scheduler is not None and state.get("scheduler") is not None:
             scheduler.load_state_dict(state["scheduler"])
+        if curriculum is not None and state.get("curriculum") is not None:
+            curriculum.load_state_dict(state["curriculum"])
+        if curr_rng is not None and state.get("curr_rng") is not None:
+            curr_rng.setstate(state["curr_rng"])
         history = state["history"]
         eval_samples = state["eval_samples"]
         cached_sampler_weights = state["sampler_weights"]
@@ -847,6 +988,50 @@ def run_single_vllm_method(
                 # Eval loaded clean weights into vLLM; restore sampler weights below.
                 vllm_has_sampler_weights = False
 
+        val_bucket_accs: dict[str, float] | None = None
+        if (
+            curriculum is not None
+            and val_problems
+            and step > 0
+            and vcfg.curriculum_every > 0
+            and step % vcfg.curriculum_every == 0
+        ):
+            clean_already_loaded = bool(do_eval and not can_reuse_init)
+            trainer.eval()
+            val_bucket_accs = _evaluate_val_buckets(
+                llm=llm,
+                trainer_model=trainer,
+                vllm_dtype=vllm_dtype,
+                val_problems=val_problems,
+                tokenizer=tokenizer,
+                max_new_tokens=args.max_new_tokens,
+                stop_strings=vcfg.stop_strings or None,
+                already_loaded_clean=clean_already_loaded,
+            )
+            new_w = curriculum.update(val_bucket_accs)
+            trainer.train()
+            vllm_has_sampler_weights = False
+            acc_str = " ".join(f"{k}:{val_bucket_accs[k]*100:4.1f}%" for k in SKILL_STRATA)
+            if isinstance(curriculum, SmoothErrorCurriculum):
+                tgt_w = curriculum.target_dict()
+                tgt_str = " ".join(f"{k}:{tgt_w[k]*100:4.1f}%" for k in SKILL_STRATA)
+                cur_str = " ".join(f"{k}:{new_w[k]*100:4.1f}%" for k in SKILL_STRATA)
+                print(
+                    f"[{log_prefix} {vcfg.label:<28}] step={step:3d} ValCurriculum | "
+                    f"val=({acc_str}) -> target=({tgt_str}) | cur=({cur_str})",
+                    flush=True,
+                )
+            else:
+                w_str = " ".join(f"{k}:{new_w[k]*100:4.1f}%" for k in SKILL_STRATA)
+                print(
+                    f"[{log_prefix} {vcfg.label:<28}] step={step:3d} ValCurriculum | "
+                    f"val=({acc_str}) -> weights=({w_str})",
+                    flush=True,
+                )
+
+        if isinstance(curriculum, SmoothErrorCurriculum):
+            curriculum.step_iter()
+
         if not vllm_has_sampler_weights:
             assert cached_sampler_weights is not None
             load_weights_into_vllm(llm, cached_sampler_weights)
@@ -863,6 +1048,9 @@ def run_single_vllm_method(
             eff_group_size=eff_group_size,
             args=args,
             device=device,
+            curriculum=curriculum,
+            skill_pools=skill_pools,
+            curr_rng=curr_rng,
         )
         shaped_rewards = torch.tensor(shaped_list, dtype=torch.float32, device=device)
         method_reward_mode = vcfg.reward_mode_override or spec.reward_mode_override or args.reward_mode
@@ -928,6 +1116,7 @@ def run_single_vllm_method(
                     correction=corr,
                     loss_mask=mb_bool,
                     return_stats=True,
+                    sc_variant=spec.sc_variant,
                 )
                 if ref_model is not None and vcfg.kl_beta > 0.0:
                     with torch.no_grad():
@@ -951,7 +1140,10 @@ def run_single_vllm_method(
                     mb_loss = mb_loss - vcfg.entropy_coef * tok_ent
                     total_ent_val += float(torch.where(mb_bool, tok_ent.detach(), 0.0).sum().item())
 
-                if spec.seq_norm:
+                if vcfg.dr_grpo_norm:
+                    const_len = max(1.0, float(args.max_new_tokens) * 0.43)  # ~220 tok for 512 -> matches baseline LR while penalizing 512-tok loops 2.3x
+                    scaled_loss = torch.where(mb_bool, mb_loss, 0.0).sum() / (float(full_ids.size(0)) * const_len)
+                elif spec.seq_norm:
                     mb_seq_lens = mb_bool.sum(dim=-1, keepdim=True).to(torch.float32).clamp_min(1.0)
                     scaled_loss = (torch.where(mb_bool, mb_loss, 0.0) / mb_seq_lens).sum() / float(full_ids.size(0))
                 else:
@@ -1023,6 +1215,13 @@ def run_single_vllm_method(
             rec["entropy"] = total_ent_val / denom_tok
         if vcfg.dynamic_sampling:
             rec["dyn_rounds"] = float(dyn_rounds)
+        rec["lr"] = float(optimizer.param_groups[0]["lr"])
+        if curriculum is not None:
+            rec["bucket_weights"] = curriculum.weight_dict()
+            if isinstance(curriculum, SmoothErrorCurriculum):
+                rec["target_bucket_weights"] = curriculum.target_dict()
+            if val_bucket_accs is not None:
+                rec["val_bucket_acc"] = dict(val_bucket_accs)
         if eval_reward is not None:
             rec["eval_reward"] = eval_reward
             rec.update(step_eval_metrics)
@@ -1053,6 +1252,8 @@ def run_single_vllm_method(
                 "next_step": step + 1, "trainer": {k: v.detach().cpu() for k, v in trainer.state_dict().items()},
                 "optimizer": optimizer.state_dict(),
                 "scheduler": scheduler.state_dict() if scheduler is not None else None,
+                "curriculum": curriculum.state_dict() if curriculum is not None else None,
+                "curr_rng": curr_rng.getstate() if curr_rng is not None else None,
                 "history": history, "eval_samples": eval_samples,
                 "sampler_weights": cached_sampler_weights, "weights_dirty": weights_dirty,
                 "python_rng": random.getstate(), "numpy_rng": np.random.get_state(),
@@ -1083,6 +1284,10 @@ def run_single_vllm_method(
             stop_strings=vcfg.stop_strings or None, metrics_out=final_metrics,
             alt_eval_problems=alt_eval_problems,
         )
+        if "eval_reward" in history[-1]:
+            history[-1]["eval_pre_final_reward"] = history[-1]["eval_reward"]
+        if "eval_orig_reward" in history[-1]:
+            history[-1]["eval_pre_final_orig_reward"] = history[-1]["eval_orig_reward"]
         history[-1].update(final_metrics)
         history[-1]["eval_reward"] = final_reward
         history[-1]["eval_step"] = float(args.steps)
@@ -1119,6 +1324,12 @@ METHOD_COLORS: dict[str, str] = {
     "dapo_sc": "#0891b2",
     "grpo_sc": "#059669",
     "grpo_dapo_sc": "#0d9488",
+    "sc_plus": "#0ea5e9",
+    "tis_sc_plus": "#0284c7",
+    "ppo_sc_plus": "#7c3aed",
+    "dapo_sc_plus": "#0369a1",
+    "grpo_sc_plus": "#15803d",
+    "grpo_dapo_sc_plus": "#16a34a",
     "base_bal": "#64748b",
     "fmt_stop_dedup": "#2563eb",
     "kl_ent_dapo": "#059669",
@@ -1127,6 +1338,23 @@ METHOD_COLORS: dict[str, str] = {
     "orig_data_500": "#ef4444",
     "base_bal_500": "#64748b",
     "best_combo_500": "#10b981",
+    "best_combo_sc": "#3b82f6",
+    "best_combo_sc_plus": "#10b981",
+    "sc_pp": "#06b6d4",
+    "dapo_sc_pp": "#0891b2",
+    "grpo_dapo_sc_pp": "#0d9488",
+    "exp7_g1_stable": "#3b82f6",
+    "exp7_g2_grad_curr": "#f59e0b",
+    "exp7_g3_sc_pp": "#10b981",
+    "exp7_g4_sft_adapt": "#8b5cf6",
+    "exp7_g4_prior_sc_pp": "#059669",
+    "exp7_g5_prior_sft": "#7c3aed",
+    "exp8_b0_static_sc_pp": "#3b82f6",
+    "exp8_b1_smooth_err_sc_pp": "#10b981",
+    "exp9_base_best_combo": "#f59e0b",
+    "exp9_b_minus1_unbucketed_sc_pp": "#ef4444",
+    "exp9_b0_static_uniform_sc_pp": "#3b82f6",
+    "exp9_b1_smooth_err_uniform_sc_pp": "#10b981",
 }
 
 
@@ -1180,6 +1408,7 @@ def run_vllm_suite(
     fp8_quant: bool = False,
     noise_scale: float = 0.0,
     balanced_data: bool = False,
+    dataset_mode: str = "legacy",
     variant_specs: dict[str, VariantConfig] | None = None,
     resume: bool = False,
 ) -> None:
@@ -1192,11 +1421,12 @@ def run_vllm_suite(
                      {"resume", "output_dir", "results_filename", "plot_filename"}}
     identity = experiment_fingerprint(
         {"args": identity_args, "fp8_quant": fp8_quant, "noise_scale": noise_scale,
-         "balanced_data": balanced_data,
+         "balanced_data": balanced_data, "dataset_mode": dataset_mode,
          "variants": {k: asdict(v) for k, v in (variant_specs or {}).items()},
          "packages": {k: version(k) for k in ("torch", "vllm", "transformers", "numpy")}},
         [Path(__file__), Path(__file__).with_name("engine.py"),
-         Path(__file__).with_name("countdown.py"), Path(__file__).with_name("losses.py"),
+         Path(__file__).with_name("countdown.py"), Path(__file__).with_name("curriculum.py"),
+         Path(__file__).with_name("losses.py"),
          Path(__file__).with_name("experiment_identity.py"), Path(sys.argv[0])],
     )
     prev = None
@@ -1212,49 +1442,162 @@ def run_vllm_suite(
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
 
-    orig_eval_pool = build_dataset(
-        max(args.eval_prompts + 192, 256),
-        seed=args.seed + 1000,
-        num_operands=args.num_operands,
-        max_number=args.max_number,
-        max_target=args.max_target,
-    )
-    orig_eval_main = orig_eval_pool[: args.eval_prompts]
-    if balanced_data:
-        orig_sigs = {(tuple(sorted(p.numbers)), p.target) for p in orig_eval_main}
-        eval_pool = build_balanced_dataset(
-            max(args.eval_prompts + 64, 128),
-            seed=args.seed + 2000,
+    if dataset_mode == "uniform_fresh":
+        # Brand-new uniform-per-bucket splits (discarding all legacy test sets) with strict 3-way isolation.
+        eval_problems = build_uniform_dataset(
+            args.eval_prompts,
+            seed=args.seed + 9001,
             num_operands=args.num_operands,
             max_number=args.max_number,
             max_target=args.max_target,
-            exclude_sigs=orig_sigs,
         )
-        eval_problems = eval_pool[: args.eval_prompts]
-        eval_extra_problems = eval_pool[args.eval_prompts :]
-        alt_eval_problems: list[CountdownProblem] | None = orig_eval_main
-        all_eval_sigs = {(tuple(sorted(p.numbers)), p.target) for p in (eval_pool + orig_eval_main)}
-        train_problems = build_balanced_dataset(
-            max(800, args.steps * args.num_prompts * 2),
-            seed=args.seed,
+        test_sigs = {(tuple(sorted(p.numbers)), p.target) for p in eval_problems}
+        val_prompts = int(getattr(args, "val_prompts", 0) or max(len(SKILL_STRATA), len(eval_problems) // 2))
+        val_problems = build_uniform_dataset(
+            val_prompts,
+            seed=args.seed + 9002,
             num_operands=args.num_operands,
             max_number=args.max_number,
             max_target=args.max_target,
-            exclude_sigs=all_eval_sigs,
+            exclude_sigs=test_sigs,
         )
-    else:
-        eval_problems = orig_eval_main
-        eval_extra_problems = orig_eval_pool[args.eval_prompts :]
-        alt_eval_problems = None
-        all_eval_sigs = {(tuple(sorted(p.numbers)), p.target) for p in orig_eval_pool}
+        val_sigs = {(tuple(sorted(p.numbers)), p.target) for p in val_problems}
+        train_total = max(1000, args.steps * args.num_prompts * 2)
+        train_problems = build_uniform_dataset(
+            train_total,
+            seed=args.seed + 9003,
+            num_operands=args.num_operands,
+            max_number=args.max_number,
+            max_target=args.max_target,
+            exclude_sigs=test_sigs | val_sigs,
+        )
+        train_sigs = {(tuple(sorted(p.numbers)), p.target) for p in train_problems}
+        assert len(test_sigs) == len(eval_problems), "Duplicate signatures inside test set"
+        assert len(val_sigs) == len(val_problems), "Duplicate signatures inside val set"
+        assert len(train_sigs) == len(train_problems), "Duplicate signatures inside train set"
+        assert len(test_sigs & val_sigs) == 0, "Leakage between test and val sets!"
+        assert len(test_sigs & train_sigs) == 0, "Leakage between test and train sets!"
+        assert len(val_sigs & train_sigs) == 0, "Leakage between val and train sets!"
 
-    unbalanced_train_pool = build_dataset(
-        max(512, args.steps * args.num_prompts * 2), seed=args.seed,
-        num_operands=args.num_operands, max_number=args.max_number,
-        max_target=args.max_target, exclude_sigs=all_eval_sigs,
-    )
-    if not balanced_data:
-        train_problems = unbalanced_train_pool[: max(512, args.steps * args.num_prompts)]
+        unbalanced_train_pool = build_dataset(
+            train_total,
+            seed=args.seed + 9004,
+            num_operands=args.num_operands,
+            max_number=args.max_number,
+            max_target=args.max_target,
+            exclude_sigs=test_sigs | val_sigs,
+        )
+        unbal_sigs = {(tuple(sorted(p.numbers)), p.target) for p in unbalanced_train_pool}
+        assert len(unbal_sigs & test_sigs) == 0, "Leakage between unbucketed train and test sets!"
+        assert len(unbal_sigs & val_sigs) == 0, "Leakage between unbucketed train and val sets!"
+
+        def _fmt_hist(probs: list[CountdownProblem]) -> str:
+            cnt = {s: 0 for s in SKILL_STRATA}
+            for _p in probs:
+                cnt[classify_problem_skill(_p)] += 1
+            return " ".join(f"{s}:{cnt[s]}" for s in SKILL_STRATA)
+
+        print(
+            f"[{log_prefix} UniformFreshSplit] "
+            f"test={len(eval_problems)} ({_fmt_hist(eval_problems)}) | "
+            f"val={len(val_problems)} ({_fmt_hist(val_problems)}) | "
+            f"train={len(train_problems)} ({_fmt_hist(train_problems)}) | "
+            f"raw_unbucketed={len(unbalanced_train_pool)} ({_fmt_hist(unbalanced_train_pool)}) | "
+            f"strict 3-way disjoint=OK",
+            flush=True,
+        )
+        eval_extra_problems: list[CountdownProblem] = []
+        alt_eval_problems: list[CountdownProblem] | None = None
+    else:
+        orig_eval_pool = build_dataset(
+            max(args.eval_prompts + 192, 256),
+            seed=args.seed + 1000,
+            num_operands=args.num_operands,
+            max_number=args.max_number,
+            max_target=args.max_target,
+        )
+        orig_eval_main = orig_eval_pool[: args.eval_prompts]
+        if balanced_data:
+            orig_sigs = {(tuple(sorted(p.numbers)), p.target) for p in orig_eval_main}
+            eval_pool = build_balanced_dataset(
+                max(args.eval_prompts + 64, 128),
+                seed=args.seed + 2000,
+                num_operands=args.num_operands,
+                max_number=args.max_number,
+                max_target=args.max_target,
+                exclude_sigs=orig_sigs,
+            )
+            eval_problems = eval_pool[: args.eval_prompts]
+            eval_extra_problems = eval_pool[args.eval_prompts :]
+            alt_eval_problems = orig_eval_main
+            all_eval_sigs = {(tuple(sorted(p.numbers)), p.target) for p in (eval_pool + orig_eval_main)}
+            need_val_curr = bool(
+                variant_specs and any(v.adaptive_curriculum for k, v in variant_specs.items() if k in args.methods)
+            )
+            val_problems = None
+            train_exclude_sigs = set(all_eval_sigs)
+            if need_val_curr:
+                curr_variants = [
+                    v for k, v in (variant_specs or {}).items() if k in args.methods and v.adaptive_curriculum
+                ]
+                explicit_ratios = [v.val_ratio for v in curr_variants if v.val_ratio is not None]
+                explicit_per_skill = [v.val_per_skill for v in curr_variants if v.val_per_skill is not None]
+                if explicit_per_skill and not explicit_ratios:
+                    val_per_skill = max(explicit_per_skill)
+                    val_problems = build_uniform_skill_dataset(
+                        per_skill=val_per_skill,
+                        seed=args.seed + 3000,
+                        num_operands=args.num_operands,
+                        max_number=args.max_number,
+                        max_target=args.max_target,
+                        exclude_sigs=all_eval_sigs,
+                    )
+                else:
+                    val_ratio = max(explicit_ratios) if explicit_ratios else 1.0
+                    val_total = max(len(SKILL_STRATA), int(round(len(eval_problems) * val_ratio)))
+                    val_problems = build_balanced_dataset(
+                        val_total,
+                        seed=args.seed + 3000,
+                        num_operands=args.num_operands,
+                        max_number=args.max_number,
+                        max_target=args.max_target,
+                        exclude_sigs=all_eval_sigs,
+                    )
+                train_exclude_sigs.update((tuple(sorted(p.numbers)), p.target) for p in val_problems)
+                val_dist = {s: 0 for s in SKILL_STRATA}
+                for _vp in val_problems:
+                    _sk = classify_problem_skill(_vp)
+                    val_dist[_sk] = val_dist.get(_sk, 0) + 1
+                val_dist_str = " ".join(f"{s}:{val_dist[s]}" for s in SKILL_STRATA)
+                print(
+                    f"[{log_prefix} ValCurriculum] Built independent val set: {len(val_problems)} problems "
+                    f"({len(val_problems)/max(1, len(eval_problems)):.2f}x of {len(eval_problems)} test | "
+                    f"{val_dist_str}, 0 overlap with eval/train)",
+                    flush=True,
+                )
+            train_problems = build_balanced_dataset(
+                max(1000, args.steps * args.num_prompts * 2),
+                seed=args.seed,
+                num_operands=args.num_operands,
+                max_number=args.max_number,
+                max_target=args.max_target,
+                exclude_sigs=train_exclude_sigs,
+            )
+        else:
+            eval_problems = orig_eval_main
+            eval_extra_problems = orig_eval_pool[args.eval_prompts :]
+            alt_eval_problems = None
+            val_problems = None
+            all_eval_sigs = {(tuple(sorted(p.numbers)), p.target) for p in orig_eval_pool}
+            train_exclude_sigs = set(all_eval_sigs)
+
+        unbalanced_train_pool = build_dataset(
+            max(512, args.steps * args.num_prompts * 2), seed=args.seed,
+            num_operands=args.num_operands, max_number=args.max_number,
+            max_target=args.max_target, exclude_sigs=train_exclude_sigs,
+        )
+        if not balanced_data:
+            train_problems = unbalanced_train_pool[: max(512, args.steps * args.num_prompts)]
 
     llm = LLM(
         model=args.model_id,
@@ -1366,6 +1709,7 @@ def run_vllm_suite(
             training_state_path=(out_dir / f"{key}.training.pt") if resume else None,
             experiment_id=identity,
             resume_training=resume,
+            val_problems=val_problems,
         )
         results.append(res)
         save_json_checkpoint(

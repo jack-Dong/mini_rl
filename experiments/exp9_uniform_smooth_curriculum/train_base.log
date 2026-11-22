@@ -1,0 +1,344 @@
+
+=== Modal Run Started: python3 -u experiments/exp9_uniform_smooth_curriculum/run.py --methods exp9_base_best_combo --steps 100 --eval-every 20 --eval-prompts 256 --val-prompts 128 --micro-batch-size 4 --gpu-memory-utilization 0.22 --max-model-len 768 --output-dir /outputs/exp9_base_best_combo_a100 --results-filename results_base.json --plot-filename plot_base.png --resume ===
+W1122 13:14:46.333000 5 site-packages/torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1122 13:14:46.334000 5 site-packages/torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1122 13:14:46.334000 5 site-packages/torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+[Exp9] device=cuda | attn=sdpa | model=Qwen/Qwen3-0.6B | steps=100
+[Exp9 UniformFreshSplit] test=256 (addsub:52 mul_flat:51 div_flat:51 mul_parens:51 div_parens:51) | val=128 (addsub:26 mul_flat:26 div_flat:26 mul_parens:25 div_parens:25) | train=1000 (addsub:200 mul_flat:200 div_flat:200 mul_parens:200 div_parens:200) | raw_unbucketed=1000 (addsub:547 mul_flat:218 div_flat:102 mul_parens:106 div_parens:27) | strict 3-way disjoint=OK
+(MainProcess pid=5) INFO 11-22 13:15:00 [startup.py:96] non-default args: {'dtype': 'float16', 'max_model_len': 768, 'enable_prefix_caching': False, 'gpu_memory_utilization': 0.22, 'max_logprobs': 132, 'disable_log_stats': True}
+(MainProcess pid=5) WARNING 11-22 13:15:00 [arg_utils.py:2015] The global random seed is set to 0. Since VLLM_ENABLE_V1_MULTIPROCESSING is set to False, this may affect the random state of the Python process that launched vLLM.
+(MainProcess pid=5) INFO 11-22 13:15:01 [model.py:761] Resolved architecture: Qwen3ForCausalLM
+(MainProcess pid=5) WARNING 11-22 13:15:01 [model.py:2560] Casting torch.bfloat16 to torch.float16.
+(MainProcess pid=5) INFO 11-22 13:15:01 [model.py:2214] Using max model len 768
+(MainProcess pid=5) INFO 11-22 13:15:01 [scheduler.py:354] Chunked prefill is enabled with max_num_batched_tokens=8192.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+(MainProcess pid=5) INFO 11-22 13:15:01 [kernel.py:517] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+(MainProcess pid=5) WARNING 11-22 13:15:01 [flashinfer.py:107] FlashInfer kernels are disabled: flashinfer-cubin is not installed and nvcc (CUDA_HOME, CUDA_PATH, PATH or /usr/local/cuda) or ninja (PATH) is missing. Set CUDA_HOME to a CUDA toolkit and put ninja on PATH, or run `vllm download-kernels`.
+
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]
+Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 1010.51it/s]
+(MainProcess pid=5) INFO 11-22 13:15:04 [core.py:153] Initializing a V1 LLM engine (v0.34.0) with config: model='Qwen/Qwen3-0.6B', speculative_config=None, tokenizer='Qwen/Qwen3-0.6B', skip_tokenizer_init=False, tokenizer_mode=auto, revision=main, tokenizer_revision=main, trust_remote_code=False, dtype=torch.float16, max_seq_len=768, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=Qwen/Qwen3-0.6B, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::zaya_cca', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::qwen4_exp_qsa_prepare_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::step5_csa_attention', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_token_budget': 5120, 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'use_breakable_cudagraph': False, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'prefill_cudagraph_capture_token_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'max_prefill_cudagraph_capture_tokens': 512, 'decode_cudagraph_capture_request_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256], 'max_decode_cudagraph_capture_requests': 256, 'max_decode_cudagraph_capture_tokens': None, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_rocm_aiter_gemm_warmup=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, monokernel=False, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None, rdna_hybrid_w4a16_prefill_dequant='disable')
+(MainProcess pid=5) INFO 11-22 13:15:05 [parallel_state.py:1935] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_324bad64f686498fa5a294a77febe08d backend=nccl
+(MainProcess pid=5) INFO 11-22 13:15:05 [parallel_state.py:2394] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank N/A, EPLB rank N/A
+(MainProcess pid=5) INFO 11-22 13:15:06 [cuda.py:239] NVIDIA Confidential Computing not detected via NVML
+(MainProcess pid=5) INFO 11-22 13:15:06 [model_runner.py:412] Loading model from scratch...
+(MainProcess pid=5) INFO 11-22 13:15:08 [cuda.py:549] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].
+(MainProcess pid=5) INFO 11-22 13:15:08 [flash_attn.py:1131] Using FlashAttention version 2
+(MainProcess pid=5) INFO 11-22 13:15:08 [base_loader.py:95] Initializing model took 1.536100 seconds
+(MainProcess pid=5) INFO 11-22 13:15:08 [weight_utils.py:1154] Filesystem type for checkpoints: 9P. Checkpoint size: 1.40 GiB. Available RAM: 1018.84 GiB.
+(MainProcess pid=5) INFO 11-22 13:15:08 [weight_utils.py:1177] Auto-prefetch is disabled because the filesystem (9P) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+
+Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+(MainProcess pid=5) WARNING 11-22 13:15:08 [utils.py:345] Attempted to load weight lm_head.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight embed_tokens.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.0.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.0.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.0.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.0.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.0.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.0.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.1.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.1.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.1.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.1.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.1.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.1.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.10.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.10.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.10.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.10.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.10.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.10.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.11.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.11.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.11.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.11.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.11.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.11.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.12.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.12.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.12.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.12.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.12.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.12.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.13.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.13.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.13.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.13.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.13.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.13.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.14.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.14.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.14.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.14.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.14.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.14.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.15.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.15.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.15.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.15.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.15.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.15.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.16.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.16.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.16.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.16.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.16.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.16.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.17.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.17.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.17.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.17.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.17.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.17.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.18.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.18.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.18.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.18.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.18.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.18.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.19.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.19.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.19.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.19.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.19.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.19.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.2.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.2.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.2.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.2.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.2.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.2.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.20.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.20.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.20.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.20.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.20.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.20.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.21.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.21.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.21.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.21.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.21.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.21.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.22.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.22.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.22.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.22.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.22.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.22.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.23.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.23.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.23.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.23.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.23.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.23.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.24.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.24.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.24.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.24.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.24.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.24.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.25.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.25.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.25.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.25.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.25.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.25.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.26.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.26.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.26.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.26.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.26.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.26.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.27.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.27.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.27.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.27.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.27.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.27.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.3.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.3.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.3.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.3.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.3.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.3.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.4.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.4.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.4.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.4.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.4.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.4.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.5.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.5.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.5.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.5.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.5.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.5.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.6.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.6.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.6.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.6.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.6.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.6.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.7.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.7.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.7.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.7.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.7.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.7.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.8.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.8.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.8.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.8.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.8.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.8.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.9.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.9.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.9.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.9.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.9.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight layers.9.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=5) WARNING 11-22 13:15:09 [utils.py:345] Attempted to load weight norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:01<00:00,  1.14s/it]
+
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:01<00:00,  1.15s/it]
+
+(MainProcess pid=5) INFO 11-22 13:15:09 [default_loader.py:543] Loading weights took 1.18 seconds
+(MainProcess pid=5) INFO 11-22 13:15:12 [model_runner.py:441] Model loading took 1.12 GiB memory and 5.446833 seconds
+(MainProcess pid=5) WARNING 11-22 13:15:12 [topk_topp_sampler.py:126] FlashInfer top-p/top-k sampling unavailable: FlashInfer kernels are disabled; falling back. Set VLLM_USE_FLASHINFER_SAMPLER=0 to silence.
+(MainProcess pid=5) INFO 11-22 13:15:12 [utils.py:419] Using LBNHC KV cache layout.
+(MainProcess pid=5) INFO 11-22 13:15:16 [caching.py:368] reconstructed serializable fn from standalone compile artifacts. num_artifacts=3 num_submods=29
+(MainProcess pid=5) INFO 11-22 13:15:16 [decorators.py:326] [backbone] Directly load AOT compilation from path /root/.cache/vllm/torch_compile_cache/torch_aot_compile/bd69af68e0f9f12eb2288d760f6987c30beab68d9c4950814f0fdd199ac17a19/rank_0_0/model
+(MainProcess pid=5) INFO 11-22 13:15:16 [monitor.py:62] [backbone] torch.compile took 2.70 s in total
+(MainProcess pid=5) INFO 11-22 13:15:16 [monitor.py:91] [backbone] Initial profiling/warmup run took 0.02 s
+(MainProcess pid=5) INFO 11-22 13:15:22 [gpu_worker.py:795] Available KV cache memory: 15.78 GiB
+(MainProcess pid=5) INFO 11-22 13:15:22 [kernel_warmup.py:294] JIT kernel warmup starting.
+(MainProcess pid=5) INFO 11-22 13:15:22 [kernel_warmup.py:304] JIT kernel warmup finished in 0.00s.
+
+Capturing CUDA graphs (PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s]
+Capturing CUDA graphs (PIECEWISE):   4%|▍         | 2/51 [00:00<00:02, 16.78it/s]
+Capturing CUDA graphs (PIECEWISE):   8%|▊         | 4/51 [00:00<00:02, 17.81it/s]
+Capturing CUDA graphs (PIECEWISE):  12%|█▏        | 6/51 [00:00<00:02, 18.08it/s]
+Capturing CUDA graphs (PIECEWISE):  16%|█▌        | 8/51 [00:00<00:02, 18.44it/s]
+Capturing CUDA graphs (PIECEWISE):  20%|█▉        | 10/51 [00:00<00:02, 18.34it/s]
+Capturing CUDA graphs (PIECEWISE):  24%|██▎       | 12/51 [00:00<00:02, 18.61it/s]
+Capturing CUDA graphs (PIECEWISE):  27%|██▋       | 14/51 [00:00<00:01, 18.60it/s]
+Capturing CUDA graphs (PIECEWISE):  31%|███▏      | 16/51 [00:00<00:01, 18.40it/s]
+Capturing CUDA graphs (PIECEWISE):  35%|███▌      | 18/51 [00:01<00:01, 16.77it/s]
+Capturing CUDA graphs (PIECEWISE):  39%|███▉      | 20/51 [00:01<00:02, 14.43it/s]
+Capturing CUDA graphs (PIECEWISE):  43%|████▎     | 22/51 [00:01<00:02, 13.88it/s]
+Capturing CUDA graphs (PIECEWISE):  47%|████▋     | 24/51 [00:01<00:01, 14.05it/s]
+Capturing CUDA graphs (PIECEWISE):  51%|█████     | 26/51 [00:01<00:01, 14.08it/s]
+Capturing CUDA graphs (PIECEWISE):  55%|█████▍    | 28/51 [00:01<00:01, 14.21it/s]
+Capturing CUDA graphs (PIECEWISE):  59%|█████▉    | 30/51 [00:01<00:01, 13.82it/s]
+Capturing CUDA graphs (PIECEWISE):  63%|██████▎   | 32/51 [00:02<00:01, 13.61it/s]
+Capturing CUDA graphs (PIECEWISE):  67%|██████▋   | 34/51 [00:02<00:01, 13.91it/s]
+Capturing CUDA graphs (PIECEWISE):  71%|███████   | 36/51 [00:02<00:01, 14.41it/s]
+Capturing CUDA graphs (PIECEWISE):  75%|███████▍  | 38/51 [00:02<00:00, 14.98it/s]
+Capturing CUDA graphs (PIECEWISE):  78%|███████▊  | 40/51 [00:02<00:00, 15.39it/s]
+Capturing CUDA graphs (PIECEWISE):  82%|████████▏ | 42/51 [00:02<00:00, 15.81it/s]
+Capturing CUDA graphs (PIECEWISE):  86%|████████▋ | 44/51 [00:02<00:00, 16.12it/s]
+Capturing CUDA graphs (PIECEWISE):  90%|█████████ | 46/51 [00:02<00:00, 16.55it/s]
+Capturing CUDA graphs (PIECEWISE):  94%|█████████▍| 48/51 [00:03<00:00, 16.56it/s]
+Capturing CUDA graphs (PIECEWISE):  98%|█████████▊| 50/51 [00:03<00:00, 16.63it/s]
+Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:03<00:00, 15.79it/s]
+
+Capturing CUDA graphs (FULL):   0%|          | 0/35 [00:00<?, ?it/s]
+Capturing CUDA graphs (FULL):   9%|▊         | 3/35 [00:00<00:01, 26.65it/s]
+Capturing CUDA graphs (FULL):  17%|█▋        | 6/35 [00:00<00:01, 26.87it/s]
+Capturing CUDA graphs (FULL):  26%|██▌       | 9/35 [00:00<00:00, 27.11it/s]
+Capturing CUDA graphs (FULL):  34%|███▍      | 12/35 [00:00<00:00, 26.67it/s]
+Capturing CUDA graphs (FULL):  43%|████▎     | 15/35 [00:00<00:00, 26.94it/s]
+Capturing CUDA graphs (FULL):  51%|█████▏    | 18/35 [00:00<00:00, 26.95it/s]
+Capturing CUDA graphs (FULL):  60%|██████    | 21/35 [00:00<00:00, 27.09it/s]
+Capturing CUDA graphs (FULL):  69%|██████▊   | 24/35 [00:00<00:00, 26.93it/s]
+Capturing CUDA graphs (FULL):  77%|███████▋  | 27/35 [00:01<00:00, 27.12it/s]
+Capturing CUDA graphs (FULL):  86%|████████▌ | 30/35 [00:01<00:00, 27.35it/s]
+Capturing CUDA graphs (FULL):  94%|█████████▍| 33/35 [00:01<00:00, 26.94it/s]
+Capturing CUDA graphs (FULL): 100%|██████████| 35/35 [00:01<00:00, 27.10it/s]
+(MainProcess pid=5) INFO 11-22 13:15:36 [model_runner.py:1216] Graph capturing finished in 5 secs, took 0.42 GiB
+(MainProcess pid=5) INFO 11-22 13:15:36 [gpu_worker.py:1175] Free memory on device (78.75/79.28 GiB) on startup. Desired GPU memory utilization is (0.22, 17.44 GiB). Actual usage is 1.42 GiB for consumed memory (weights + non-torch), 0.24 GiB for peak activation, and 0.42 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=16341791826` (15.22 GiB) to fit into requested memory, or `--kv-cache-memory=82177047552` (76.53 GiB) to fully utilize gpu memory. Current kv cache memory in use is 15.78 GiB.
+(MainProcess pid=5) INFO 11-22 13:15:37 [jit_monitor.py:87] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(MainProcess pid=5) INFO 11-22 13:15:38 [extensible_kv_cache.py:693] Memory after warmup: 76.86 GiB free, 0.05 GiB committed to the KV cache, 0.34 GiB kept for transient activations (0.24 GiB allocated at peak, 0.34 GiB of torch reservation growth); 2232 KV cache blocks (15.26 GiB) fit within the requested 17.44 GiB. Torch may reserve up to 62.62 GiB.
+(MainProcess pid=5) INFO 11-22 13:15:38 [kv_cache_utils.py:1168] GPU KV cache size: 142,848 tokens, Maximum concurrency for 768 tokens per request: 186.00x
+(MainProcess pid=5) INFO 11-22 13:15:38 [extensible_kv_cache.py:536] Extended KV cache to 2232 blocks (15.26 GiB).
+(MainProcess pid=5) INFO 11-22 13:15:38 [core.py:451] init engine (profile, create kv cache, warmup model) took 26.06 s (compilation: 2.70 s)
+(MainProcess pid=5) INFO 11-22 13:15:38 [hf.py:743] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/311 [00:00<00:36,  8.53it/s]
+Loading weights:  90%|████████▉ | 279/311 [00:00<00:00, 1515.40it/s]
+Loading weights: 100%|██████████| 311/311 [00:00<00:00, 1325.52it/s]
+(MainProcess pid=5) INFO 11-22 13:15:41 [block_pool.py:896] Successfully reset prefix cache
+[Exp9 Probe] {"sampler_engine": "vLLM V1 (float16, uniform-5stratum-256test-128val, max_tok=512, staleness=2, sigma=0.02)", "trainer_engine": "HF FP32 master + BF16 sdpa parallel forward", "mean_abs_logp_diff": 0.03512996807694435, "max_abs_logp_diff": 0.6399226188659668, "initial_kl_samp_train": 0.0009084059856832027, "initial_max_is_ratio": 1.8963340520858765}
+(MainProcess pid=5) INFO 11-22 13:15:43 [block_pool.py:896] Successfully reset prefix cache
+[Exp9 InitEval] step_0 eval=12.9% | metrics={"eval_addsub_reward": 0.38461538461538464, "eval_mul_reward": 0.12745098039215685, "eval_div_reward": 0.0, "eval_parens_reward": 0.06862745098039216, "eval_muldiv_reward": 0.06372549019607843, "eval_expr_muldiv_frac": 0.48484848484848486, "eval_strict_fmt_rate": 0.79296875, "eval_skill_addsub": 0.38461538461538464, "eval_skill_mul_flat": 0.11764705882352941, "eval_skill_div_flat": 0.0, "eval_skill_mul_parens": 0.13725490196078433, "eval_skill_div_parens": 0.0}
+
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/311 [00:00<00:45,  6.78it/s]
+Loading weights: 100%|██████████| 311/311 [00:00<00:00, 1598.39it/s]
+
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 311/311 [00:00<00:00, 9216.82it/s]
+(MainProcess pid=5) INFO 11-22 13:15:50 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 13:15:52 [block_pool.py:896] Successfully reset prefix cache
+[Exp9 Base: Exp5 Best Combo (原版 SC)] step=  0/100 | train= 14.1% | eval= 12.9% ( as=38.5% mul=12.7% div= 0.0% par= 6.9%) | kl=+0.0031 | gnorm=5.284 | max_r=2.45 | mask= 1.6% | len=159.6
+(MainProcess pid=5) INFO 11-22 13:17:05 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 13:18:18 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 13:19:26 [block_pool.py:896] Successfully reset prefix cache
+[Exp9 Base: Exp5 Best Combo (原版 SC)] step= 10/100 | train= 50.0% | kl=+0.0103 | gnorm=1.536 | max_r=9.56 | mask= 4.2% | len=326.4
+(MainProcess pid=5) INFO 11-22 13:20:51 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 13:22:35 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 13:25:38 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 13:27:14 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 13:27:19 [block_pool.py:896] Successfully reset prefix cache
+[Exp9 Base: Exp5 Best Combo (原版 SC)] step= 20/100 | train= 50.0% | eval= 41.0% ( as=50.0% mul=37.3% div=40.2% par=38.2%) | kl=+0.0315 | gnorm=1.767 | max_r=9.26 | mask= 7.9% | len=279.4
+(MainProcess pid=5) INFO 11-22 13:27:52 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 13:30:17 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 13:32:39 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 13:34:34 [block_pool.py:896] Successfully reset prefix cache
+[Exp9 Base: Exp5 Best Combo (原版 SC)] step= 30/100 | train= 57.8% | kl=+0.0056 | gnorm=1.358 | max_r=3.95 | mask= 2.7% | len=361.6
+(MainProcess pid=5) INFO 11-22 13:36:49 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 13:38:49 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 13:40:47 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 13:41:48 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 13:41:52 [block_pool.py:896] Successfully reset prefix cache
+[Exp9 Base: Exp5 Best Combo (原版 SC)] step= 40/100 | train= 31.2% | eval= 50.0% ( as=84.6% mul=46.1% div=36.3% par=33.3%) | kl=+0.0132 | gnorm=1.333 | max_r=13.45 | mask= 4.9% | len=385.4
+(MainProcess pid=5) INFO 11-22 13:42:59 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 13:44:47 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 13:46:36 [block_pool.py:896] Successfully reset prefix cache
+[Exp9 Base: Exp5 Best Combo (原版 SC)] step= 50/100 | train= 60.9% | kl=+0.0320 | gnorm=1.210 | max_r=25.20 | mask= 6.7% | len=301.3
+(MainProcess pid=5) INFO 11-22 13:48:08 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 13:50:02 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 13:52:09 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 13:54:30 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 13:54:34 [block_pool.py:896] Successfully reset prefix cache
+[Exp9 Base: Exp5 Best Combo (原版 SC)] step= 60/100 | train= 64.1% | eval= 67.2% ( as=92.3% mul=72.5% div=49.0% par=66.7%) | kl=+0.0048 | gnorm=1.814 | max_r=4.59 | mask= 2.0% | len=286.8
+(MainProcess pid=5) INFO 11-22 13:56:05 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 13:57:43 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 13:59:12 [block_pool.py:896] Successfully reset prefix cache
+[Exp9 Base: Exp5 Best Combo (原版 SC)] step= 70/100 | train= 75.0% | kl=+0.0064 | gnorm=0.849 | max_r=4.24 | mask= 2.3% | len=298.9
+(MainProcess pid=5) INFO 11-22 14:01:35 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 14:03:39 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 14:05:44 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 14:07:06 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 14:07:11 [block_pool.py:896] Successfully reset prefix cache
+[Exp9 Base: Exp5 Best Combo (原版 SC)] step= 80/100 | train= 67.2% | eval= 68.0% ( as=92.3% mul=63.7% div=59.8% par=72.5%) | kl=+0.0146 | gnorm=0.780 | max_r=18.39 | mask= 3.8% | len=333.3
+(MainProcess pid=5) INFO 11-22 14:07:47 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 14:09:51 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 14:11:40 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 14:14:13 [block_pool.py:896] Successfully reset prefix cache
+[Exp9 Base: Exp5 Best Combo (原版 SC)] step= 90/100 | train= 65.6% | kl=+0.0060 | gnorm=1.115 | max_r=4.96 | mask= 1.9% | len=389.9
+(MainProcess pid=5) INFO 11-22 14:16:27 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 14:18:14 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 14:19:50 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=5) INFO 11-22 14:19:54 [block_pool.py:896] Successfully reset prefix cache
+[Exp9 Base: Exp5 Best Combo (原版 SC)] step= 99/100 | train= 53.1% | eval= 66.0% ( as=51.9% mul=68.6% div=70.6% par=64.7%) | kl=+0.0066 | gnorm=0.925 | max_r=3.93 | mask= 2.1% | len=367.6
+(MainProcess pid=5) INFO 11-22 14:20:54 [block_pool.py:896] Successfully reset prefix cache
+/workspace/src/vllm_suite.py:1397: UserWarning: Glyph 21407 (\N{CJK UNIFIED IDEOGRAPH-539F}) missing from font(s) DejaVu Sans.
+  fig.savefig(out_path)
+/workspace/src/vllm_suite.py:1397: UserWarning: Glyph 29256 (\N{CJK UNIFIED IDEOGRAPH-7248}) missing from font(s) DejaVu Sans.
+  fig.savefig(out_path)
+Saved /outputs/exp9_base_best_combo_a100/results_base.json and /outputs/exp9_base_best_combo_a100/plot_base.png

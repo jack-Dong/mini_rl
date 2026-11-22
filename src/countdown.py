@@ -285,6 +285,14 @@ def classify_problem_skill(problem: CountdownProblem) -> str:
     return ("div_" if use_div else "mul_") + ("flat" if flat else "parens")
 
 
+SKILL_STRATA: tuple[str, ...] = (
+    "addsub",
+    "mul_flat",
+    "div_flat",
+    "mul_parens",
+    "div_parens",
+)
+
 BALANCED_SKILL_CYCLE: tuple[str, ...] = (
     "addsub",
     "mul_flat",
@@ -356,7 +364,110 @@ def build_balanced_dataset(
     return ordered
 
 
-def build_sft_demonstration(problem: CountdownProblem) -> str:
+def build_uniform_skill_dataset(
+    per_skill: int,
+    seed: int = 3000,
+    num_operands: int = 3,
+    min_number: int = 1,
+    max_number: int = 25,
+    max_target: int = 200,
+    exclude_sigs: set[tuple[tuple[int, ...], int]] | None = None,
+) -> list[CountdownProblem]:
+    """Build a deterministic dataset with exactly ``per_skill`` problems per skill stratum."""
+    rng = random.Random(seed)
+    pools: dict[str, list[CountdownProblem]] = {k: [] for k in SKILL_STRATA}
+    seen_keys: set[tuple[tuple[int, ...], int]] = set(exclude_sigs) if exclude_sigs else set()
+    max_draws = max(60000, per_skill * len(SKILL_STRATA) * 200)
+
+    for _ in range(max_draws):
+        if all(len(pools[k]) >= per_skill for k in SKILL_STRATA):
+            break
+        prob = generate_problem(
+            rng,
+            num_operands=num_operands,
+            min_number=min_number,
+            max_number=max_number,
+            max_target=max_target,
+        )
+        skill = classify_problem_skill(prob)
+        if len(pools[skill]) >= per_skill:
+            continue
+        sig = (tuple(sorted(prob.numbers)), prob.target)
+        if sig in seen_keys:
+            continue
+        seen_keys.add(sig)
+        pools[skill].append(prob)
+
+    for skill in SKILL_STRATA:
+        if len(pools[skill]) < per_skill:
+            raise RuntimeError(f"Only collected {len(pools[skill])}/{per_skill} uniform problems for {skill!r}.")
+
+    ordered: list[CountdownProblem] = []
+    for idx in range(per_skill):
+        for skill in SKILL_STRATA:
+            ordered.append(pools[skill][idx])
+    return ordered
+
+
+def build_uniform_dataset(
+    size: int,
+    seed: int = 9001,
+    num_operands: int = 3,
+    min_number: int = 1,
+    max_number: int = 25,
+    max_target: int = 200,
+    exclude_sigs: set[tuple[tuple[int, ...], int]] | None = None,
+) -> list[CountdownProblem]:
+    """Build a deterministic dataset of exact ``size`` distributed uniformly across SKILL_STRATA.
+
+    Each of the K=5 buckets receives ``size // K`` (plus +1 for the first ``size % K`` buckets),
+    with strict canonical-signature uniqueness inside the dataset and zero overlap with ``exclude_sigs``.
+    """
+    if size <= 0:
+        return []
+    k = len(SKILL_STRATA)
+    q, r = divmod(int(size), k)
+    quotas = {skill: q + (1 if i < r else 0) for i, skill in enumerate(SKILL_STRATA)}
+    rng = random.Random(seed)
+    pools: dict[str, list[CountdownProblem]] = {s: [] for s in SKILL_STRATA}
+    seen_keys: set[tuple[tuple[int, ...], int]] = set(exclude_sigs) if exclude_sigs else set()
+    max_draws = max(80000, int(size) * 250)
+
+    for _ in range(max_draws):
+        if all(len(pools[s]) >= quotas[s] for s in SKILL_STRATA):
+            break
+        prob = generate_problem(
+            rng,
+            num_operands=num_operands,
+            min_number=min_number,
+            max_number=max_number,
+            max_target=max_target,
+        )
+        skill = classify_problem_skill(prob)
+        if len(pools[skill]) >= quotas[skill]:
+            continue
+        sig = (tuple(sorted(prob.numbers)), prob.target)
+        if sig in seen_keys:
+            continue
+        seen_keys.add(sig)
+        pools[skill].append(prob)
+
+    for skill in SKILL_STRATA:
+        if len(pools[skill]) < quotas[skill]:
+            raise RuntimeError(
+                f"Only collected {len(pools[skill])}/{quotas[skill]} uniform problems for {skill!r}."
+            )
+
+    cursors = {s: 0 for s in SKILL_STRATA}
+    ordered: list[CountdownProblem] = []
+    for idx in range(int(size)):
+        skill = SKILL_STRATA[idx % k]
+        ordered.append(pools[skill][cursors[skill]])
+        cursors[skill] += 1
+    return ordered
+
+
+def build_sft_demonstration(problem: CountdownProblem, backward_style: bool = False) -> str:
     """Format a concise step-by-step <think>...</think>\\n<answer>...</answer> SFT example."""
     raw_expr = problem.solution or solve_countdown_structured(problem) or ""
     expr = minimal_parens_expr(raw_expr)
@@ -376,6 +487,27 @@ def build_sft_demonstration(problem: CountdownProblem) -> str:
         r_str = _fmt_frac(_eval_frac_ast(tree.right))
         final_step = f"{l_str} {_op_symbol(tree.op)} {r_str} = {problem.target}"
         steps.append(final_step)
+        if backward_style and isinstance(tree.op, (ast.Mult, ast.Div)) and len(steps) >= 2:
+            # Teach target-first backward decomposition for nested mul/div expressions.
+            op_sym = _op_symbol(tree.op)
+            if isinstance(tree.left, ast.BinOp) and not isinstance(tree.right, ast.BinOp):
+                hint = (
+                    f"Work backward from {problem.target} with {r_str}: "
+                    f"need {l_str} since {l_str} {op_sym} {r_str} = {problem.target}; "
+                    f"form {l_str} via {steps[0]}. Check: {expr} = {problem.target}"
+                )
+            elif isinstance(tree.right, ast.BinOp) and not isinstance(tree.left, ast.BinOp):
+                hint = (
+                    f"Work backward from {problem.target} with {l_str}: "
+                    f"need {r_str} since {l_str} {op_sym} {r_str} = {problem.target}; "
+                    f"form {r_str} via {steps[0]}. Check: {expr} = {problem.target}"
+                )
+            else:
+                hint = f"{'; '.join(steps)}. Check: {expr} = {problem.target}"
+            return (
+                f"<think>Target {problem.target} from {problem.numbers}. {hint}.</think>\n"
+                f"<answer> {expr} </answer>"
+            )
     thought = "; ".join(steps) if steps else f"{expr} = {problem.target}"
     return f"<think>Check {problem.numbers} to reach {problem.target}: {thought}.</think>\n<answer> {expr} </answer>"
 
@@ -437,10 +569,21 @@ def _apply_dedup_penalty(completion: str, raw: float) -> float:
     return -0.25 if (dup_expr >= 2 or rep_5gram > 0.25 or n_tags > 1) else 0.0
 
 
+def _has_answer_tag_pollution(text: str) -> bool:
+    """Return True if <answer>...</answer> contains '=' or non-math text pollution."""
+    matches = re.findall(r"<answer>(.*?)</answer>", text, re.DOTALL)
+    if not matches:
+        return False
+    inner = matches[-1].strip()
+    return ("=" in inner) or bool(re.search(r"[a-zA-Z\\]", inner))
+
+
 def compute_shaped_reward(
     completion: str,
     problem: CountdownProblem,
     reward_shaping: str = "none",
+    completion_tokens: int | None = None,
+    max_new_tokens: int = 512,
 ) -> tuple[float, float]:
     """Return (canonical_binary_reward, shaped_training_reward) for ablation rules."""
     raw = compute_reward(completion, problem)
@@ -449,6 +592,19 @@ def compute_shaped_reward(
     if reward_shaping == "strict_fmt":
         shaped = raw if (raw > 0.5 and has_strict_single_answer_format(completion)) else 0.0
         return raw, shaped
+    if reward_shaping == "strict_fmt_overlong":
+        # Zero-floor concise-success shaping: all failures (truncated or wrong <answer>)
+        # strictly receive 0.0 so a wrong guess can NEVER obtain positive group advantage
+        # by beating an unclosed rollout. Concise correct solutions (<= 320 tok) earn 1.0,
+        # while verbose correct solutions smoothly decay toward 0.75 near max_new_tokens.
+        if raw <= 0.5 or not has_strict_single_answer_format(completion):
+            return raw, 0.0
+        if completion_tokens is not None and max_new_tokens > 0:
+            soft_start = 0.625 * float(max_new_tokens)  # 320 tokens for max_new_tokens=512
+            if completion_tokens > soft_start:
+                frac = min(1.0, (float(completion_tokens) - soft_start) / max(1.0, float(max_new_tokens) - soft_start))
+                return raw, 1.0 - 0.25 * frac
+        return raw, 1.0
     if reward_shaping == "stop_eos":
         shaped = raw if (raw > 0.5 and has_clean_stop_answer(completion)) else 0.0
         return raw, shaped
