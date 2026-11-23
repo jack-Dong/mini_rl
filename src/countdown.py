@@ -103,7 +103,7 @@ def build_dataset(
     raise RuntimeError(f"Could not generate {size} problems outside the excluded evaluation set")
 
 
-def format_messages(problem: CountdownProblem) -> list[dict[str, str]]:
+def format_messages(problem: CountdownProblem, calc_tool: bool = False) -> list[dict[str, str]]:
     """Build chat messages matching the paper's Countdown prompt template."""
     instruction = (
         f"Using the numbers {problem.numbers}, create an equation that equals "
@@ -112,6 +112,12 @@ def format_messages(problem: CountdownProblem) -> list[dict[str, str]]:
         "<think> </think> tags, and return the final answer in "
         "<answer> </answer> tags, for example <answer> (1 + 2) * 3 </answer>."
     )
+    if calc_tool:
+        instruction += (
+            " You have a calculator tool: write <calc>expression</calc> inside <think> "
+            "to compute any arithmetic step and the exact result will appear immediately as "
+            "<out>result</out>, for example <calc>17 - 10</calc><out>7</out>."
+        )
     return [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": instruction},
@@ -800,9 +806,37 @@ def _has_answer_tag_pollution(text: str) -> bool:
     return ("=" in inner) or bool(re.search(r"[a-zA-Z\\]", inner))
 
 
+def evaluate_calc_expr(raw_expr: str) -> str:
+    """Safely evaluate a single-step arithmetic expression via AST + Fraction (no loops/calls).
+
+    Returns an exact integer string when integral, a reduced ``p/q`` fraction string otherwise,
+    or ``"err"`` on invalid syntax, disallowed AST nodes, or division by zero.
+    """
+    cleaned = _normalize_expr(raw_expr)
+    cleaned = re.sub(r"\\times\b|\\cdot\b", "*", cleaned)
+    cleaned = re.sub(r"\\div\b", "/", cleaned)
+    cleaned = re.sub(r"\\left|\\right|\$", "", cleaned).strip()
+    if not cleaned or len(cleaned) > 64:
+        return "err"
+    try:
+        node = ast.parse(cleaned, mode="eval").body
+        val = _eval_frac_ast(node)
+    except (SyntaxError, ZeroDivisionError, ValueError, TypeError):
+        return "err"
+    if val.denominator == 1:
+        return str(val.numerator)
+    return f"{val.numerator}/{val.denominator}"
+
+
 def _normalize_reasoning_math(text: str) -> str:
-    """Normalize Unicode/LaTeX arithmetic operators in reasoning prose for AST verification."""
+    """Normalize Unicode/LaTeX arithmetic operators and <calc>/<out> tool calls for AST verification."""
     cleaned = re.sub(r"<answer>.*?</answer>", " ", text, flags=re.DOTALL)
+    cleaned = re.sub(
+        r"<calc>(.*?)</calc>\s*<out>(.*?)</out>",
+        r" \1 = \2 ",
+        cleaned,
+        flags=re.DOTALL,
+    )
     cleaned = re.sub(r"\\times\b|\\cdot\b|[×·]", "*", cleaned)
     cleaned = re.sub(r"\\div\b|[÷]", "/", cleaned)
     cleaned = re.sub(r"[−–—]", "-", cleaned)
@@ -849,7 +883,7 @@ def evaluate_countdown_process_trace(
     """
     text = _normalize_reasoning_math(completion)
     chain_pat = re.compile(
-        r"(?<![A-Za-z0-9_])([\(\d][\d\s\(\)+\-*/]{0,42}\d\)?(?:\s*=\s*[\-\(\d][\d\s\(\)+\-*/]{0,42}\d\)?)+)"
+        r"(?<![A-Za-z0-9_])([\(\d][\d\s\(\)+\-*/]{0,42}\d\)?(?:\s*=\s*[\-\(\d](?:[\d\s\(\)+\-*/]{0,42}[\d\)])?)+)"
     )
     base_counts = Counter(int(x) for x in problem.numbers)
     derived_int_vals: set[int] = set()

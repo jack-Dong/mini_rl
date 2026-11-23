@@ -33,11 +33,12 @@ def set_seed(seed: int) -> None:
 def build_prompt_ids_list(
     problems: list[CountdownProblem],
     tokenizer: AutoTokenizer,
+    calc_tool: bool = False,
 ) -> list[list[int]]:
     """Format and tokenize Countdown problems into raw prompt token-ID lists."""
     encoded: list[list[int]] = []
     for prob in problems:
-        msgs = format_messages(prob)
+        msgs = format_messages(prob, calc_tool=calc_tool)
         try:
             ids = tokenizer.apply_chat_template(
                 msgs,

@@ -72,6 +72,23 @@ EXPERIMENTS = [
             "exp11_b1_fail_process_faith_b8",
         ],
     },
+    {
+        "id": "exp12",
+        "title": "实验十二 · 纯 RL（0 SFT）单步计算器工具 TIR（<calc>→<out>）± 状态覆盖/去重过程奖励对照",
+        "subtitle": (
+            "严格对齐 Exp9 B1 与 Exp11（0 SFT、100 RL 步、4×G16、256 题不可变均匀测试 / 128 题验证），"
+            "在推理中接入安全 AST 单步计算器工具（无循环、环境注入 <out> token 严格做 loss_mask=0 屏蔽），对比纯工具 TIR（Exp12-A）与叠加状态覆盖/去重过程奖励（Exp12-B）。"
+        ),
+        "json_path": ROOT_DIR / "experiments" / "exp12_calc_tool_rl" / "results.json",
+        "png_path": ROOT_DIR / "experiments" / "exp12_calc_tool_rl" / "plot.png",
+        "log_path": ROOT_DIR / "experiments" / "exp12_calc_tool_rl" / "train_b.log",
+        "script_name": "experiments/exp12_calc_tool_rl/run.py",
+        "bash_name": "experiments/exp12_calc_tool_rl/run.py",
+        "methods": [
+            "exp12_calc_tool_b1",
+            "exp12_calc_tool_process",
+        ],
+    },
 ]
 
 METHOD_ORDER = [
@@ -87,6 +104,8 @@ METHOD_ORDER = [
     "exp10_r3b_fwdv3_sft65_adamw35_lr35",
     "exp11_b1_fail_process",
     "exp11_b1_fail_process_faith_b8",
+    "exp12_calc_tool_b1",
+    "exp12_calc_tool_process",
 ]
 
 METHOD_META = {
@@ -149,6 +168,16 @@ METHOD_META = {
         "label": "Exp11-B: B1 + 门控过程奖 + 算术忠实惩罚 (8×G16, 0 SFT)",
         "color": "#eab308",
         "badge": "纯RL忠实+8×G16",
+    },
+    "exp12_calc_tool_b1": {
+        "label": "Exp12-A: B1 + 单步计算器工具 TIR (4×G16, 0 SFT)",
+        "color": "#818cf8",
+        "badge": "纯RL计算器TIR",
+    },
+    "exp12_calc_tool_process": {
+        "label": "Exp12-B: B1 + 单步计算器 TIR + 状态覆盖/去重过程奖 (4×G16, 0 SFT)",
+        "color": "#f43f5e",
+        "badge": "计算器TIR+过程奖",
     },
 }
 
