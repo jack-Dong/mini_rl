@@ -800,6 +800,129 @@ def _has_answer_tag_pollution(text: str) -> bool:
     return ("=" in inner) or bool(re.search(r"[a-zA-Z\\]", inner))
 
 
+def _normalize_reasoning_math(text: str) -> str:
+    """Normalize Unicode/LaTeX arithmetic operators in reasoning prose for AST verification."""
+    cleaned = re.sub(r"<answer>.*?</answer>", " ", text, flags=re.DOTALL)
+    cleaned = re.sub(r"\\times\b|\\cdot\b|[×·]", "*", cleaned)
+    cleaned = re.sub(r"\\div\b|[÷]", "/", cleaned)
+    cleaned = re.sub(r"[−–—]", "-", cleaned)
+    cleaned = re.sub(r"\\left|\\right|\*\*|\$", "", cleaned)
+    return cleaned
+
+
+def _extract_expr_int_operands_and_ops(node: ast.AST) -> tuple[list[int], list[str]] | None:
+    """Collect integer literals and binary operator symbols from a simple arithmetic AST."""
+    nums: list[int] = []
+    ops: list[str] = []
+
+    def _walk(cur: ast.AST) -> bool:
+        if isinstance(cur, ast.Constant) and isinstance(cur.value, (int, float)) and not isinstance(cur.value, bool):
+            val = cur.value
+            if isinstance(val, int):
+                nums.append(int(val))
+                return True
+            return False
+        if isinstance(cur, ast.UnaryOp) and isinstance(cur.op, (ast.UAdd, ast.USub)):
+            return _walk(cur.operand)
+        if isinstance(cur, ast.BinOp) and isinstance(cur.op, (ast.Add, ast.Sub, ast.Mult, ast.Div)):
+            ops.append(_op_symbol(cur.op))
+            return _walk(cur.left) and _walk(cur.right)
+        return False
+
+    if not _walk(node):
+        return None
+    return nums, ops
+
+
+def evaluate_countdown_process_trace(
+    completion: str,
+    problem: CountdownProblem,
+    max_states: int = 6,
+    max_reward: float = 0.15,
+    dup_penalty: float = 0.03,
+) -> dict[str, float | int]:
+    """Deterministic rule-based verifier for arithmetic faithfulness and legal state-space coverage.
+
+    Parses intermediate ``lhs = rhs`` arithmetic equations from the reasoning trace via Python AST
+    and ``Fraction`` exact evaluation (zero LLM calls). Rewards exploring distinct, legally derived
+    intermediate states while strictly vetoing any arithmetic hallucination (``wrong_eqs > 0``).
+    """
+    text = _normalize_reasoning_math(completion)
+    chain_pat = re.compile(
+        r"(?<![A-Za-z0-9_])([\(\d][\d\s\(\)+\-*/]{0,42}\d\)?(?:\s*=\s*[\-\(\d][\d\s\(\)+\-*/]{0,42}\d\)?)+)"
+    )
+    base_counts = Counter(int(x) for x in problem.numbers)
+    derived_int_vals: set[int] = set()
+    seen_states: set[tuple[tuple[int, ...], tuple[str, ...], Fraction]] = set()
+    valid_eqs = 0
+    wrong_eqs = 0
+    dup_states = 0
+
+    for match in chain_pat.finditer(text):
+        parts = [p.strip() for p in match.group(1).split("=") if p.strip()]
+        if len(parts) < 2:
+            continue
+        for lhs_s, rhs_s in zip(parts[:-1], parts[1:]):
+            if not re.search(r"[+\-*/]", lhs_s):
+                continue
+            try:
+                lhs_node = ast.parse(lhs_s, mode="eval").body
+                rhs_node = ast.parse(rhs_s, mode="eval").body
+                lhs_info = _extract_expr_int_operands_and_ops(lhs_node)
+                if lhs_info is None:
+                    continue
+                lhs_nums, lhs_ops = lhs_info
+                if not lhs_ops or len(lhs_nums) < 2 or len(lhs_nums) > len(problem.numbers):
+                    continue
+                val_lhs = _eval_frac_ast(lhs_node)
+                val_rhs = _eval_frac_ast(rhs_node)
+            except (SyntaxError, ZeroDivisionError, ValueError, TypeError):
+                continue
+
+            # Check whether lhs operands come legally from problem.numbers and/or previously derived values.
+            rem = Counter(base_counts)
+            legal = True
+            used_base_or_derived = False
+            for num in lhs_nums:
+                if rem[num] > 0:
+                    rem[num] -= 1
+                    used_base_or_derived = True
+                elif num in derived_int_vals:
+                    used_base_or_derived = True
+                else:
+                    legal = False
+                    break
+            if not (legal and used_base_or_derived):
+                continue
+
+            if val_lhs != val_rhs:
+                wrong_eqs += 1
+                continue
+
+            valid_eqs += 1
+            if val_lhs.denominator == 1:
+                derived_int_vals.add(int(val_lhs.numerator))
+            sig = (tuple(sorted(lhs_nums)), tuple(sorted(lhs_ops)), val_lhs)
+            if sig in seen_states:
+                dup_states += 1
+            else:
+                seen_states.add(sig)
+
+    n_unique = len(seen_states)
+    if wrong_eqs > 0 or n_unique == 0:
+        process_score = 0.0
+    else:
+        cov = min(n_unique, max_states) / float(max(1, max_states))
+        process_score = max(0.0, float(max_reward) * cov - float(dup_penalty) * dup_states)
+    return {
+        "valid_eqs": valid_eqs,
+        "wrong_eqs": wrong_eqs,
+        "unique_states": n_unique,
+        "dup_states": dup_states,
+        "process_score": process_score,
+    }
+
+
 def compute_shaped_reward(
     completion: str,
     problem: CountdownProblem,
@@ -814,19 +937,28 @@ def compute_shaped_reward(
     if reward_shaping == "strict_fmt":
         shaped = raw if (raw > 0.5 and has_strict_single_answer_format(completion)) else 0.0
         return raw, shaped
-    if reward_shaping == "strict_fmt_overlong":
-        # Zero-floor concise-success shaping: all failures (truncated or wrong <answer>)
-        # strictly receive 0.0 so a wrong guess can NEVER obtain positive group advantage
-        # by beating an unclosed rollout. Concise correct solutions (<= 320 tok) earn 1.0,
-        # while verbose correct solutions smoothly decay toward 0.75 near max_new_tokens.
+    if reward_shaping in (
+        "strict_fmt_overlong",
+        "strict_fmt_overlong_fail_process",
+        "strict_fmt_overlong_fail_process_faith",
+    ):
+        # Zero-floor concise-success shaping: all failures strictly receive 0.0 here;
+        # for *_fail_process modes, group-level logic activates process_score ONLY when
+        # all G rollouts in the group fail (max(raw) <= 0.5).
         if raw <= 0.5 or not has_strict_single_answer_format(completion):
             return raw, 0.0
+        shaped = 1.0
         if completion_tokens is not None and max_new_tokens > 0:
             soft_start = 0.625 * float(max_new_tokens)  # 320 tokens for max_new_tokens=512
             if completion_tokens > soft_start:
                 frac = min(1.0, (float(completion_tokens) - soft_start) / max(1.0, float(max_new_tokens) - soft_start))
-                return raw, 1.0 - 0.25 * frac
-        return raw, 1.0
+                shaped = 1.0 - 0.25 * frac
+        if reward_shaping == "strict_fmt_overlong_fail_process_faith":
+            pstats = evaluate_countdown_process_trace(completion, problem)
+            wrong_eqs = int(pstats["wrong_eqs"])
+            if wrong_eqs > 0:
+                shaped = max(0.55, shaped - 0.08 * min(wrong_eqs, 3))
+        return raw, shaped
     if reward_shaping == "stop_eos":
         shaped = raw if (raw > 0.5 and has_clean_stop_answer(completion)) else 0.0
         return raw, shaped
