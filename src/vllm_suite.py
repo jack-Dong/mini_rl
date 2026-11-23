@@ -316,12 +316,21 @@ def _vllm_generate_with_calc(
                 done[i] = True
                 continue
             chunk_txt = tokenizer.decode(new_toks, skip_special_tokens=True)
-            if chunk_txt.rstrip().endswith("</calc>") and calls_used[i] < max_tool_calls:
+            stop_reason = getattr(out0, "stop_reason", None)
+            chunk_r = chunk_txt.rstrip()
+            hit_calc_stop = (
+                stop_reason == "</calc>"
+                or chunk_r.endswith("</calc>")
+                or chunk_r.endswith("</calc><")
+            )
+            if hit_calc_stop and calls_used[i] < max_tool_calls:
                 full_txt = tokenizer.decode(acc_toks[i], skip_special_tokens=True)
                 matches = list(calc_pat.finditer(full_txt))
                 expr = matches[-1].group(1) if matches else ""
                 res_str = evaluate_calc_expr(expr)
-                out_ids = tokenizer.encode(f"<out>{res_str}</out>", add_special_tokens=False)
+                # Qwen3 BPE can merge `><` into one token so the stop chunk ends with `</calc><`.
+                inject_str = f"out>{res_str}</out>" if chunk_r.endswith("</calc><") else f"<out>{res_str}</out>"
+                out_ids = tokenizer.encode(inject_str, add_special_tokens=False)
                 room = max_new_tokens - len(acc_toks[i])
                 if room <= 0:
                     done[i] = True
