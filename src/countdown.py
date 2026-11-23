@@ -968,8 +968,15 @@ def compute_shaped_reward(
     raw = compute_reward(completion, problem)
     if reward_shaping == "none":
         return raw, raw
-    if reward_shaping == "strict_fmt":
-        shaped = raw if (raw > 0.5 and has_strict_single_answer_format(completion)) else 0.0
+    if reward_shaping in ("strict_fmt", "strict_fmt_fail_process_faith"):
+        if raw <= 0.5 or not has_strict_single_answer_format(completion):
+            return raw, 0.0
+        shaped = 1.0
+        if reward_shaping == "strict_fmt_fail_process_faith":
+            pstats = evaluate_countdown_process_trace(completion, problem)
+            wrong_eqs = int(pstats["wrong_eqs"])
+            if wrong_eqs > 0:
+                shaped = max(0.55, shaped - 0.08 * min(wrong_eqs, 3))
         return raw, shaped
     if reward_shaping in (
         "strict_fmt_overlong",

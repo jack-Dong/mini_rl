@@ -959,6 +959,7 @@ def _sample_rl_batch(
     use_fail_process = vcfg.reward_shaping in (
         "strict_fmt_overlong_fail_process",
         "strict_fmt_overlong_fail_process_faith",
+        "strict_fmt_fail_process_faith",
     )
     collected_raw_slices: list[tuple[dict[str, Any], int, int]] = []
     collected_raw: list[float] = []
@@ -1698,6 +1699,8 @@ METHOD_COLORS: dict[str, str] = {
     "exp11_b1_fail_process_faith_b8": "#eab308",
     "exp12_calc_tool_b1": "#818cf8",
     "exp12_calc_tool_process": "#f43f5e",
+    "exp12_ctx1024_calc_tool_b1": "#6366f1",
+    "exp12_ctx1024_calc_tool_process": "#e11d48",
 }
 
 

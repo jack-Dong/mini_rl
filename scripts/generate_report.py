@@ -89,6 +89,23 @@ EXPERIMENTS = [
             "exp12_calc_tool_process",
         ],
     },
+    {
+        "id": "exp12_ctx1024",
+        "title": "实验十二（1024 上下文重跑）· 纯 RL（0 SFT）单步计算器工具 TIR（ctx=1024, max_calls=12）± 过程奖励",
+        "subtitle": (
+            "针对 Exp12（512 token）中 70%–90% 失败样本因多轮工具调用被截断的瓶颈，将生成长度翻倍至 max_new_tokens=1024"
+            "（max_model_len=1536, max_tool_calls=12），其余全部超参与不可变 256 测试 / 128 验证基准严格对齐。"
+        ),
+        "json_path": ROOT_DIR / "experiments" / "exp12_ctx1024_calc_tool_rl" / "results.json",
+        "png_path": ROOT_DIR / "experiments" / "exp12_ctx1024_calc_tool_rl" / "plot.png",
+        "log_path": ROOT_DIR / "experiments" / "exp12_ctx1024_calc_tool_rl" / "train_b.log",
+        "script_name": "experiments/exp12_ctx1024_calc_tool_rl/run.py",
+        "bash_name": "experiments/exp12_ctx1024_calc_tool_rl/run.py",
+        "methods": [
+            "exp12_ctx1024_calc_tool_b1",
+            "exp12_ctx1024_calc_tool_process",
+        ],
+    },
 ]
 
 METHOD_ORDER = [
@@ -106,6 +123,8 @@ METHOD_ORDER = [
     "exp11_b1_fail_process_faith_b8",
     "exp12_calc_tool_b1",
     "exp12_calc_tool_process",
+    "exp12_ctx1024_calc_tool_b1",
+    "exp12_ctx1024_calc_tool_process",
 ]
 
 METHOD_META = {
@@ -178,6 +197,16 @@ METHOD_META = {
         "label": "Exp12-B: B1 + 单步计算器 TIR + 状态覆盖/去重过程奖 (4×G16, 0 SFT)",
         "color": "#f43f5e",
         "badge": "计算器TIR+过程奖",
+    },
+    "exp12_ctx1024_calc_tool_b1": {
+        "label": "Exp12-1024-A: B1 + 单步计算器 TIR (ctx=1024, 4×G16, 0 SFT)",
+        "color": "#6366f1",
+        "badge": "TIR 1024ctx",
+    },
+    "exp12_ctx1024_calc_tool_process": {
+        "label": "Exp12-1024-B: B1 + 单步计算器 TIR + 过程奖 (ctx=1024, 4×G16, 0 SFT)",
+        "color": "#e11d48",
+        "badge": "TIR+过程奖 1024ctx",
     },
 }
 
