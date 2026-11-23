@@ -40,6 +40,7 @@ from src.countdown import (
     classify_problem_skill,
     compute_reward,
     compute_shaped_reward,
+    evaluate_countdown_process_trace,
     extract_answer,
     format_messages,
     has_strict_single_answer_format,
@@ -798,9 +799,14 @@ def _sample_rl_batch(
     max_rounds = (
         int(vcfg.dynamic_max_rounds) if vcfg.dynamic_max_rounds is not None else default_rounds
     ) if vcfg.dynamic_sampling else 1
+    use_fail_process = vcfg.reward_shaping in (
+        "strict_fmt_overlong_fail_process",
+        "strict_fmt_overlong_fail_process_faith",
+    )
     collected_raw_slices: list[tuple[dict[str, Any], int, int]] = []
     collected_raw: list[float] = []
     collected_shaped: list[float] = []
+    fail_process_reserve: list[tuple[dict[str, Any], int, int, list[float], list[float]]] = []
     fallback: tuple[dict[str, Any], list[float], list[float]] | None = None
     init_raw_mean = 0.0
     rounds_used = 0
@@ -843,6 +849,16 @@ def _sample_rl_batch(
         ]
         raw_list = [p[0] for p in pairs]
         shaped_list = [p[1] for p in pairs]
+        if use_fail_process:
+            # Group-Fail Gate: activate rule-based state-coverage + arithmetic-faithfulness
+            # process reward ONLY when ALL G rollouts in a group fail (max(raw) <= 0.5).
+            for g_idx in range(len(batch_probs)):
+                s = g_idx * eff_group_size
+                e = s + eff_group_size
+                if max(raw_list[s:e]) <= 0.5:
+                    for idx in range(s, e):
+                        pstats = evaluate_countdown_process_trace(raw_roll["texts"][idx], grouped_probs[idx])
+                        shaped_list[idx] = float(pstats["process_score"])
         if rnd == 0:
             init_raw_mean = float(np.mean(raw_list))
             fallback = (raw_roll, raw_list, shaped_list)
@@ -868,8 +884,18 @@ def _sample_rl_batch(
                 collected_shaped.extend(shaped_list[s:e])
                 if len(collected_raw_slices) >= args.num_prompts:
                     break
+            elif use_fail_process and max(raw_list[s:e]) <= 0.5 and float(np.std(shaped_list[s:e])) > 1e-6:
+                fail_process_reserve.append((raw_roll, s, e, list(raw_list[s:e]), list(shaped_list[s:e])))
         if len(collected_raw_slices) >= args.num_prompts:
             break
+
+    if use_fail_process and len(collected_raw_slices) < args.num_prompts and fail_process_reserve:
+        for rr, s, e, r_slice, sh_slice in fail_process_reserve:
+            collected_raw_slices.append((rr, s, e))
+            collected_raw.extend(r_slice)
+            collected_shaped.extend(sh_slice)
+            if len(collected_raw_slices) >= args.num_prompts:
+                break
 
     if collected_raw_slices:
         sel_pids: list[list[int]] = []
@@ -1497,6 +1523,8 @@ METHOD_COLORS: dict[str, str] = {
     "exp10_r2b_fwdv2_sft60_adamw40": "#ec4899",
     "exp10_r3a_fwdv3_sft60_adamw40": "#14b8a6",
     "exp10_r3b_fwdv3_sft65_adamw35_lr35": "#f97316",
+    "exp11_b1_fail_process": "#38bdf8",
+    "exp11_b1_fail_process_faith_b8": "#eab308",
 }
 
 

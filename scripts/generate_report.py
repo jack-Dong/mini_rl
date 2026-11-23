@@ -55,6 +55,23 @@ EXPERIMENTS = [
             "exp10_r3b_fwdv3_sft65_adamw35_lr35",
         ],
     },
+    {
+        "id": "exp11",
+        "title": "实验十一 · 纯 RL（0 SFT）全组失败门控规则过程奖励对照（状态覆盖 + 算术忠实度）",
+        "subtitle": (
+            "严格对齐 Exp9 B1 基线（0 SFT、100 RL 步、256 题不可变均匀测试 / 128 题验证 / 1000 题训练、SGD 0.01 Cosine + SC++），"
+            "验证纯规则 AST 状态覆盖 + 算术忠实度过程奖励（仅在全组 16 条均失败时激活，cap=0.15, std_floor=0.35）能否突破纯 RL 的 66.8% 天花板。"
+        ),
+        "json_path": ROOT_DIR / "experiments" / "exp11_pure_rl_process_reward" / "results.json",
+        "png_path": ROOT_DIR / "experiments" / "exp11_pure_rl_process_reward" / "plot.png",
+        "log_path": ROOT_DIR / "experiments" / "exp11_pure_rl_process_reward" / "train_a.log",
+        "script_name": "experiments/exp11_pure_rl_process_reward/run.py",
+        "bash_name": "experiments/exp11_pure_rl_process_reward/run.py",
+        "methods": [
+            "exp11_b1_fail_process",
+            "exp11_b1_fail_process_faith_b8",
+        ],
+    },
 ]
 
 METHOD_ORDER = [
@@ -68,6 +85,8 @@ METHOD_ORDER = [
     "exp10_r2b_fwdv2_sft60_adamw40",
     "exp10_r3a_fwdv3_sft60_adamw40",
     "exp10_r3b_fwdv3_sft65_adamw35_lr35",
+    "exp11_b1_fail_process",
+    "exp11_b1_fail_process_faith_b8",
 ]
 
 METHOD_META = {
@@ -120,6 +139,16 @@ METHOD_META = {
         "label": "R3-B: Forward-v3 SFT65 + AdamW(3.5e-6) RL35",
         "color": "#f97316",
         "badge": "R3 SFT65+RL35",
+    },
+    "exp11_b1_fail_process": {
+        "label": "Exp11-A: B1 + 全组失败门控规则过程奖 (4×G16, 0 SFT)",
+        "color": "#38bdf8",
+        "badge": "纯RL门控过程奖",
+    },
+    "exp11_b1_fail_process_faith_b8": {
+        "label": "Exp11-B: B1 + 门控过程奖 + 算术忠实惩罚 (8×G16, 0 SFT)",
+        "color": "#eab308",
+        "badge": "纯RL忠实+8×G16",
     },
 }
 

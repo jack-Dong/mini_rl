@@ -20,6 +20,7 @@ REWARD_MODES: dict[str, tuple[float, float]] = {
     "group_centered": (1.0, -1.0),
     "group_std": (1.0, 0.0),
     "group_std_raw": (1.0, 0.0),
+    "group_std_raw_fail_capped": (1.0, 0.0),
 }
 
 
@@ -301,7 +302,7 @@ def compute_advantages(
     """Map binary or shaped rewards into RL advantages following REWARD_MODES or GRPO z-score."""
     if reward_mode not in REWARD_MODES:
         raise ValueError(f"Unsupported reward_mode: {reward_mode!r}")
-    if reward_mode == "group_std_raw":
+    if reward_mode in ("group_std_raw", "group_std_raw_fail_capped"):
         raw = rewards.to(torch.float32)
     else:
         solved, unsolved = REWARD_MODES[reward_mode]
@@ -309,10 +310,18 @@ def compute_advantages(
     if reward_mode == "group_centered":
         groups = raw.view(-1, group_size)
         return (groups - groups.mean(dim=1, keepdim=True)).reshape(-1)
-    if reward_mode in ("group_std", "group_std_raw"):
+    if reward_mode in ("group_std", "group_std_raw", "group_std_raw_fail_capped"):
         groups = raw.view(-1, group_size)
         mean = groups.mean(dim=1, keepdim=True)
         std = groups.std(dim=1, keepdim=True)
+        if reward_mode == "group_std_raw_fail_capped":
+            # Anti-hacking scale cap: solved mixed groups use full z-score, while all-fail
+            # process-reward groups (max <= 0.5) clamp std >= 0.35 so exploration nudges
+            # stay gentle (|A| <= ~0.35) and can never overpower solved rollouts.
+            is_all_fail = groups.amax(dim=1, keepdim=True) <= 0.5
+            denom = torch.where(is_all_fail, std.clamp_min(0.35), std + 1e-4)
+            adv = torch.where(std > 1e-6, (groups - mean) / denom, torch.zeros_like(groups))
+            return adv.reshape(-1)
         adv = torch.where(std > 1e-6, (groups - mean) / (std + 1e-4), torch.zeros_like(groups))
         return adv.reshape(-1)
     return raw
