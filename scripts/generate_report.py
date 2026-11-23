@@ -419,6 +419,16 @@ def build_dynamic_findings(payloads: list[dict[str, Any]]) -> str:
             "其中 <code>div_flat</code> 由 B1 的 <code>37.3%</code> 跃升至 <strong>78.4% (+41.1 pp)</strong>、<code>hard4</code> 均分达 <strong>75.0%</strong>、<code>strict_fmt</code> 达 <strong>82.0%</strong>，且成功样本算术幻觉率降至 <strong>0.00</strong>、失败样本算术错误率下降 <strong>64%</strong>（<code>1.10 → 0.40</code>）。</li>"
         )
 
+    exp12_pay = next((p for p in payloads if p.get("id") == "exp12"), None)
+    if exp12_pay and exp12_pay.get("results"):
+        items.append(
+            "<li><strong>实验十二（纯 RL · 0 SFT 单步计算器工具 TIR ± 过程奖励，Colab A100-40GB）</strong>："
+            "修复 Qwen3 BPE 合并 <code>&lt;/calc&gt;&lt;</code> 导致工具不触发的 Bug 后，0 SFT 纯 RL 仅用 100 步即 <strong>100% 学会零语法错误调用 <code>&lt;calc&gt;→&lt;out&gt;</code></strong>（<code>ERR=0/10</code>，并能根据 <code>&lt;out&gt;</code> 实时纠错）。"
+            "严格 1-Factor 对照显示：叠加状态覆盖/去重过程奖与算术忠实惩罚的 <code>Exp12-B</code> 终评 <strong>62.50% (160/256)</strong>，稳定领先纯工具 TIR <code>Exp12-A</code>（<strong>57.42%</strong>，峰值 61.33%）<strong>+5.08 pp</strong>，"
+            "其中 <code>div_flat</code> 飙升至 <strong>62.7%</strong>（领先 Exp12-A <code>+21.5 pp</code>、领先同配置 Exp9 B1 <code>+25.4 pp</code>），<code>mul_flat</code> 达 <strong>70.6% (+17.7 pp)</strong>。"
+            "同时错题尸检揭示了 512 token 预算下 0-SFT 工具 RL 的瓶颈：失败样本平均调用/输出 <code>10.9–12.0</code> 次且伴随冗长英文反思，导致 <strong>70%–90% 失败样本在写出 <code>&lt;/answer&gt;</code> 前被 512 token 截断</strong>（<code>strict_fmt</code> 降至 <code>69%–70%</code> vs B1 的 <code>79%–82%</code>），印证了「单步计算器外包精确算术（手脚），但仍需搜索结构或更长上下文预算（大脑+空间）」的机制判断。</li>"
+        )
+
     return f"""
     <section class="exp-card findings-card">
       <h2>核心结论与实时实验分析（Key Findings）</h2>
@@ -935,6 +945,42 @@ def build_html(payloads: list[dict[str, Any]]) -> str:
                 纯规则 Python AST 验证器（零 LLM 裁判开销）完全可以指导纯 RL 突破 66.8% 纯文本瓶颈：<strong>① 全组失败门控状态覆盖奖</strong>将冷启动速度提升 3 倍（第 20 步 22.3% → 52.3%）；<strong>② 对成功轨迹同样施加算术忠实度惩罚 + 8×G16</strong>把全程约束延续到 100 步，将 0 SFT 纯 RL 推上 <strong>76.56%（196/256）</strong> 新纪录。残余错题剖析显示模型仍会在无工具条件下消耗大量 token 心算小数和重复试错（<code>dup=4.10</code>），自然引出下一轮 <strong>Exp12（单步计算器工具 TIR）</strong>！
               </div>
               <h3 class="sub-heading">Exp11 256 题均匀测试集实测汇总</h3>
+            """
+        elif eid == "exp12":
+            feature_matrix_html = """
+              <div class="sub-section">
+                <h3 class="sub-heading">Exp12 实验设计（纯 RL · 0 SFT 单步计算器工具 TIR ± 状态覆盖/去重过程奖励，Colab A100-40GB）</h3>
+                <div class="table-wrap"><table class="design-table">
+                  <thead>
+                    <tr>
+                      <th>实验臂</th>
+                      <th>分支与运行环境</th>
+                      <th>核心变化（固定 0 SFT / 100 RL 步 / 4×G16 / Exp9 不可变 256 测试集）</th>
+                      <th>256 题实测结论</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Exp12-A</strong></td>
+                      <td><code>exp/exp12-calc-tool-rl</code><br/>Colab A100-40GB</td>
+                      <td>在 Exp9 B1 基础上接入安全 AST 单步计算器工具（<code>&lt;calc&gt;expr&lt;/calc&gt; → &lt;out&gt;val&lt;/out&gt;</code>，禁止循环，单题最多 6 次环境调用，对 <code>&lt;out&gt;</code> token 严格做 <code>loss_mask=0</code> 屏蔽；已修复 Qwen3 BPE <code>&lt;/calc&gt;&lt;</code> 合并停词 Bug）</td>
+                      <td>零 SFT 从零学会 100% 合法调用计算器（终评样本 <code>&lt;out&gt;=10/10, ERR=0/10</code>）；第 20 步 <strong>39.1%</strong>（+16.8 pp vs B1）、第 80 步峰值 <strong>61.33%</strong>、终评 <strong>57.42% (147/256)</strong>，<code>div_flat=41.2%</code>、<code>strict_fmt=70.3%</code>。</td>
+                    </tr>
+                    <tr class="highlight-row">
+                      <td><strong>Exp12-B</strong></td>
+                      <td><code>exp/exp12-calc-tool-rl</code><br/>Colab A100-40GB</td>
+                      <td>严格 1-Factor 升级：在 <code>Exp12-A</code> 基础上叠加<strong>全组失败门控的状态覆盖/去重过程奖励 + 成功轨迹算术忠实惩罚</strong>（自动解析 <code>&lt;calc&gt;...&lt;/calc&gt;&lt;out&gt;...&lt;/out&gt;</code> 与草稿等式，抑制重复调用与算错蒙对）</td>
+                      <td><strong>全面击败纯工具 TIR（+5.08 pp）</strong>：第 20 步 <strong>48.05%</strong>（+8.9 pp vs 12-A / +25.8 pp vs B1）、第 60 步 <strong>61.72%</strong>、终评 <strong>62.50% (160/256)</strong>！<code>div_flat</code> 跃升至 <strong>62.7%</strong>（+21.5 pp vs 12-A / <strong>+25.4 pp vs B1</strong>），<code>mul_flat</code> 达 <strong>70.6% (+17.7 pp)</strong>，且成功样本平均工具调用次数更少（<code>3.6–4.3</code> vs <code>4.1–5.3</code>）。</td>
+                    </tr>
+                  </tbody>
+                </table></div>
+              </div>
+              <div class="conclusion-callout">
+                <strong>Exp12 核心洞察与错题尸检：</strong>
+                ① <strong>工具涌现完全成立</strong>：修复 Qwen3 BPE <code>&lt;/calc&gt;&lt;</code> 合并停词 Bug 后，0.6B 小模型在 0 SFT 纯 RL 下 100% 学会零报错调用计算器并根据 <code>&lt;out&gt;</code> 实时纠错，且 <code>Exp12-B</code> 验证了状态覆盖/去重过程奖在工具 RL 中同样有效（<strong>+5.08 pp</strong> 总分、<strong>+21.5 pp</strong> <code>div_flat</code>）。<br/>
+                ② <strong>为何 512 token 预算下终评（62.5%）仍低于无工具 Exp9 B1（66.4%）与 Exp11-B（76.6%）？</strong> 尸检显示：失败样本平均包含 <code>10.9–12.0</code> 个工具交互片段加冗长英文反思，<strong>70%–90% 的失败样本在耗尽 512 token 前都来不及输出 <code>&lt;/answer&gt;</code></strong>（<code>strict_fmt</code> 由 B1/Exp11 的 <code>79%–82%</code> 跌至 <code>69%–70%</code>），且偶发重复试探等价表达式。这直接证实：<strong>单步计算器外包的是精确算术（手脚），但若要在严格 512 token 预算内冲破高分，仍需更简洁的系统搜索骨架（如 Forward-v3）或更大的上下文预算（1024–2048 tokens）。</strong>
+              </div>
+              <h3 class="sub-heading">Exp12 256 题均匀测试集实测汇总</h3>
             """
 
         table_html = (
