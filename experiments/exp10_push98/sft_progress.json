@@ -1,0 +1,1005 @@
+{
+  "status": "completed",
+  "eval_prompts": 256,
+  "seed": 0,
+  "arms": [
+    {
+      "key": "sft_r1b_causal_mitm",
+      "label": "R1-B SFT: Causal-MITM (25步, lr=1e-4)",
+      "style": "causal_mitm",
+      "sft_steps": 25,
+      "lr": 0.0001,
+      "batch_size": 64,
+      "pool_size": 1600,
+      "elapsed_sec": 75.9,
+      "history": [
+        {
+          "sft_step": 0,
+          "sft_loss": null,
+          "eval_reward": 0.12890625,
+          "elapsed_sec": 16.7,
+          "eval_addsub_reward": 0.38461538461538464,
+          "eval_mul_reward": 0.12745098039215685,
+          "eval_div_reward": 0.0,
+          "eval_parens_reward": 0.06862745098039216,
+          "eval_muldiv_reward": 0.06372549019607843,
+          "eval_expr_muldiv_frac": 0.48484848484848486,
+          "eval_strict_fmt_rate": 0.7890625,
+          "eval_skill_addsub": 0.38461538461538464,
+          "eval_skill_mul_flat": 0.11764705882352941,
+          "eval_skill_div_flat": 0.0,
+          "eval_skill_mul_parens": 0.13725490196078433,
+          "eval_skill_div_parens": 0.0
+        },
+        {
+          "sft_step": 1,
+          "sft_loss": 1.8902196241955658
+        },
+        {
+          "sft_step": 2,
+          "sft_loss": 1.671363464247504
+        },
+        {
+          "sft_step": 3,
+          "sft_loss": 0.8540479179380038
+        },
+        {
+          "sft_step": 4,
+          "sft_loss": 0.649616256682871
+        },
+        {
+          "sft_step": 5,
+          "sft_loss": 0.3546576790051886,
+          "eval_reward": 0.0,
+          "elapsed_sec": 27.9,
+          "eval_addsub_reward": 0.0,
+          "eval_mul_reward": 0.0,
+          "eval_div_reward": 0.0,
+          "eval_parens_reward": 0.0,
+          "eval_muldiv_reward": 0.0,
+          "eval_expr_muldiv_frac": 0.0,
+          "eval_strict_fmt_rate": 0.00390625,
+          "eval_skill_addsub": 0.0,
+          "eval_skill_mul_flat": 0.0,
+          "eval_skill_div_flat": 0.0,
+          "eval_skill_mul_parens": 0.0,
+          "eval_skill_div_parens": 0.0
+        },
+        {
+          "sft_step": 6,
+          "sft_loss": 0.28095403358639076
+        },
+        {
+          "sft_step": 7,
+          "sft_loss": 0.19169637351826663
+        },
+        {
+          "sft_step": 8,
+          "sft_loss": 0.09597088344316429
+        },
+        {
+          "sft_step": 9,
+          "sft_loss": 0.06704379121514417
+        },
+        {
+          "sft_step": 10,
+          "sft_loss": 0.041238644854278826,
+          "eval_reward": 0.3828125,
+          "elapsed_sec": 39.9,
+          "eval_addsub_reward": 0.46153846153846156,
+          "eval_mul_reward": 0.3431372549019608,
+          "eval_div_reward": 0.38235294117647056,
+          "eval_parens_reward": 0.37254901960784315,
+          "eval_muldiv_reward": 0.3627450980392157,
+          "eval_expr_muldiv_frac": 0.7653061224489796,
+          "eval_strict_fmt_rate": 0.87890625,
+          "eval_skill_addsub": 0.46153846153846156,
+          "eval_skill_mul_flat": 0.27450980392156865,
+          "eval_skill_div_flat": 0.43137254901960786,
+          "eval_skill_mul_parens": 0.4117647058823529,
+          "eval_skill_div_parens": 0.3333333333333333
+        },
+        {
+          "sft_step": 11,
+          "sft_loss": 0.04182211746157012
+        },
+        {
+          "sft_step": 12,
+          "sft_loss": 0.03136888955050182
+        },
+        {
+          "sft_step": 13,
+          "sft_loss": 0.06445207430685523
+        },
+        {
+          "sft_step": 14,
+          "sft_loss": 0.03469706687625894
+        },
+        {
+          "sft_step": 15,
+          "sft_loss": 0.028888851116569778,
+          "eval_reward": 0.6171875,
+          "elapsed_sec": 52.0,
+          "eval_addsub_reward": 0.8461538461538461,
+          "eval_mul_reward": 0.6176470588235294,
+          "eval_div_reward": 0.5,
+          "eval_parens_reward": 0.4803921568627451,
+          "eval_muldiv_reward": 0.5588235294117647,
+          "eval_expr_muldiv_frac": 0.7215189873417721,
+          "eval_strict_fmt_rate": 0.78515625,
+          "eval_skill_addsub": 0.8461538461538461,
+          "eval_skill_mul_flat": 0.7843137254901961,
+          "eval_skill_div_flat": 0.49019607843137253,
+          "eval_skill_mul_parens": 0.45098039215686275,
+          "eval_skill_div_parens": 0.5098039215686274
+        },
+        {
+          "sft_step": 16,
+          "sft_loss": 0.023665925636822262
+        },
+        {
+          "sft_step": 17,
+          "sft_loss": 0.022458606642967317
+        },
+        {
+          "sft_step": 18,
+          "sft_loss": 0.019091601582389307
+        },
+        {
+          "sft_step": 19,
+          "sft_loss": 0.016557599603812655
+        },
+        {
+          "sft_step": 20,
+          "sft_loss": 0.014602389575611377,
+          "eval_reward": 0.765625,
+          "elapsed_sec": 63.9,
+          "eval_addsub_reward": 0.9615384615384616,
+          "eval_mul_reward": 0.7058823529411765,
+          "eval_div_reward": 0.7254901960784313,
+          "eval_parens_reward": 0.6568627450980392,
+          "eval_muldiv_reward": 0.7156862745098039,
+          "eval_expr_muldiv_frac": 0.7448979591836735,
+          "eval_strict_fmt_rate": 0.87890625,
+          "eval_skill_addsub": 0.9615384615384616,
+          "eval_skill_mul_flat": 0.8627450980392157,
+          "eval_skill_div_flat": 0.6862745098039216,
+          "eval_skill_mul_parens": 0.5490196078431373,
+          "eval_skill_div_parens": 0.7647058823529411
+        },
+        {
+          "sft_step": 21,
+          "sft_loss": 0.0142335766206657
+        },
+        {
+          "sft_step": 22,
+          "sft_loss": 0.012892584872741112
+        },
+        {
+          "sft_step": 23,
+          "sft_loss": 0.011780854570956394
+        },
+        {
+          "sft_step": 24,
+          "sft_loss": 0.012393165613427086
+        },
+        {
+          "sft_step": 25,
+          "sft_loss": 0.011416088166846887,
+          "eval_reward": 0.7890625,
+          "elapsed_sec": 75.9,
+          "eval_addsub_reward": 0.9423076923076923,
+          "eval_mul_reward": 0.696078431372549,
+          "eval_div_reward": 0.803921568627451,
+          "eval_parens_reward": 0.6176470588235294,
+          "eval_muldiv_reward": 0.75,
+          "eval_expr_muldiv_frac": 0.7574257425742574,
+          "eval_strict_fmt_rate": 0.87890625,
+          "eval_skill_addsub": 0.9423076923076923,
+          "eval_skill_mul_flat": 0.9607843137254902,
+          "eval_skill_div_flat": 0.803921568627451,
+          "eval_skill_mul_parens": 0.43137254901960786,
+          "eval_skill_div_parens": 0.803921568627451
+        }
+      ]
+    },
+    {
+      "key": "sft_r2_fwdv2",
+      "label": "R2 SFT: Forward-v2 (60步, lr=1.5e-4)",
+      "style": "causal_forward_v2",
+      "sft_steps": 60,
+      "lr": 0.00015,
+      "batch_size": 64,
+      "pool_size": 3840,
+      "elapsed_sec": 179.0,
+      "history": [
+        {
+          "sft_step": 0,
+          "sft_loss": null,
+          "eval_reward": 0.12890625,
+          "elapsed_sec": 37.3,
+          "eval_addsub_reward": 0.38461538461538464,
+          "eval_mul_reward": 0.12745098039215685,
+          "eval_div_reward": 0.0,
+          "eval_parens_reward": 0.06862745098039216,
+          "eval_muldiv_reward": 0.06372549019607843,
+          "eval_expr_muldiv_frac": 0.48484848484848486,
+          "eval_strict_fmt_rate": 0.7890625,
+          "eval_skill_addsub": 0.38461538461538464,
+          "eval_skill_mul_flat": 0.11764705882352941,
+          "eval_skill_div_flat": 0.0,
+          "eval_skill_mul_parens": 0.13725490196078433,
+          "eval_skill_div_parens": 0.0
+        },
+        {
+          "sft_step": 1,
+          "sft_loss": 1.941648652238344
+        },
+        {
+          "sft_step": 2,
+          "sft_loss": 2.08457876387566
+        },
+        {
+          "sft_step": 3,
+          "sft_loss": 2.0619089140206777
+        },
+        {
+          "sft_step": 4,
+          "sft_loss": 1.2664748450201957
+        },
+        {
+          "sft_step": 5,
+          "sft_loss": 0.8269752988399103,
+          "eval_reward": 0.00390625,
+          "elapsed_sec": 49.1,
+          "eval_addsub_reward": 0.0,
+          "eval_mul_reward": 0.0,
+          "eval_div_reward": 0.00980392156862745,
+          "eval_parens_reward": 0.0,
+          "eval_muldiv_reward": 0.004901960784313725,
+          "eval_expr_muldiv_frac": 1.0,
+          "eval_strict_fmt_rate": 0.69140625,
+          "eval_skill_addsub": 0.0,
+          "eval_skill_mul_flat": 0.0,
+          "eval_skill_div_flat": 0.0196078431372549,
+          "eval_skill_mul_parens": 0.0,
+          "eval_skill_div_parens": 0.0
+        },
+        {
+          "sft_step": 6,
+          "sft_loss": 0.7830877614674313
+        },
+        {
+          "sft_step": 7,
+          "sft_loss": 0.46365940453655535
+        },
+        {
+          "sft_step": 8,
+          "sft_loss": 0.4479290380606202
+        },
+        {
+          "sft_step": 9,
+          "sft_loss": 0.2392392834892511
+        },
+        {
+          "sft_step": 10,
+          "sft_loss": 0.6168207056977671,
+          "eval_reward": 0.1171875,
+          "elapsed_sec": 63.8,
+          "eval_addsub_reward": 0.34615384615384615,
+          "eval_mul_reward": 0.049019607843137254,
+          "eval_div_reward": 0.06862745098039216,
+          "eval_parens_reward": 0.029411764705882353,
+          "eval_muldiv_reward": 0.058823529411764705,
+          "eval_expr_muldiv_frac": 0.4,
+          "eval_strict_fmt_rate": 0.40234375,
+          "eval_skill_addsub": 0.34615384615384615,
+          "eval_skill_mul_flat": 0.0784313725490196,
+          "eval_skill_div_flat": 0.09803921568627451,
+          "eval_skill_mul_parens": 0.0196078431372549,
+          "eval_skill_div_parens": 0.0392156862745098
+        },
+        {
+          "sft_step": 11,
+          "sft_loss": 0.28629258969160737
+        },
+        {
+          "sft_step": 12,
+          "sft_loss": 0.1616416838613916
+        },
+        {
+          "sft_step": 13,
+          "sft_loss": 0.10519251212263041
+        },
+        {
+          "sft_step": 14,
+          "sft_loss": 0.07350455716914242
+        },
+        {
+          "sft_step": 15,
+          "sft_loss": 0.06519271834217913,
+          "eval_reward": 0.5078125,
+          "elapsed_sec": 77.0,
+          "eval_addsub_reward": 0.8269230769230769,
+          "eval_mul_reward": 0.6274509803921569,
+          "eval_div_reward": 0.22549019607843138,
+          "eval_parens_reward": 0.4019607843137255,
+          "eval_muldiv_reward": 0.4264705882352941,
+          "eval_expr_muldiv_frac": 0.6692307692307692,
+          "eval_strict_fmt_rate": 0.73828125,
+          "eval_skill_addsub": 0.8269230769230769,
+          "eval_skill_mul_flat": 0.6274509803921569,
+          "eval_skill_div_flat": 0.27450980392156865,
+          "eval_skill_mul_parens": 0.6274509803921569,
+          "eval_skill_div_parens": 0.17647058823529413
+        },
+        {
+          "sft_step": 16,
+          "sft_loss": 0.0542421892333227
+        },
+        {
+          "sft_step": 17,
+          "sft_loss": 0.04409921696096717
+        },
+        {
+          "sft_step": 18,
+          "sft_loss": 0.040412105360957275
+        },
+        {
+          "sft_step": 19,
+          "sft_loss": 0.029292521180392744
+        },
+        {
+          "sft_step": 20,
+          "sft_loss": 0.02806131382382709,
+          "eval_reward": 0.61328125,
+          "elapsed_sec": 90.4,
+          "eval_addsub_reward": 0.8846153846153846,
+          "eval_mul_reward": 0.6764705882352942,
+          "eval_div_reward": 0.4117647058823529,
+          "eval_parens_reward": 0.5,
+          "eval_muldiv_reward": 0.5441176470588235,
+          "eval_expr_muldiv_frac": 0.7070063694267515,
+          "eval_strict_fmt_rate": 0.7265625,
+          "eval_skill_addsub": 0.8846153846153846,
+          "eval_skill_mul_flat": 0.7254901960784313,
+          "eval_skill_div_flat": 0.45098039215686275,
+          "eval_skill_mul_parens": 0.6274509803921569,
+          "eval_skill_div_parens": 0.37254901960784315
+        },
+        {
+          "sft_step": 21,
+          "sft_loss": 0.03184107505344358
+        },
+        {
+          "sft_step": 22,
+          "sft_loss": 0.022481152283326124
+        },
+        {
+          "sft_step": 23,
+          "sft_loss": 0.022165479087110224
+        },
+        {
+          "sft_step": 24,
+          "sft_loss": 0.01987559611923205
+        },
+        {
+          "sft_step": 25,
+          "sft_loss": 0.01894476589471011
+        },
+        {
+          "sft_step": 26,
+          "sft_loss": 0.01824807325090276
+        },
+        {
+          "sft_step": 27,
+          "sft_loss": 0.016111944922216858
+        },
+        {
+          "sft_step": 28,
+          "sft_loss": 0.012099986250180335
+        },
+        {
+          "sft_step": 29,
+          "sft_loss": 0.01573567517496666
+        },
+        {
+          "sft_step": 30,
+          "sft_loss": 0.013800255728197866,
+          "eval_reward": 0.84375,
+          "elapsed_sec": 113.3,
+          "eval_addsub_reward": 0.9807692307692307,
+          "eval_mul_reward": 0.8823529411764706,
+          "eval_div_reward": 0.7352941176470589,
+          "eval_parens_reward": 0.7843137254901961,
+          "eval_muldiv_reward": 0.8088235294117647,
+          "eval_expr_muldiv_frac": 0.7685185185185185,
+          "eval_strict_fmt_rate": 0.91796875,
+          "eval_skill_addsub": 0.9807692307692307,
+          "eval_skill_mul_flat": 0.9019607843137255,
+          "eval_skill_div_flat": 0.7647058823529411,
+          "eval_skill_mul_parens": 0.8627450980392157,
+          "eval_skill_div_parens": 0.7058823529411765
+        },
+        {
+          "sft_step": 31,
+          "sft_loss": 0.010262267130728918
+        },
+        {
+          "sft_step": 32,
+          "sft_loss": 0.012333794928178505
+        },
+        {
+          "sft_step": 33,
+          "sft_loss": 0.009410047581406573
+        },
+        {
+          "sft_step": 34,
+          "sft_loss": 0.010594341215076622
+        },
+        {
+          "sft_step": 35,
+          "sft_loss": 0.01135303376227399
+        },
+        {
+          "sft_step": 36,
+          "sft_loss": 0.009027592405388939
+        },
+        {
+          "sft_step": 37,
+          "sft_loss": 0.0105836143713455
+        },
+        {
+          "sft_step": 38,
+          "sft_loss": 0.01069575993382265
+        },
+        {
+          "sft_step": 39,
+          "sft_loss": 0.009151378271101816
+        },
+        {
+          "sft_step": 40,
+          "sft_loss": 0.00814693239876036,
+          "eval_reward": 0.88671875,
+          "elapsed_sec": 135.3,
+          "eval_addsub_reward": 1.0,
+          "eval_mul_reward": 0.9411764705882353,
+          "eval_div_reward": 0.7745098039215687,
+          "eval_parens_reward": 0.8333333333333334,
+          "eval_muldiv_reward": 0.8578431372549019,
+          "eval_expr_muldiv_frac": 0.7709251101321586,
+          "eval_strict_fmt_rate": 0.953125,
+          "eval_skill_addsub": 1.0,
+          "eval_skill_mul_flat": 0.9607843137254902,
+          "eval_skill_div_flat": 0.803921568627451,
+          "eval_skill_mul_parens": 0.9215686274509803,
+          "eval_skill_div_parens": 0.7450980392156863
+        },
+        {
+          "sft_step": 41,
+          "sft_loss": 0.00698310693437848
+        },
+        {
+          "sft_step": 42,
+          "sft_loss": 0.00573792813374408
+        },
+        {
+          "sft_step": 43,
+          "sft_loss": 0.007214169438002888
+        },
+        {
+          "sft_step": 44,
+          "sft_loss": 0.006258271805205378
+        },
+        {
+          "sft_step": 45,
+          "sft_loss": 0.009526322810291296
+        },
+        {
+          "sft_step": 46,
+          "sft_loss": 0.00674000503992463
+        },
+        {
+          "sft_step": 47,
+          "sft_loss": 0.00647408976859418
+        },
+        {
+          "sft_step": 48,
+          "sft_loss": 0.007561103671379165
+        },
+        {
+          "sft_step": 49,
+          "sft_loss": 0.00676242048323562
+        },
+        {
+          "sft_step": 50,
+          "sft_loss": 0.00703158729770962,
+          "eval_reward": 0.9140625,
+          "elapsed_sec": 157.2,
+          "eval_addsub_reward": 1.0,
+          "eval_mul_reward": 0.9901960784313726,
+          "eval_div_reward": 0.7941176470588235,
+          "eval_parens_reward": 0.8921568627450981,
+          "eval_muldiv_reward": 0.8921568627450981,
+          "eval_expr_muldiv_frac": 0.7777777777777778,
+          "eval_strict_fmt_rate": 0.984375,
+          "eval_skill_addsub": 1.0,
+          "eval_skill_mul_flat": 1.0,
+          "eval_skill_div_flat": 0.7843137254901961,
+          "eval_skill_mul_parens": 0.9803921568627451,
+          "eval_skill_div_parens": 0.803921568627451
+        },
+        {
+          "sft_step": 51,
+          "sft_loss": 0.007377244451906063
+        },
+        {
+          "sft_step": 52,
+          "sft_loss": 0.0047341831977784615
+        },
+        {
+          "sft_step": 53,
+          "sft_loss": 0.006655839213596719
+        },
+        {
+          "sft_step": 54,
+          "sft_loss": 0.005920526899988242
+        },
+        {
+          "sft_step": 55,
+          "sft_loss": 0.005351740755667276
+        },
+        {
+          "sft_step": 56,
+          "sft_loss": 0.0058835810127623326
+        },
+        {
+          "sft_step": 57,
+          "sft_loss": 0.006380055054295891
+        },
+        {
+          "sft_step": 58,
+          "sft_loss": 0.007331808594673743
+        },
+        {
+          "sft_step": 59,
+          "sft_loss": 0.0070883912040386
+        },
+        {
+          "sft_step": 60,
+          "sft_loss": 0.006458232197480357,
+          "eval_reward": 0.90234375,
+          "elapsed_sec": 179.0,
+          "eval_addsub_reward": 1.0,
+          "eval_mul_reward": 0.9901960784313726,
+          "eval_div_reward": 0.7647058823529411,
+          "eval_parens_reward": 0.8823529411764706,
+          "eval_muldiv_reward": 0.8774509803921569,
+          "eval_expr_muldiv_frac": 0.7748917748917749,
+          "eval_strict_fmt_rate": 0.9609375,
+          "eval_skill_addsub": 1.0,
+          "eval_skill_mul_flat": 1.0,
+          "eval_skill_div_flat": 0.7450980392156863,
+          "eval_skill_mul_parens": 0.9803921568627451,
+          "eval_skill_div_parens": 0.7843137254901961
+        }
+      ]
+    },
+    {
+      "key": "sft_r3b_fwdv3",
+      "label": "R3-B SFT: Forward-v3 (65步, lr=1.5e-4)",
+      "style": "causal_forward_v3",
+      "sft_steps": 65,
+      "lr": 0.00015,
+      "batch_size": 64,
+      "pool_size": 4160,
+      "elapsed_sec": 194.8,
+      "history": [
+        {
+          "sft_step": 0,
+          "sft_loss": null,
+          "eval_reward": 0.12890625,
+          "elapsed_sec": 41.2,
+          "eval_addsub_reward": 0.38461538461538464,
+          "eval_mul_reward": 0.12745098039215685,
+          "eval_div_reward": 0.0,
+          "eval_parens_reward": 0.06862745098039216,
+          "eval_muldiv_reward": 0.06372549019607843,
+          "eval_expr_muldiv_frac": 0.48484848484848486,
+          "eval_strict_fmt_rate": 0.7890625,
+          "eval_skill_addsub": 0.38461538461538464,
+          "eval_skill_mul_flat": 0.11764705882352941,
+          "eval_skill_div_flat": 0.0,
+          "eval_skill_mul_parens": 0.13725490196078433,
+          "eval_skill_div_parens": 0.0
+        },
+        {
+          "sft_step": 1,
+          "sft_loss": 2.0068610255055126
+        },
+        {
+          "sft_step": 2,
+          "sft_loss": 2.0999848945158344
+        },
+        {
+          "sft_step": 3,
+          "sft_loss": 2.115163013585212
+        },
+        {
+          "sft_step": 4,
+          "sft_loss": 1.2737241810273947
+        },
+        {
+          "sft_step": 5,
+          "sft_loss": 0.8448223619290779,
+          "eval_reward": 0.01953125,
+          "elapsed_sec": 53.4,
+          "eval_addsub_reward": 0.0,
+          "eval_mul_reward": 0.029411764705882353,
+          "eval_div_reward": 0.0196078431372549,
+          "eval_parens_reward": 0.049019607843137254,
+          "eval_muldiv_reward": 0.024509803921568627,
+          "eval_expr_muldiv_frac": 1.0,
+          "eval_strict_fmt_rate": 0.53515625,
+          "eval_skill_addsub": 0.0,
+          "eval_skill_mul_flat": 0.0,
+          "eval_skill_div_flat": 0.0,
+          "eval_skill_mul_parens": 0.058823529411764705,
+          "eval_skill_div_parens": 0.0392156862745098
+        },
+        {
+          "sft_step": 6,
+          "sft_loss": 0.6368986521128652
+        },
+        {
+          "sft_step": 7,
+          "sft_loss": 0.4304396678511942
+        },
+        {
+          "sft_step": 8,
+          "sft_loss": 0.5419252610999993
+        },
+        {
+          "sft_step": 9,
+          "sft_loss": 0.28737916785428835
+        },
+        {
+          "sft_step": 10,
+          "sft_loss": 0.20686016461839357,
+          "eval_reward": 0.171875,
+          "elapsed_sec": 67.5,
+          "eval_addsub_reward": 0.2692307692307692,
+          "eval_mul_reward": 0.16666666666666666,
+          "eval_div_reward": 0.12745098039215685,
+          "eval_parens_reward": 0.13725490196078433,
+          "eval_muldiv_reward": 0.14705882352941177,
+          "eval_expr_muldiv_frac": 0.6818181818181818,
+          "eval_strict_fmt_rate": 0.73046875,
+          "eval_skill_addsub": 0.2692307692307692,
+          "eval_skill_mul_flat": 0.19607843137254902,
+          "eval_skill_div_flat": 0.11764705882352941,
+          "eval_skill_mul_parens": 0.13725490196078433,
+          "eval_skill_div_parens": 0.13725490196078433
+        },
+        {
+          "sft_step": 11,
+          "sft_loss": 0.16415824400281256
+        },
+        {
+          "sft_step": 12,
+          "sft_loss": 0.09428563935956312
+        },
+        {
+          "sft_step": 13,
+          "sft_loss": 0.06458117715170297
+        },
+        {
+          "sft_step": 14,
+          "sft_loss": 0.05513359913560298
+        },
+        {
+          "sft_step": 15,
+          "sft_loss": 0.06804849209744895,
+          "eval_reward": 0.43359375,
+          "elapsed_sec": 81.1,
+          "eval_addsub_reward": 0.8269230769230769,
+          "eval_mul_reward": 0.3627450980392157,
+          "eval_div_reward": 0.30392156862745096,
+          "eval_parens_reward": 0.23529411764705882,
+          "eval_muldiv_reward": 0.3333333333333333,
+          "eval_expr_muldiv_frac": 0.6126126126126126,
+          "eval_strict_fmt_rate": 0.77734375,
+          "eval_skill_addsub": 0.8269230769230769,
+          "eval_skill_mul_flat": 0.49019607843137253,
+          "eval_skill_div_flat": 0.37254901960784315,
+          "eval_skill_mul_parens": 0.23529411764705882,
+          "eval_skill_div_parens": 0.23529411764705882
+        },
+        {
+          "sft_step": 16,
+          "sft_loss": 0.04564726370708988
+        },
+        {
+          "sft_step": 17,
+          "sft_loss": 0.05344717362264475
+        },
+        {
+          "sft_step": 18,
+          "sft_loss": 0.061373781671125754
+        },
+        {
+          "sft_step": 19,
+          "sft_loss": 0.044035627083030215
+        },
+        {
+          "sft_step": 20,
+          "sft_loss": 0.034050909745297876,
+          "eval_reward": 0.546875,
+          "elapsed_sec": 94.5,
+          "eval_addsub_reward": 0.8269230769230769,
+          "eval_mul_reward": 0.5686274509803921,
+          "eval_div_reward": 0.38235294117647056,
+          "eval_parens_reward": 0.39215686274509803,
+          "eval_muldiv_reward": 0.47549019607843135,
+          "eval_expr_muldiv_frac": 0.6928571428571428,
+          "eval_strict_fmt_rate": 0.82421875,
+          "eval_skill_addsub": 0.8269230769230769,
+          "eval_skill_mul_flat": 0.6274509803921569,
+          "eval_skill_div_flat": 0.49019607843137253,
+          "eval_skill_mul_parens": 0.5098039215686274,
+          "eval_skill_div_parens": 0.27450980392156865
+        },
+        {
+          "sft_step": 21,
+          "sft_loss": 0.04849948382224516
+        },
+        {
+          "sft_step": 22,
+          "sft_loss": 0.02936619471418987
+        },
+        {
+          "sft_step": 23,
+          "sft_loss": 0.034957636733444805
+        },
+        {
+          "sft_step": 24,
+          "sft_loss": 0.026000152563790523
+        },
+        {
+          "sft_step": 25,
+          "sft_loss": 0.023135796638511202
+        },
+        {
+          "sft_step": 26,
+          "sft_loss": 0.019663219390811098
+        },
+        {
+          "sft_step": 27,
+          "sft_loss": 0.016837684491985843
+        },
+        {
+          "sft_step": 28,
+          "sft_loss": 0.018161174743291365
+        },
+        {
+          "sft_step": 29,
+          "sft_loss": 0.01748579111988022
+        },
+        {
+          "sft_step": 30,
+          "sft_loss": 0.016463224190691815,
+          "eval_reward": 0.8984375,
+          "elapsed_sec": 116.5,
+          "eval_addsub_reward": 0.9615384615384616,
+          "eval_mul_reward": 0.9117647058823529,
+          "eval_div_reward": 0.8529411764705882,
+          "eval_parens_reward": 0.8627450980392157,
+          "eval_muldiv_reward": 0.8823529411764706,
+          "eval_expr_muldiv_frac": 0.7869565217391304,
+          "eval_strict_fmt_rate": 0.91796875,
+          "eval_skill_addsub": 0.9615384615384616,
+          "eval_skill_mul_flat": 0.9019607843137255,
+          "eval_skill_div_flat": 0.9019607843137255,
+          "eval_skill_mul_parens": 0.9215686274509803,
+          "eval_skill_div_parens": 0.803921568627451
+        },
+        {
+          "sft_step": 31,
+          "sft_loss": 0.01598774487224144
+        },
+        {
+          "sft_step": 32,
+          "sft_loss": 0.013789657800085146
+        },
+        {
+          "sft_step": 33,
+          "sft_loss": 0.009928490384763074
+        },
+        {
+          "sft_step": 34,
+          "sft_loss": 0.01278425920465821
+        },
+        {
+          "sft_step": 35,
+          "sft_loss": 0.014322535352529968
+        },
+        {
+          "sft_step": 36,
+          "sft_loss": 0.010963468348318675
+        },
+        {
+          "sft_step": 37,
+          "sft_loss": 0.010129803957794467
+        },
+        {
+          "sft_step": 38,
+          "sft_loss": 0.011211266649029512
+        },
+        {
+          "sft_step": 39,
+          "sft_loss": 0.009292059407855163
+        },
+        {
+          "sft_step": 40,
+          "sft_loss": 0.007637832683050542,
+          "eval_reward": 0.9296875,
+          "elapsed_sec": 138.3,
+          "eval_addsub_reward": 0.9807692307692307,
+          "eval_mul_reward": 0.9607843137254902,
+          "eval_div_reward": 0.8725490196078431,
+          "eval_parens_reward": 0.8725490196078431,
+          "eval_muldiv_reward": 0.9166666666666666,
+          "eval_expr_muldiv_frac": 0.7857142857142857,
+          "eval_strict_fmt_rate": 0.9765625,
+          "eval_skill_addsub": 0.9807692307692307,
+          "eval_skill_mul_flat": 1.0,
+          "eval_skill_div_flat": 0.9215686274509803,
+          "eval_skill_mul_parens": 0.9215686274509803,
+          "eval_skill_div_parens": 0.8235294117647058
+        },
+        {
+          "sft_step": 41,
+          "sft_loss": 0.008267720510020149
+        },
+        {
+          "sft_step": 42,
+          "sft_loss": 0.007177394501027734
+        },
+        {
+          "sft_step": 43,
+          "sft_loss": 0.007042140003216722
+        },
+        {
+          "sft_step": 44,
+          "sft_loss": 0.006094510766144203
+        },
+        {
+          "sft_step": 45,
+          "sft_loss": 0.009480732274809358
+        },
+        {
+          "sft_step": 46,
+          "sft_loss": 0.005083808913196435
+        },
+        {
+          "sft_step": 47,
+          "sft_loss": 0.005437784037256385
+        },
+        {
+          "sft_step": 48,
+          "sft_loss": 0.007549195606031906
+        },
+        {
+          "sft_step": 49,
+          "sft_loss": 0.005282380373660694
+        },
+        {
+          "sft_step": 50,
+          "sft_loss": 0.005237487714983831,
+          "eval_reward": 0.94921875,
+          "elapsed_sec": 160.2,
+          "eval_addsub_reward": 1.0,
+          "eval_mul_reward": 0.9901960784313726,
+          "eval_div_reward": 0.8823529411764706,
+          "eval_parens_reward": 0.9117647058823529,
+          "eval_muldiv_reward": 0.9362745098039216,
+          "eval_expr_muldiv_frac": 0.7860082304526749,
+          "eval_strict_fmt_rate": 0.98046875,
+          "eval_skill_addsub": 1.0,
+          "eval_skill_mul_flat": 1.0,
+          "eval_skill_div_flat": 0.9215686274509803,
+          "eval_skill_mul_parens": 0.9803921568627451,
+          "eval_skill_div_parens": 0.8431372549019608
+        },
+        {
+          "sft_step": 51,
+          "sft_loss": 0.005667814739095966
+        },
+        {
+          "sft_step": 52,
+          "sft_loss": 0.006071698100765857
+        },
+        {
+          "sft_step": 53,
+          "sft_loss": 0.006082422281194072
+        },
+        {
+          "sft_step": 54,
+          "sft_loss": 0.00486951285203481
+        },
+        {
+          "sft_step": 55,
+          "sft_loss": 0.0047797068319439485
+        },
+        {
+          "sft_step": 56,
+          "sft_loss": 0.00526778883951383
+        },
+        {
+          "sft_step": 57,
+          "sft_loss": 0.0057658654106346775
+        },
+        {
+          "sft_step": 58,
+          "sft_loss": 0.008115269928061965
+        },
+        {
+          "sft_step": 59,
+          "sft_loss": 0.006177901348010414
+        },
+        {
+          "sft_step": 60,
+          "sft_loss": 0.0054709640005133,
+          "eval_reward": 0.94921875,
+          "elapsed_sec": 181.9,
+          "eval_addsub_reward": 1.0,
+          "eval_mul_reward": 0.9803921568627451,
+          "eval_div_reward": 0.8921568627450981,
+          "eval_parens_reward": 0.9117647058823529,
+          "eval_muldiv_reward": 0.9362745098039216,
+          "eval_expr_muldiv_frac": 0.7860082304526749,
+          "eval_strict_fmt_rate": 0.9765625,
+          "eval_skill_addsub": 1.0,
+          "eval_skill_mul_flat": 1.0,
+          "eval_skill_div_flat": 0.9215686274509803,
+          "eval_skill_mul_parens": 0.9607843137254902,
+          "eval_skill_div_parens": 0.8627450980392157
+        },
+        {
+          "sft_step": 61,
+          "sft_loss": 0.0058425075829893
+        },
+        {
+          "sft_step": 62,
+          "sft_loss": 0.004591806916447358
+        },
+        {
+          "sft_step": 63,
+          "sft_loss": 0.0039424695118958014
+        },
+        {
+          "sft_step": 64,
+          "sft_loss": 0.0050130914888797595
+        },
+        {
+          "sft_step": 65,
+          "sft_loss": 0.005951699065727166,
+          "eval_reward": 0.94921875,
+          "elapsed_sec": 194.8,
+          "eval_addsub_reward": 1.0,
+          "eval_mul_reward": 0.9803921568627451,
+          "eval_div_reward": 0.8921568627450981,
+          "eval_parens_reward": 0.9117647058823529,
+          "eval_muldiv_reward": 0.9362745098039216,
+          "eval_expr_muldiv_frac": 0.7860082304526749,
+          "eval_strict_fmt_rate": 0.98046875,
+          "eval_skill_addsub": 1.0,
+          "eval_skill_mul_flat": 1.0,
+          "eval_skill_div_flat": 0.9215686274509803,
+          "eval_skill_mul_parens": 0.9607843137254902,
+          "eval_skill_div_parens": 0.8627450980392157
+        }
+      ]
+    }
+  ]
+}

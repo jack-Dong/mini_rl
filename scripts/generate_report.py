@@ -343,7 +343,12 @@ def build_dynamic_findings(payloads: list[dict[str, Any]]) -> str:
             "<code>R2-A (SGD 4e-3)</code> 稳步升至 <strong>94.5% (242/256)</strong>，"
             "<code>R2-B (AdamW 2.5e-6)</code> 从 <code>step=0</code> 的 <code>92.6%</code> 攀升至终评 <strong>97.3% (249/256，较 Exp9 最优 66.8% 暴涨 +30.5 pp)</strong>，"
             "其中 <code>addsub / mul_flat / mul_parens</code> 全部 <strong>100.0% 满分</strong>、<code>div_flat 98.0%</code>、<code>div_parens 88.2%</code>、<code>strict_fmt 97.7%</code>，距 98.0%（251/256）仅差 <strong>2 题</strong>！"
-            "错题剖析确认剩余 7 题中 6 题为 <code>w/(u±v)=T</code>（因未显式计算 <code>val*T==w</code>），Round 3（<code>causal_forward_v3</code>）将彻底补齐该最后短板冲刺 99%+。</li>"
+            "错题剖析确认剩余 7 题中 6 题为 <code>w/(u±v)=T</code>（因未显式计算 <code>val*T==w</code>）。"
+            "<strong>Round 3 目标达成（已合入 <code>develop</code>）</strong>：升级零隐式跳跃前向轨迹 <code>causal_forward_v3</code>（提前 <code>u/v</code> + 显式 <code>*T=val*T</code> + <code>dynamic_max_rounds=4</code>）后，"
+            "<code>R3-A (60 SFT + 40 RL)</code> 终评 <strong>98.05% (251/256)</strong>，"
+            "<code>R3-B (65 SFT + 35 RL)</code> 终评 <strong>98.44% (252/256，+31.6 pp vs Exp9 B0)</strong>，"
+            "其中 <code>addsub / mul_flat / mul_parens / div_parens</code> <strong>四桶全部 100.0% 满分</strong>（<code>div_parens</code> 由 88.2% 飙升至 100.0%）、<code>strict_fmt 99.61%</code>。"
+            "<strong>SFT 中间步过程评测验证</strong>：补测 <code>sft_step=0→65</code> 完整曲线显示纯 SFT 在 50–65 步平台收敛于 <strong>94.92%</strong>（<code>div_parens=86.3%</code>），随后 35 步低 LR 锚定 RL 将其稳定推至 <strong>98.44%</strong>（<code>div_parens=100.0%</code>），印证了「SFT 注入全局算法骨架 + RL 精调最后 3.5 pp 执行精度」的互补机制。</li>"
         )
 
     return f"""
@@ -352,10 +357,150 @@ def build_dynamic_findings(payloads: list[dict[str, Any]]) -> str:
       <p class="sub">
         基准设计：彻底弃用历史小规模测试集，构建 <strong>严格三方零重叠的 5 技能均匀基准</strong>（测试 256 题 / 验证 128 题 / 训练 1000 题 + 自然无分桶对照池 1000 题），
         在真实 <code>vLLM V1</code> 异步训推失配（<code>staleness=2, σ=0.02</code>）与统一 <code>Modal NVIDIA A100-80GB · 100 步</code> 条件下，
-        逐级归因：<strong>Base（Exp5 Best Combo 原版 SC）</strong> → <strong>B-1（无分桶 + SC++）</strong> → <strong>B0（静态均匀 + SC++）</strong> → <strong>B1（逐 Iter 平滑失分课程 + SC++）</strong>。
+        完成 <strong>Exp9 四组纯 RL 基线归因（Base / B-1 / B0 / B1，最高 66.8%）</strong> 与 <strong>Exp10 三轮迭代冲刺（最高 98.44%，252/256）</strong>。
       </p>
       <ul class="findings-list">{''.join(items)}</ul>
     </section>
+    """
+
+
+def load_sft_progress() -> dict[str, Any] | None:
+    """读取 Exp10 SFT 中间步过程评测结果 JSON（若存在）。"""
+    path = ROOT_DIR / "experiments" / "exp10_push98" / "sft_progress.json"
+    if not path.exists():
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def build_sft_progress_html(sft_data: dict[str, Any] | None) -> str:
+    """构建 Exp10 SFT 过程评测交互曲线、逐点对照表以及 Causal-MITM / Forward-v2 / Forward-v3 算例图解。"""
+    if not sft_data or not sft_data.get("arms"):
+        return ""
+
+    arm_colors = {
+        "sft_r1b_causal_mitm": "#a855f7",
+        "sft_r2_fwdv2": "#22c55e",
+        "sft_r3b_fwdv3": "#f97316",
+    }
+    rows_html: list[str] = []
+    for arm in sft_data["arms"]:
+        key = str(arm.get("key", ""))
+        color = arm_colors.get(key, "#60a5fa")
+        label = html.escape(str(arm.get("label", key)))
+        eval_pts = [h for h in arm.get("history", []) if "eval_reward" in h]
+        for idx, h in enumerate(eval_pts):
+            step = int(h["sft_step"])
+            loss_str = f"{h['sft_loss']:.4f}" if h.get("sft_loss") is not None else "—"
+            ev = float(h["eval_reward"]) * 100.0
+            cnt = round(float(h["eval_reward"]) * 256)
+            as_v = float(h.get("eval_skill_addsub", 0.0)) * 100.0
+            mf_v = float(h.get("eval_skill_mul_flat", 0.0)) * 100.0
+            df_v = float(h.get("eval_skill_div_flat", 0.0)) * 100.0
+            mp_v = float(h.get("eval_skill_mul_parens", 0.0)) * 100.0
+            dp_v = float(h.get("eval_skill_div_parens", 0.0)) * 100.0
+            fmt_v = float(h.get("eval_strict_fmt_rate", 0.0)) * 100.0
+            row_cls = ' class="highlight-row"' if (key == "sft_r3b_fwdv3" and idx == len(eval_pts) - 1) else ""
+            name_cell = f'<td><span class="dot" style="background:{color}"></span><strong>{label}</strong></td>' if idx == 0 else '<td class="muted">↳ 同上</td>'
+            rows_html.append(
+                f"<tr{row_cls}>"
+                f"{name_cell}"
+                f"<td>{step}</td>"
+                f"<td>{loss_str}</td>"
+                f"<td><strong>{ev:.2f}%</strong> <span class=\"muted\">({cnt}/256)</span></td>"
+                f"<td>{as_v:.1f}%</td><td>{mf_v:.1f}%</td><td>{df_v:.1f}%</td>"
+                f"<td>{mp_v:.1f}%</td><td>{dp_v:.1f}%</td><td>{fmt_v:.1f}%</td>"
+                f"</tr>"
+            )
+
+    return f"""
+    <div class="sub-section">
+      <h3 class="sub-heading">Exp10-SFT · SFT 热身阶段中间步评测曲线（256 题不可变均匀测试集，0 → 65 SFT 步）</h3>
+      <p class="sub">
+        在相同不可变 256 题测试集（<code>seed=9001</code>）与零泄漏 SFT 池上，于 SFT 过程中逐点评测 <code>Causal-MITM (25步)</code>、<code>Forward-v2 (60步)</code> 与 <code>Forward-v3 (65步)</code> 的真实泛化曲线与 Cross-Entropy Loss：
+      </p>
+      <div class="chart-toolbar">
+        <div class="tabs" data-sft-tabs="exp10">
+          <button class="tab-btn active" data-sft-metric="eval_reward">SFT 测试解题率 (%)</button>
+          <button class="tab-btn" data-sft-metric="sft_loss">SFT Loss</button>
+          <button class="tab-btn" data-sft-metric="eval_skill_addsub">纯加减 addsub (%)</button>
+          <button class="tab-btn" data-sft-metric="eval_skill_mul_flat">乘平坦 mul_flat (%)</button>
+          <button class="tab-btn" data-sft-metric="eval_skill_div_flat">除平坦 div_flat (%)</button>
+          <button class="tab-btn" data-sft-metric="eval_skill_mul_parens">乘括号 mul_parens (%)</button>
+          <button class="tab-btn" data-sft-metric="eval_skill_div_parens">除括号 div_parens (%)</button>
+          <button class="tab-btn" data-sft-metric="eval_strict_fmt_rate">严格格式率 (%)</button>
+        </div>
+      </div>
+      <div class="chart-box" id="chart-sft-exp10"></div>
+      <div class="conclusion-callout">
+        <strong>SFT 过程曲线三大发现：</strong><br/>
+        1. <strong>第 5 步普遍出现“格式切换低谷（Format-Rewriting Valley）”</strong>：三组 SFT 在第 5 步均从基座的 <code>12.89%</code> 先短暂跌至 <code>0.0% ~ 1.95%</code>（模型正在丢弃闲聊风格、学习 <code>Sort [a,b,c]</code> 因果草稿语法），随后第 10–30 步陡峭爆发。<br/>
+        2. <strong>第 30 步即见分水岭（Forward-v3 全面领先 Forward-v2）</strong>：在 <code>sft_step=30</code> 时，<code>Forward-v3</code> 已达 <strong>89.84% (230/256)</strong>，大幅领先同步 <code>Forward-v2</code> 的 <code>84.38% (216/256)</code>（<strong>+5.5 pp</strong>），尤其 <code>div_flat</code>（<code>90.2% vs 76.5%</code>，+13.7 pp）与 <code>div_parens</code>（<code>80.4% vs 70.6%</code>，+9.8 pp）优势显著。<br/>
+        3. <strong>纯 SFT 平台期（~94.9%）与后置 RL 的 3.5 pp 临门一脚</strong>：<code>Forward-v3</code> 纯 SFT 在第 50–65 步进入平台期（<code>94.92%</code>，<code>div_parens</code> 停在 <code>86.3%</code>），而随后仅 <strong>35 步低 LR 锚定 RL（R3-B）</strong> 即把 <code>div_parens</code> 推至 <strong>100.0% (51/51)</strong>、总分推至 <strong>98.44% (252/256)</strong>。
+      </div>
+      <details style="margin-top:12px;">
+        <summary>展开查看 SFT 全阶段 25 个检查点详细评测表（Causal-MITM / Forward-v2 / Forward-v3）</summary>
+        <div class="table-wrap"><table>
+          <thead>
+            <tr>
+              <th>SFT 曲线</th><th>SFT 步数</th><th>SFT Loss</th><th>测试总解题率</th>
+              <th>addsub</th><th>mul_flat</th><th>div_flat</th><th>mul_parens</th><th>div_parens</th><th>严格格式率</th>
+            </tr>
+          </thead>
+          <tbody>{''.join(rows_html)}</tbody>
+        </table></div>
+      </details>
+
+      <details style="margin-top:12px;">
+        <summary>展开查看三代零后见之明因果草稿格式图解与算例对比（Causal-MITM vs Forward-v2 vs Forward-v3）</summary>
+        <div class="sample-cols" style="margin-top:10px;">
+          <div class="sample-col">
+            <div class="sample-col-title" style="color:#c084fc;">案例 A · [7, 12, 5] → 119（mul_parens：Forward-v2 消除倒推整除）</div>
+            <div class="sample-item fail">
+              <div><strong>Causal-MITM（R1-B 痛点：需心算 119 % 7 == 0）</strong></div>
+              <pre>Sort [12, 7, 5], target 119.
+(12,7)|5 need [119-5=114, 119+5=124]: 12+7=19, 12-7=5, 12*7=84 (no).
+(12,5)|7 need [119-7=112, 119+7=126, 119/7=17]: 12+5=17 -> HIT 17! 17*7=119.</pre>
+            </div>
+            <div class="sample-item ok">
+              <div><strong>Forward-v2 / Forward-v3（零除法：顺向小乘法 *7=119 自动命中）</strong></div>
+              <pre>Sort [12, 7, 5], target 119.
+(12,7)|5 (T*w=595):
+  12+7=19: +5=24, -5=14, *5=95
+  12-7=5: +5=10, -5=0, *5=25
+  12*7=84: +5=89, -5=79, *5=420
+(12,5)|7 (T*w=833):
+  12+5=17: +7=24, -7=10, *7=119 == T!
+&lt;answer&gt; (12 + 5) * 7 &lt;/answer&gt;</pre>
+            </div>
+          </div>
+          <div class="sample-col">
+            <div class="sample-col-title" style="color:#fb923c;">案例 B · [10, 17, 14] → 2 &amp; [16, 8, 9] → 7（Forward-v3 消除最后 7/7 盲区）</div>
+            <div class="sample-item fail">
+              <div><strong>Forward-v2（R2-B 6/7 错题根因：17-10=7 后隐式跳出 14/7=2）</strong></div>
+              <pre>(17,14)|10 (T*w=20):
+  17-14=3: +10=13, 10-3=7          &lt;-- 从不写除法检查
+(17,10)|14 (T*w=28):
+  17-10=7: 14/7=2 == T!            &lt;-- 凭空跳跃，0.6B 极易漏掉</pre>
+            </div>
+            <div class="sample-item ok">
+              <div><strong>Forward-v3（显式 *T=val*T 查 ==w，且 u/v 提前到 u*v 之前）</strong></div>
+              <pre>(17,14)|10 (T*w=20):
+  17-14=3: +10=13, 10-3=7, *T=6    &lt;-- T&lt;w 且 1&lt;val≤w 一律写 *T
+(17,10)|14 (T*w=28):
+  17-10=7: +14=21, 14-7=7, *T=14 == w -&gt; 14/(17-10)=2 == T!
+&lt;answer&gt; 14 / (17 - 10) &lt;/answer&gt;
+
+--- [16, 8, 9] -&gt; 7（u/v 提前，无需先算 16*8=128）---
+(16,8)|9 (T*w=63):
+  16+8=24: +9=33, -9=15
+  16-8=8: +9=17, 9-8=1, *T=56
+  16/8=2: +9=11, 9-2=7 == T!
+&lt;answer&gt; 9 - (16 / 8) &lt;/answer&gt;</pre>
+            </div>
+          </div>
+        </div>
+      </details>
+    </div>
     """
 
 
@@ -363,14 +508,21 @@ def build_html(payloads: list[dict[str, Any]]) -> str:
     """渲染全中文自包含交互式实验报告 HTML。"""
     now_str = dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     safe_json = json.dumps(payloads, ensure_ascii=False).replace("</", "<\\/")
+    sft_data = load_sft_progress()
+    safe_sft_json = json.dumps(sft_data or {}, ensure_ascii=False).replace("</", "<\\/")
+    sft_progress_html = build_sft_progress_html(sft_data)
 
-    total_done = sum(1 for p in payloads if p["status"] == "completed")
+    exp10_done = any(p["id"] == "exp10" and p["status"] == "completed" for p in payloads)
     overview_badge = (
-        f"Exp9 4/4 基线已完成 · Exp10 冲击 ≥98% 迭代进行中"
-        if any(p["id"] == "exp10" for p in payloads)
-        else f"全部 {len(payloads)} 组实验已完成"
+        "Exp9 基线已完成 · Exp10 100步内达成 98.44% (252/256) ≥98% 目标"
+        if exp10_done
+        else (
+            "Exp9 4/4 基线已完成 · Exp10 冲击 ≥98% 迭代进行中"
+            if any(p["id"] == "exp10" for p in payloads)
+            else f"全部 {len(payloads)} 组实验已完成"
+        )
     )
-    overview_cls = "badge-run" if any(p["id"] == "exp10" and p["status"] != "completed" for p in payloads) else "badge-done"
+    overview_cls = "badge-done" if exp10_done else ("badge-run" if any(p["id"] == "exp10" for p in payloads) else "badge-done")
 
     probe_label_map = {
         "sampler_engine": "采样推理引擎",
@@ -666,14 +818,15 @@ def build_html(payloads: list[dict[str, Any]]) -> str:
                   </tbody>
                 </table></div>
               </div>
-              <div class="callout-box">
-                <div class="callout-title">实验十总结论：100 步内从 66.8% 跃升至 98.44%（252/256）的关键三定律</div>
-                <ul>
+              <div class="conclusion-callout">
+                <strong>实验十总结论：100 步内从 66.8% 跃升至 98.44%（252/256）的关键三定律</strong>
+                <ul style="margin:6px 0 0;padding-left:18px;">
                   <li><strong>定律 1 · 零隐式跳跃前向因果表示决定小模型上限（66.8% → 78.5% → 92.6% → 97.3% SFT0）</strong>：在 0.6B 模型上，单靠纯 RL（Exp9 B0/B1）100 步难以自发发现系统化的 3 数搜索策略（停滞在 66.8%）；将倒推整除 <code>T%w==0</code> 替换为零分支前向乘积 <code>causal_forward_v2</code> 使 SFT 起点跳至 92.6%，而补齐 <code>w/(u±v)</code> 的显式 <code>*T=val*T</code> 检查并将 <code>u/v</code> 提前到 <code>u*v</code> 之前（<code>causal_forward_v3</code>）直接把 <code>div_parens</code> 从 88.2% 推至 <strong>100.0% (51/51)</strong>、冷启动 <code>step=0</code> 推至 <strong>97.27% (249/256)</strong>。</li>
-                  <li><strong>定律 2 · 强 SFT 锚定低学习率 AdamW + 难例深挖是 97%→98.4% 临门一脚</strong>：异步 TIM（<code>staleness=2, σ=0.02</code>）下大步长 <code>AdamW(1.5e-5~2e-5)</code> 会瞬间冲散低熵权重（R1-A/B 崩塌）；改为 <code>sft_anchor_ref=True + kl_beta=0.015~0.02 + AdamW(2.5e-6~3.5e-6) + SmoothErrorCurriculum + dynamic_max_rounds=4</code> 后，两臂 KL 均稳控在 <code>0.00015~0.00017</code>，35~40 步 RL 稳定将 <code>R3-A</code> 推至 <strong>98.05% (251/256)</strong>、<code>R3-B</code> 推至 <strong>98.44% (252/256)</strong>，且 <code>strict_fmt</code> 达 <strong>99.61%</strong>。</li>
+                  <li><strong>定律 2 · 强 SFT 锚定低学习率 AdamW + 难例深挖是 95%→98.4% 临门一脚</strong>：异步 TIM（<code>staleness=2, σ=0.02</code>）下大步长 <code>AdamW(1.5e-5~2e-5)</code> 会瞬间冲散低熵权重（R1-A/B 崩塌）；改为 <code>sft_anchor_ref=True + kl_beta=0.015~0.02 + AdamW(2.5e-6~3.5e-6) + SmoothErrorCurriculum + dynamic_max_rounds=4</code> 后，两臂 KL 均稳控在 <code>0.00015~0.00017</code>，35~40 步 RL 稳定将 <code>R3-A</code> 推至 <strong>98.05% (251/256)</strong>、<code>R3-B</code> 推至 <strong>98.44% (252/256)</strong>，且 <code>strict_fmt</code> 达 <strong>99.61%</strong>。</li>
                   <li><strong>定律 3 · 全程严格零修改、零泄漏验证</strong>：256 题测试集（<code>seed=9001</code>）与 128 题验证集（<code>seed=9002</code>）与 Exp9 比特级一致，所有 SFT 池（3840 / 4160 题）与 RL 训练池（1000 题）经运行时断言 <code>assert len(sft_sigs &amp; eval_sigs) == 0</code> 验证零重叠；剩余 4 题（全在 <code>div_flat</code>，为 <code>T=1.0</code> 采样下偶发单步加减算术笔误如 <code>43-20=24</code>）已无任何结构性盲区。</li>
                 </ul>
               </div>
+              {sft_progress_html}
               <h3 class="sub-heading">Exp10 256 题均匀测试集各轮实测汇总</h3>
             """
 
@@ -1079,6 +1232,90 @@ function renderSamples(exp) {{
   renderFor(defaultMethod, null);
 }}
 
+const SFT_PROGRESS = {safe_sft_json};
+const SFT_COLORS = {{
+  sft_r1b_causal_mitm: '#a855f7',
+  sft_r2_fwdv2: '#22c55e',
+  sft_r3b_fwdv3: '#f97316',
+}};
+
+function renderSftChart(metric) {{
+  const box = document.getElementById('chart-sft-exp10');
+  if (!box || !SFT_PROGRESS || !SFT_PROGRESS.arms || SFT_PROGRESS.arms.length === 0) return;
+
+  const W = 860, H = 250, padL = 52, padR = 20, padT = 18, padB = 34;
+  let maxX = 1, minY = 0, maxY = -Infinity;
+  const series = [];
+
+  for (const arm of SFT_PROGRESS.arms) {{
+    const pts = [];
+    for (const h of (arm.history || [])) {{
+      let y = null;
+      if (metric === 'sft_loss') {{
+        if (h.sft_loss !== null && h.sft_loss !== undefined) y = h.sft_loss;
+      }} else if (h[metric] !== null && h[metric] !== undefined) {{
+        y = h[metric] * 100;
+      }}
+      if (y !== null && Number.isFinite(y)) {{
+        const x = h.sft_step;
+        pts.push({{ x, y }});
+        if (x > maxX) maxX = x;
+        if (y > maxY) maxY = y;
+      }}
+    }}
+    if (pts.length > 0) {{
+      series.push({{ key: arm.key, label: arm.label, color: SFT_COLORS[arm.key] || '#60a5fa', pts }});
+    }}
+  }}
+  if (series.length === 0) return;
+
+  if (metric !== 'sft_loss') maxY = Math.max(maxY, 100);
+  if (maxY <= minY) maxY = minY + 1;
+  const spanY = (maxY - minY) * (metric === 'sft_loss' ? 1.12 : 1.05);
+  const sx = x => padL + (x / Math.max(maxX, 1)) * (W - padL - padR);
+  const sy = y => H - padB - ((y - minY) / spanY) * (H - padT - padB);
+
+  let svg = `<svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%;height:auto;display:block;">`;
+  for (let i = 0; i <= 4; i++) {{
+    const yVal = minY + (spanY * i) / 4;
+    const yy = sy(yVal);
+    svg += `<line x1="${{padL}}" y1="${{yy}}" x2="${{W - padR}}" y2="${{yy}}" stroke="#1e293b" stroke-dasharray="3,4"/>`;
+    const lbl = metric === 'sft_loss' ? yVal.toFixed(2) : yVal.toFixed(0) + '%';
+    svg += `<text x="${{padL - 8}}" y="${{yy + 4}}" text-anchor="end" fill="#94a3b8" font-size="11">${{lbl}}</text>`;
+  }}
+  const xTicks = 5;
+  for (let i = 0; i <= xTicks; i++) {{
+    const xv = Math.round((maxX * i) / xTicks);
+    const xx = sx(xv);
+    svg += `<text x="${{xx}}" y="${{H - 10}}" text-anchor="middle" fill="#94a3b8" font-size="11">${{xv}}</text>`;
+  }}
+  svg += `<text x="${{W / 2}}" y="${{H - 1}}" text-anchor="middle" fill="#64748b" font-size="10">SFT 梯度步数 (SFT Step, bs=64)</text>`;
+
+  for (const s of series) {{
+    const d = s.pts.map((p, idx) => `${{idx === 0 ? 'M' : 'L'}}${{sx(p.x).toFixed(1)}},${{sy(p.y).toFixed(1)}}`).join(' ');
+    svg += `<path d="${{d}}" fill="none" stroke="${{s.color}}" stroke-width="2.4" stroke-linejoin="round" />`;
+    for (const p of s.pts) {{
+      if (metric === 'sft_loss' && p.x % 5 !== 0 && p.x !== 1) continue;
+      const valTxt = metric === 'sft_loss' ? p.y.toFixed(4) : p.y.toFixed(2) + '%';
+      svg += `<circle cx="${{sx(p.x).toFixed(1)}}" cy="${{sy(p.y).toFixed(1)}}" r="3.4" fill="${{s.color}}" data-tip="${{s.label}} | SFT 第 ${{p.x}} 步: ${{valTxt}}" />`;
+    }}
+  }}
+  svg += `</svg><div class="tooltip"></div>`;
+  const legend = series.map(s => `<span><span class="dot" style="background:${{s.color}}"></span>${{s.label}}</span>`).join('');
+  box.innerHTML = svg + `<div class="legend">${{legend}}</div>`;
+
+  const tip = box.querySelector('.tooltip');
+  box.querySelectorAll('circle').forEach(c => {{
+    c.addEventListener('mouseenter', e => {{
+      tip.textContent = c.getAttribute('data-tip');
+      tip.style.display = 'block';
+      tip.style.left = Math.min(e.offsetX + 12, box.clientWidth - 240) + 'px';
+      tip.style.top = Math.max(e.offsetY - 28, 4) + 'px';
+    }});
+    c.addEventListener('mouseleave', () => {{ tip.style.display = 'none'; }});
+  }});
+}}
+
 EXPERIMENTS.forEach(exp => {{
   renderChart(exp, 'eval_reward');
   renderSamples(exp);
@@ -1093,6 +1330,18 @@ EXPERIMENTS.forEach(exp => {{
     }});
   }}
 }});
+
+renderSftChart('eval_reward');
+const sftTabs = document.querySelector('.tabs[data-sft-tabs="exp10"]');
+if (sftTabs) {{
+  sftTabs.querySelectorAll('.tab-btn').forEach(btn => {{
+    btn.addEventListener('click', () => {{
+      sftTabs.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderSftChart(btn.getAttribute('data-sft-metric'));
+    }});
+  }});
+}}
 </script>
 </body>
 </html>
