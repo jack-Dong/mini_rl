@@ -987,6 +987,7 @@ def _sample_rl_batch(
         "strict_fmt_overlong_fail_process",
         "strict_fmt_overlong_fail_process_faith",
         "strict_fmt_fail_process_faith",
+        "strict_fmt_fail_process_faith_duppen",
     )
     collected_raw_slices: list[tuple[dict[str, Any], int, int]] = []
     collected_raw: list[float] = []
@@ -1046,7 +1047,11 @@ def _sample_rl_batch(
                 if max(raw_list[s:e]) <= 0.5:
                     for idx in range(s, e):
                         pstats = evaluate_countdown_process_trace(raw_roll["texts"][idx], grouped_probs[idx])
-                        shaped_list[idx] = float(pstats["process_score"])
+                        pscore = float(pstats["process_score"])
+                        if vcfg.reward_shaping == "strict_fmt_fail_process_faith_duppen":
+                            n_dup = raw_roll["texts"][idx].count("(dup)</out>")
+                            pscore = max(0.0, pscore - 0.03 * float(min(n_dup, 5)))
+                        shaped_list[idx] = pscore
         if rnd == 0:
             init_raw_mean = float(np.mean(raw_list))
             fallback = (raw_roll, raw_list, shaped_list)
@@ -1734,6 +1739,7 @@ METHOD_COLORS: dict[str, str] = {
     "exp12_ctx1024_calc_tool_process": "#e11d48",
     "exp13_tir_calls32_b1": "#0ea5e9",
     "exp13_tir_calls32_feedback_process": "#d946ef",
+    "exp14_tir_calls32_feedback_duppen": "#10b981",
 }
 
 

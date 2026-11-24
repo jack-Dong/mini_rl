@@ -1,0 +1,3717 @@
+{
+  "status": "completed",
+  "experiment_fingerprint": "ff3f3f0aa8e32afdbd7e1b6f51e285cce16949f7cb19dc4db5fef2cf9f3a9e40",
+  "args": {
+    "model_id": "Qwen/Qwen3-0.6B",
+    "methods": [
+      "exp14_tir_calls32_feedback_duppen"
+    ],
+    "steps": 100,
+    "eval_every": 20,
+    "sample_steps": null,
+    "num_prompts": 4,
+    "group_size": 16,
+    "eval_prompts": 256,
+    "val_prompts": 128,
+    "max_new_tokens": 1024,
+    "max_tool_calls": 32,
+    "micro_batch_size": 4,
+    "num_operands": 3,
+    "max_number": 25,
+    "max_target": 200,
+    "lr": 0.01,
+    "max_grad_norm": 1.0,
+    "staleness": 2,
+    "weight_mismatch_sigma": 0.02,
+    "topk": 128,
+    "tis_max": 2.0,
+    "reward_mode": "group_centered",
+    "seed": 0,
+    "vllm_dtype": "float16",
+    "gpu_memory_utilization": 0.25,
+    "max_model_len": 1536,
+    "enforce_eager": false,
+    "output_dir": "/content/exp14",
+    "results_filename": "results.json",
+    "plot_filename": "plot.png",
+    "resume": false
+  },
+  "engine_drift_probe": {
+    "sampler_engine": "vLLM V1 (float16, calc-tool-TIR-duppen, uniform-5stratum-256test-128val, max_tok=1024, calls=32, staleness=2, sigma=0.02)",
+    "trainer_engine": "HF FP32 master + BF16 sdpa parallel forward",
+    "mean_abs_logp_diff": 0.04383799061179161,
+    "max_abs_logp_diff": 0.9374415278434753,
+    "initial_kl_samp_train": 0.010583684779703617,
+    "initial_max_is_ratio": 2.1389944553375244
+  },
+  "results": [
+    {
+      "method": "exp14_tir_calls32_feedback_duppen",
+      "name": "Exp14: \u8ba1\u7b97\u5668 TIR (Exp13-B + (dup) \u76f4\u63a5\u60e9\u7f5a, calls=32, ctx=1024, 0 SFT)",
+      "elapsed_sec": 3282.5215146541595,
+      "history": [
+        {
+          "step": 0.0,
+          "train_reward": 0.140625,
+          "loss": 0.014059276145417243,
+          "kl_samp_train": 0.0069543198506129816,
+          "grad_norm": 0.7191221117973328,
+          "max_is_ratio": 4.191661357879639,
+          "frac_masked": 0.024754942681508556,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 94.046875,
+          "kl_ref": 0.00067276612956533,
+          "dyn_rounds": 2.0,
+          "lr": 0.004,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "eval_reward": 0.14453125,
+          "eval_addsub_reward": 0.25,
+          "eval_mul_reward": 0.1568627450980392,
+          "eval_div_reward": 0.0784313725490196,
+          "eval_parens_reward": 0.11764705882352941,
+          "eval_muldiv_reward": 0.11764705882352941,
+          "eval_expr_muldiv_frac": 0.6486486486486487,
+          "eval_strict_fmt_rate": 0.7265625,
+          "eval_skill_addsub": 0.25,
+          "eval_skill_mul_flat": 0.17647058823529413,
+          "eval_skill_div_flat": 0.058823529411764705,
+          "eval_skill_mul_parens": 0.13725490196078433,
+          "eval_skill_div_parens": 0.09803921568627451,
+          "eval_calc_call_rate": 0.69921875,
+          "eval_avg_calc_calls": 2.1875
+        },
+        {
+          "step": 1.0,
+          "train_reward": 0.140625,
+          "loss": 0.02111412995145656,
+          "kl_samp_train": 0.004886516139751013,
+          "grad_norm": 0.9148162007331848,
+          "max_is_ratio": 3.416862726211548,
+          "frac_masked": 0.023633058313522585,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 111.734375,
+          "kl_ref": 0.0006892630756693176,
+          "dyn_rounds": 1.0,
+          "lr": 0.006,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          }
+        },
+        {
+          "step": 2.0,
+          "train_reward": 0.171875,
+          "loss": 0.038363895611837506,
+          "kl_samp_train": 0.00963980895279028,
+          "grad_norm": 0.8764380216598511,
+          "max_is_ratio": 6.800475120544434,
+          "frac_masked": 0.027482538718493776,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 102.90625,
+          "kl_ref": 0.006096481353795677,
+          "dyn_rounds": 2.0,
+          "lr": 0.008,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          }
+        },
+        {
+          "step": 3.0,
+          "train_reward": 0.328125,
+          "loss": -0.01919625864138652,
+          "kl_samp_train": 0.002520891112207577,
+          "grad_norm": 0.9369614720344543,
+          "max_is_ratio": 2.5774316787719727,
+          "frac_masked": 0.015894039735099338,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 235.9375,
+          "kl_ref": 0.004695110684199049,
+          "dyn_rounds": 2.0,
+          "lr": 0.01,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          }
+        },
+        {
+          "step": 4.0,
+          "train_reward": 0.15625,
+          "loss": -0.027083590044640005,
+          "kl_samp_train": 0.004198561909526519,
+          "grad_norm": 0.8938692212104797,
+          "max_is_ratio": 3.6078896522521973,
+          "frac_masked": 0.024049398765030875,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 192.3125,
+          "kl_ref": 0.010659122761480599,
+          "dyn_rounds": 2.0,
+          "lr": 0.01,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          }
+        },
+        {
+          "step": 5.0,
+          "train_reward": 0.140625,
+          "loss": -0.023576087318360806,
+          "kl_samp_train": 0.0061887281869085105,
+          "grad_norm": 1.0822160243988037,
+          "max_is_ratio": 2.787714958190918,
+          "frac_masked": 0.0347009593794652,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 382.734375,
+          "kl_ref": 0.009317871735372891,
+          "dyn_rounds": 2.0,
+          "lr": 0.009997949715028473,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          }
+        },
+        {
+          "step": 6.0,
+          "train_reward": 0.234375,
+          "loss": -0.11697871307842433,
+          "kl_samp_train": 0.003958687974967203,
+          "grad_norm": 1.0159050226211548,
+          "max_is_ratio": 2.766629457473755,
+          "frac_masked": 0.02066582269819003,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 456.671875,
+          "kl_ref": 0.019724953075477718,
+          "dyn_rounds": 1.0,
+          "lr": 0.009991801102070404,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          }
+        },
+        {
+          "step": 7.0,
+          "train_reward": 0.359375,
+          "loss": -0.015720087016234174,
+          "kl_samp_train": 0.005791114405903873,
+          "grad_norm": 1.10932457447052,
+          "max_is_ratio": 3.49293851852417,
+          "frac_masked": 0.026319235301820086,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 238.65625,
+          "kl_ref": 0.04541647595011846,
+          "dyn_rounds": 1.0,
+          "lr": 0.009981560884543793,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          }
+        },
+        {
+          "step": 8.0,
+          "train_reward": 0.390625,
+          "loss": -0.11011462373426184,
+          "kl_samp_train": 0.014892209281485339,
+          "grad_norm": 0.911735475063324,
+          "max_is_ratio": 5.044100761413574,
+          "frac_masked": 0.05907968010718921,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 373.171875,
+          "kl_ref": 0.06806024127243522,
+          "dyn_rounds": 1.0,
+          "lr": 0.009967240259976157,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          }
+        },
+        {
+          "step": 9.0,
+          "train_reward": 0.53125,
+          "loss": -0.094948953948915,
+          "kl_samp_train": 0.007169706747755887,
+          "grad_norm": 1.0563899278640747,
+          "max_is_ratio": 3.288174867630005,
+          "frac_masked": 0.031830589064013384,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 354.90625,
+          "kl_ref": 0.08937454391577572,
+          "dyn_rounds": 1.0,
+          "lr": 0.009948854887760209,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          }
+        },
+        {
+          "step": 10.0,
+          "train_reward": 0.453125,
+          "loss": -0.35495701991021633,
+          "kl_samp_train": 0.011468700119420576,
+          "grad_norm": 1.3101050853729248,
+          "max_is_ratio": 4.361376762390137,
+          "frac_masked": 0.044147332546860665,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 596.015625,
+          "kl_ref": 0.07379119729039428,
+          "dyn_rounds": 1.0,
+          "lr": 0.009926424872030534,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          }
+        },
+        {
+          "step": 11.0,
+          "train_reward": 0.453125,
+          "loss": -0.2094824550440535,
+          "kl_samp_train": 0.017272532286279,
+          "grad_norm": 1.1522578001022339,
+          "max_is_ratio": 7.6101298332214355,
+          "frac_masked": 0.06059699055808005,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 574.234375,
+          "kl_ref": 0.060337515371140515,
+          "dyn_rounds": 1.0,
+          "lr": 0.009899974739680023,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          }
+        },
+        {
+          "step": 12.0,
+          "train_reward": 0.609375,
+          "loss": -0.06337503385748278,
+          "kl_samp_train": 0.005612161712223134,
+          "grad_norm": 1.1283949613571167,
+          "max_is_ratio": 3.603271722793579,
+          "frac_masked": 0.025087167276128922,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 367.46875,
+          "kl_ref": 0.051729420596152834,
+          "dyn_rounds": 2.0,
+          "lr": 0.009869533413540058,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          }
+        },
+        {
+          "step": 13.0,
+          "train_reward": 0.46875,
+          "loss": -0.21122059458866715,
+          "kl_samp_train": 0.00815261917892248,
+          "grad_norm": 1.196259617805481,
+          "max_is_ratio": 7.76735782623291,
+          "frac_masked": 0.033577940849455194,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 491.859375,
+          "kl_ref": 0.05025117964365722,
+          "dyn_rounds": 1.0,
+          "lr": 0.009835134180753841,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          }
+        },
+        {
+          "step": 14.0,
+          "train_reward": 0.515625,
+          "loss": -0.13286639899251895,
+          "kl_samp_train": 0.013623527972283627,
+          "grad_norm": 1.1950466632843018,
+          "max_is_ratio": 12.988301277160645,
+          "frac_masked": 0.04635074368730543,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 316.203125,
+          "kl_ref": 0.05316888309958872,
+          "dyn_rounds": 2.0,
+          "lr": 0.00979681465637738,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          }
+        },
+        {
+          "step": 15.0,
+          "train_reward": 0.609375,
+          "loss": -0.11577557070995681,
+          "kl_samp_train": 0.005660797007695637,
+          "grad_norm": 1.0677049160003662,
+          "max_is_ratio": 5.458324432373047,
+          "frac_masked": 0.027387898859275613,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 297.234375,
+          "kl_ref": 0.058295588384809874,
+          "dyn_rounds": 1.0,
+          "lr": 0.009754616742247977,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          }
+        },
+        {
+          "step": 16.0,
+          "train_reward": 0.34375,
+          "loss": 0.007529197493568063,
+          "kl_samp_train": 0.010028151413966065,
+          "grad_norm": 1.0525193214416504,
+          "max_is_ratio": 5.6400532722473145,
+          "frac_masked": 0.03845738360159879,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 433.921875,
+          "kl_ref": 0.04904733458455074,
+          "dyn_rounds": 1.0,
+          "lr": 0.009708586581165192,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          }
+        },
+        {
+          "step": 17.0,
+          "train_reward": 0.40625,
+          "loss": -0.07755099239875562,
+          "kl_samp_train": 0.011305412644488937,
+          "grad_norm": 1.044119119644165,
+          "max_is_ratio": 5.436713695526123,
+          "frac_masked": 0.044329857236310465,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 406.046875,
+          "kl_ref": 0.05189105460416882,
+          "dyn_rounds": 1.0,
+          "lr": 0.00965877450643436,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          }
+        },
+        {
+          "step": 18.0,
+          "train_reward": 0.5,
+          "loss": -0.15950709625030868,
+          "kl_samp_train": 0.006473628501285996,
+          "grad_norm": 1.1748936176300049,
+          "max_is_ratio": 4.970358848571777,
+          "frac_masked": 0.026028547439126783,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 483.84375,
+          "kl_ref": 0.05326666237887105,
+          "dyn_rounds": 2.0,
+          "lr": 0.009605234986827863,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          }
+        },
+        {
+          "step": 19.0,
+          "train_reward": 0.5625,
+          "loss": -0.18214928288944066,
+          "kl_samp_train": 0.007273254910407143,
+          "grad_norm": 1.3265804052352905,
+          "max_is_ratio": 4.065861225128174,
+          "frac_masked": 0.03227768541421678,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 385.328125,
+          "kl_ref": 0.0678297367454044,
+          "dyn_rounds": 1.0,
+          "lr": 0.009548026567024333,
+          "bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          },
+          "target_bucket_weights": {
+            "addsub": 0.203125,
+            "mul_flat": 0.19921875,
+            "div_flat": 0.19921875,
+            "mul_parens": 0.19921875,
+            "div_parens": 0.19921875
+          }
+        },
+        {
+          "step": 20.0,
+          "train_reward": 0.6875,
+          "loss": -0.3281202393118292,
+          "kl_samp_train": 0.012703881486830043,
+          "grad_norm": 1.34231436252594,
+          "max_is_ratio": 5.136855125427246,
+          "frac_masked": 0.05073185119640158,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 423.796875,
+          "kl_ref": 0.05743870051109399,
+          "dyn_rounds": 1.0,
+          "lr": 0.009487211803590903,
+          "bucket_weights": {
+            "addsub": 0.19692156227095903,
+            "mul_flat": 0.19748213127924677,
+            "div_flat": 0.20617717553701304,
+            "mul_parens": 0.20008527724530642,
+            "div_parens": 0.19933385366747478
+          },
+          "target_bucket_weights": {
+            "addsub": 0.12558202838698768,
+            "mul_flat": 0.1775110159905847,
+            "div_flat": 0.2861990692126628,
+            "mul_parens": 0.2100503405663303,
+            "div_parens": 0.20065754584343465
+          },
+          "val_bucket_acc": {
+            "addsub": 0.7692307692307693,
+            "mul_flat": 0.5384615384615384,
+            "div_flat": 0.07692307692307693,
+            "mul_parens": 0.4,
+            "div_parens": 0.44
+          },
+          "eval_reward": 0.62890625,
+          "eval_addsub_reward": 0.7692307692307693,
+          "eval_mul_reward": 0.7254901960784313,
+          "eval_div_reward": 0.46078431372549017,
+          "eval_parens_reward": 0.5980392156862745,
+          "eval_muldiv_reward": 0.5931372549019608,
+          "eval_expr_muldiv_frac": 0.7577639751552795,
+          "eval_strict_fmt_rate": 0.81640625,
+          "eval_skill_addsub": 0.7692307692307693,
+          "eval_skill_mul_flat": 0.7647058823529411,
+          "eval_skill_div_flat": 0.4117647058823529,
+          "eval_skill_mul_parens": 0.6862745098039216,
+          "eval_skill_div_parens": 0.5098039215686274,
+          "eval_calc_call_rate": 0.41796875,
+          "eval_avg_calc_calls": 2.3515625
+        },
+        {
+          "step": 21.0,
+          "train_reward": 0.765625,
+          "loss": -0.12304016397683881,
+          "kl_samp_train": 0.006791552534974516,
+          "grad_norm": 1.1010652780532837,
+          "max_is_ratio": 3.3145596981048584,
+          "frac_masked": 0.023712737127371274,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 392.0625,
+          "kl_ref": 0.05865032449020223,
+          "dyn_rounds": 1.0,
+          "lr": 0.009422857196578507,
+          "bucket_weights": {
+            "addsub": 0.19121439956024133,
+            "mul_flat": 0.1958844420561538,
+            "div_flat": 0.21257892703106504,
+            "mul_parens": 0.20088248231098832,
+            "div_parens": 0.19943974904155157
+          },
+          "target_bucket_weights": {
+            "addsub": 0.12558202838698768,
+            "mul_flat": 0.1775110159905847,
+            "div_flat": 0.2861990692126628,
+            "mul_parens": 0.2100503405663303,
+            "div_parens": 0.20065754584343465
+          }
+        },
+        {
+          "step": 22.0,
+          "train_reward": 0.421875,
+          "loss": -0.12966581410728395,
+          "kl_samp_train": 0.008929648813284109,
+          "grad_norm": 1.0904794931411743,
+          "max_is_ratio": 4.542164325714111,
+          "frac_masked": 0.03918522963956649,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 442.609375,
+          "kl_ref": 0.05056612744191475,
+          "dyn_rounds": 1.0,
+          "lr": 0.009355033116805075,
+          "bucket_weights": {
+            "addsub": 0.18596380986638106,
+            "mul_flat": 0.19441456797090825,
+            "div_flat": 0.21846853840559288,
+            "mul_parens": 0.20161591097141568,
+            "div_parens": 0.1995371727857022
+          },
+          "target_bucket_weights": {
+            "addsub": 0.12558202838698768,
+            "mul_flat": 0.1775110159905847,
+            "div_flat": 0.2861990692126628,
+            "mul_parens": 0.2100503405663303,
+            "div_parens": 0.20065754584343465
+          }
+        },
+        {
+          "step": 23.0,
+          "train_reward": 0.421875,
+          "loss": -0.06318394493428059,
+          "kl_samp_train": 0.014757513153571222,
+          "grad_norm": 0.9193016886711121,
+          "max_is_ratio": 4.711785793304443,
+          "frac_masked": 0.05540576974925856,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 347.71875,
+          "kl_ref": 0.06401922332744474,
+          "dyn_rounds": 2.0,
+          "lr": 0.009283813728906054,
+          "bucket_weights": {
+            "addsub": 0.1811332673480296,
+            "mul_flat": 0.19306228381248236,
+            "div_flat": 0.2238869808701585,
+            "mul_parens": 0.20229066533900886,
+            "div_parens": 0.19962680263032082
+          },
+          "target_bucket_weights": {
+            "addsub": 0.12558202838698768,
+            "mul_flat": 0.1775110159905847,
+            "div_flat": 0.2861990692126628,
+            "mul_parens": 0.2100503405663303,
+            "div_parens": 0.20065754584343465
+          }
+        },
+        {
+          "step": 24.0,
+          "train_reward": 0.6875,
+          "loss": -0.2030594195239246,
+          "kl_samp_train": 0.005705157331745124,
+          "grad_norm": 1.3068320751190186,
+          "max_is_ratio": 5.8957061767578125,
+          "frac_masked": 0.021573220492670395,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 413.5625,
+          "kl_ref": 0.05306844522500121,
+          "dyn_rounds": 1.0,
+          "lr": 0.009209276910236477,
+          "bucket_weights": {
+            "addsub": 0.17668916823114622,
+            "mul_flat": 0.19181818238673048,
+            "div_flat": 0.2288719479375588,
+            "mul_parens": 0.20291143935719452,
+            "div_parens": 0.19970926208736986
+          },
+          "target_bucket_weights": {
+            "addsub": 0.12558202838698768,
+            "mul_flat": 0.1775110159905847,
+            "div_flat": 0.2861990692126628,
+            "mul_parens": 0.2100503405663303,
+            "div_parens": 0.20065754584343465
+          }
+        },
+        {
+          "step": 25.0,
+          "train_reward": 0.328125,
+          "loss": -0.17173053239821456,
+          "kl_samp_train": 0.008824368737303802,
+          "grad_norm": 1.064841389656067,
+          "max_is_ratio": 4.780426979064941,
+          "frac_masked": 0.03786279683377309,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 473.75,
+          "kl_ref": 0.05890944186489941,
+          "dyn_rounds": 1.0,
+          "lr": 0.009131504165713223,
+          "bucket_weights": {
+            "addsub": 0.17260059704361355,
+            "mul_flat": 0.19067360907503883,
+            "div_flat": 0.23345811763956714,
+            "mul_parens": 0.20348255145392538,
+            "div_parens": 0.19978512478785504
+          },
+          "target_bucket_weights": {
+            "addsub": 0.12558202838698768,
+            "mul_flat": 0.1775110159905847,
+            "div_flat": 0.2861990692126628,
+            "mul_parens": 0.2100503405663303,
+            "div_parens": 0.20065754584343465
+          }
+        },
+        {
+          "step": 26.0,
+          "train_reward": 0.40625,
+          "loss": -0.16770618699956685,
+          "kl_samp_train": 0.01346836033052636,
+          "grad_norm": 1.2585844993591309,
+          "max_is_ratio": 5.874229431152344,
+          "frac_masked": 0.05016295400329268,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 465.046875,
+          "kl_ref": 0.05341658688190743,
+          "dyn_rounds": 1.0,
+          "lr": 0.009050580538690577,
+          "bucket_weights": {
+            "addsub": 0.1688391115510835,
+            "mul_flat": 0.18962060162828248,
+            "div_flat": 0.2376773937654148,
+            "mul_parens": 0.20400797458291778,
+            "div_parens": 0.1998549184723014
+          },
+          "target_bucket_weights": {
+            "addsub": 0.12558202838698768,
+            "mul_flat": 0.1775110159905847,
+            "div_flat": 0.2861990692126628,
+            "mul_parens": 0.2100503405663303,
+            "div_parens": 0.20065754584343465
+          }
+        },
+        {
+          "step": 27.0,
+          "train_reward": 0.3125,
+          "loss": -0.06969482501153834,
+          "kl_samp_train": 0.007241495688529458,
+          "grad_norm": 0.7959056496620178,
+          "max_is_ratio": 5.033322334289551,
+          "frac_masked": 0.027354900095147478,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 197.0625,
+          "kl_ref": 0.055620229626095107,
+          "dyn_rounds": 1.0,
+          "lr": 0.008966594517966584,
+          "bucket_weights": {
+            "addsub": 0.16537854489795584,
+            "mul_flat": 0.18865183477726666,
+            "div_flat": 0.24155912780119465,
+            "mul_parens": 0.20449136386159078,
+            "div_parens": 0.19991912866199207
+          },
+          "target_bucket_weights": {
+            "addsub": 0.12558202838698768,
+            "mul_flat": 0.1775110159905847,
+            "div_flat": 0.2861990692126628,
+            "mul_parens": 0.2100503405663303,
+            "div_parens": 0.20065754584343465
+          }
+        },
+        {
+          "step": 28.0,
+          "train_reward": 0.25,
+          "loss": -0.026780831045471132,
+          "kl_samp_train": 0.011644692898635886,
+          "grad_norm": 0.6708589196205139,
+          "max_is_ratio": 11.295645713806152,
+          "frac_masked": 0.03476092695805221,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 213.0625,
+          "kl_ref": 0.050590220068374596,
+          "dyn_rounds": 2.0,
+          "lr": 0.008879637941021833,
+          "bucket_weights": {
+            "addsub": 0.1621948235770784,
+            "mul_flat": 0.1877605692743321,
+            "div_flat": 0.24513032311411212,
+            "mul_parens": 0.20493608199796995,
+            "div_parens": 0.19997820203650749
+          },
+          "target_bucket_weights": {
+            "addsub": 0.12558202838698768,
+            "mul_flat": 0.1775110159905847,
+            "div_flat": 0.2861990692126628,
+            "mul_parens": 0.2100503405663303,
+            "div_parens": 0.20065754584343465
+          }
+        },
+        {
+          "step": 29.0,
+          "train_reward": 0.265625,
+          "loss": 0.016415236415923573,
+          "kl_samp_train": 0.014998066804970905,
+          "grad_norm": 0.9555331468582153,
+          "max_is_ratio": 10.837165832519531,
+          "frac_masked": 0.053980891719745225,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 196.25,
+          "kl_ref": 0.06866862956126024,
+          "dyn_rounds": 1.0,
+          "lr": 0.00878980589359653,
+          "bucket_weights": {
+            "addsub": 0.15926579996187115,
+            "mul_flat": 0.18694060501163232,
+            "div_flat": 0.2484158228019962,
+            "mul_parens": 0.20534522268343877,
+            "div_parens": 0.20003254954106167
+          },
+          "target_bucket_weights": {
+            "addsub": 0.12558202838698768,
+            "mul_flat": 0.1775110159905847,
+            "div_flat": 0.2861990692126628,
+            "mul_parens": 0.2100503405663303,
+            "div_parens": 0.20065754584343465
+          }
+        },
+        {
+          "step": 30.0,
+          "train_reward": 0.28125,
+          "loss": -0.1431636612105649,
+          "kl_samp_train": 0.004284001986005673,
+          "grad_norm": 1.0949424505233765,
+          "max_is_ratio": 3.2655282020568848,
+          "frac_masked": 0.02191765305544543,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 551.78125,
+          "kl_ref": 0.054680463431503575,
+          "dyn_rounds": 1.0,
+          "lr": 0.008697196605715633,
+          "bucket_weights": {
+            "addsub": 0.15657109823588047,
+            "mul_flat": 0.1861862378899485,
+            "div_flat": 0.2514384825148495,
+            "mul_parens": 0.2057216321140701,
+            "div_parens": 0.2000825492452515
+          },
+          "target_bucket_weights": {
+            "addsub": 0.12558202838698768,
+            "mul_flat": 0.1775110159905847,
+            "div_flat": 0.2861990692126628,
+            "mul_parens": 0.2100503405663303,
+            "div_parens": 0.20065754584343465
+          }
+        },
+        {
+          "step": 31.0,
+          "train_reward": 0.546875,
+          "loss": -0.19191467220662162,
+          "kl_samp_train": 0.008302220367198526,
+          "grad_norm": 1.2113767862319946,
+          "max_is_ratio": 4.736851692199707,
+          "frac_masked": 0.038081647499930045,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 558.421875,
+          "kl_ref": 0.05457926651744298,
+          "dyn_rounds": 1.0,
+          "lr": 0.008601911344275763,
+          "bucket_weights": {
+            "addsub": 0.15409197264796903,
+            "mul_flat": 0.18549222013799938,
+            "div_flat": 0.25421932945067455,
+            "mul_parens": 0.20606792879025085,
+            "div_parens": 0.2001285489731061
+          },
+          "target_bucket_weights": {
+            "addsub": 0.12558202838698768,
+            "mul_flat": 0.1775110159905847,
+            "div_flat": 0.2861990692126628,
+            "mul_parens": 0.2100503405663303,
+            "div_parens": 0.20065754584343465
+          }
+        },
+        {
+          "step": 32.0,
+          "train_reward": 0.703125,
+          "loss": -0.13407256692880765,
+          "kl_samp_train": 0.01703355645368837,
+          "grad_norm": 1.2256861925125122,
+          "max_is_ratio": 6.53184175491333,
+          "frac_masked": 0.05575242973930739,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 445.328125,
+          "kl_ref": 0.05663383534479876,
+          "dyn_rounds": 2.0,
+          "lr": 0.008504054302311343,
+          "bucket_weights": {
+            "addsub": 0.15181117710709052,
+            "mul_flat": 0.18485372380620618,
+            "div_flat": 0.2567777086316336,
+            "mul_parens": 0.2063865217323372,
+            "div_parens": 0.2001708687227324
+          },
+          "target_bucket_weights": {
+            "addsub": 0.12558202838698768,
+            "mul_flat": 0.1775110159905847,
+            "div_flat": 0.2861990692126628,
+            "mul_parens": 0.2100503405663303,
+            "div_parens": 0.20065754584343465
+          }
+        },
+        {
+          "step": 33.0,
+          "train_reward": 0.53125,
+          "loss": -0.15205678367055953,
+          "kl_samp_train": 0.004783359502085598,
+          "grad_norm": 1.1322643756866455,
+          "max_is_ratio": 6.016910552978516,
+          "frac_masked": 0.02336600246641137,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 481.46875,
+          "kl_ref": 0.04571044079061377,
+          "dyn_rounds": 1.0,
+          "lr": 0.008403732485061039,
+          "bucket_weights": {
+            "addsub": 0.1497128452094823,
+            "mul_flat": 0.18426630718095646,
+            "div_flat": 0.25913141747811597,
+            "mul_parens": 0.20667962723905664,
+            "div_parens": 0.2002098028923886
+          },
+          "target_bucket_weights": {
+            "addsub": 0.12558202838698768,
+            "mul_flat": 0.1775110159905847,
+            "div_flat": 0.2861990692126628,
+            "mul_parens": 0.2100503405663303,
+            "div_parens": 0.20065754584343465
+          }
+        },
+        {
+          "step": 34.0,
+          "train_reward": 0.609375,
+          "loss": -0.14815279209869914,
+          "kl_samp_train": 0.009039514229545898,
+          "grad_norm": 1.0685368776321411,
+          "max_is_ratio": 5.2675862312316895,
+          "frac_masked": 0.028417630815477646,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 447.015625,
+          "kl_ref": 0.048424716197297234,
+          "dyn_rounds": 2.0,
+          "lr": 0.008301055592959102,
+          "bucket_weights": {
+            "addsub": 0.14778237986368273,
+            "mul_flat": 0.18372588388572672,
+            "div_flat": 0.2612968296168797,
+            "mul_parens": 0.20694928430523854,
+            "div_parens": 0.2002456223284723
+          },
+          "target_bucket_weights": {
+            "addsub": 0.12558202838698768,
+            "mul_flat": 0.1775110159905847,
+            "div_flat": 0.2861990692126628,
+            "mul_parens": 0.2100503405663303,
+            "div_parens": 0.20065754584343465
+          }
+        },
+        {
+          "step": 35.0,
+          "train_reward": 0.640625,
+          "loss": -0.1298413990298286,
+          "kl_samp_train": 0.01813058295154724,
+          "grad_norm": 1.131953477859497,
+          "max_is_ratio": 51.104557037353516,
+          "frac_masked": 0.05104760342777482,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 381.078125,
+          "kl_ref": 0.06467988825483688,
+          "dyn_rounds": 1.0,
+          "lr": 0.008196135901679558,
+          "bucket_weights": {
+            "addsub": 0.14600635174554713,
+            "mul_flat": 0.18322869445411535,
+            "div_flat": 0.26328900878454237,
+            "mul_parens": 0.20719736880612588,
+            "div_parens": 0.2002785762096693
+          },
+          "target_bucket_weights": {
+            "addsub": 0.12558202838698768,
+            "mul_flat": 0.1775110159905847,
+            "div_flat": 0.2861990692126628,
+            "mul_parens": 0.2100503405663303,
+            "div_parens": 0.20065754584343465
+          }
+        },
+        {
+          "step": 36.0,
+          "train_reward": 0.703125,
+          "loss": -0.20020306413061917,
+          "kl_samp_train": 0.005859098717604482,
+          "grad_norm": 1.3339163064956665,
+          "max_is_ratio": 3.127439498901367,
+          "frac_masked": 0.022899942660550458,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 436.0,
+          "kl_ref": 0.06736861265033757,
+          "dyn_rounds": 1.0,
+          "lr": 0.008089088139364407,
+          "bucket_weights": {
+            "addsub": 0.14437240587686237,
+            "mul_flat": 0.1827712801770329,
+            "div_flat": 0.265121813618792,
+            "mul_parens": 0.20742560654694223,
+            "div_parens": 0.20030889378037053
+          },
+          "target_bucket_weights": {
+            "addsub": 0.12558202838698768,
+            "mul_flat": 0.1775110159905847,
+            "div_flat": 0.2861990692126628,
+            "mul_parens": 0.2100503405663303,
+            "div_parens": 0.20065754584343465
+          }
+        },
+        {
+          "step": 37.0,
+          "train_reward": 0.859375,
+          "loss": -0.14460300805512816,
+          "kl_samp_train": 0.01234853744580419,
+          "grad_norm": 1.0556572675704956,
+          "max_is_ratio": 4.436835765838623,
+          "frac_masked": 0.03923459743065468,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 405.015625,
+          "kl_ref": 0.07411220661353322,
+          "dyn_rounds": 2.0,
+          "lr": 0.00798002936117008,
+          "bucket_weights": {
+            "addsub": 0.1428691756776724,
+            "mul_flat": 0.18235045904211702,
+            "div_flat": 0.2668079940663017,
+            "mul_parens": 0.20763558526849327,
+            "div_parens": 0.20033678594541568
+          },
+          "target_bucket_weights": {
+            "addsub": 0.12558202838698768,
+            "mul_flat": 0.1775110159905847,
+            "div_flat": 0.2861990692126628,
+            "mul_parens": 0.2100503405663303,
+            "div_parens": 0.20065754584343465
+          }
+        },
+        {
+          "step": 38.0,
+          "train_reward": 0.65625,
+          "loss": -0.2073284802318085,
+          "kl_samp_train": 0.011875589308117494,
+          "grad_norm": 1.1542645692825317,
+          "max_is_ratio": 6.438966751098633,
+          "frac_masked": 0.04741881912299919,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 442.203125,
+          "kl_ref": 0.060287258843306386,
+          "dyn_rounds": 1.0,
+          "lr": 0.00786907882126935,
+          "bucket_weights": {
+            "addsub": 0.14148620389441763,
+            "mul_flat": 0.18196330359799442,
+            "div_flat": 0.2683592800780106,
+            "mul_parens": 0.20782876569232023,
+            "div_parens": 0.2003624467372572
+          },
+          "target_bucket_weights": {
+            "addsub": 0.12558202838698768,
+            "mul_flat": 0.1775110159905847,
+            "div_flat": 0.2861990692126628,
+            "mul_parens": 0.2100503405663303,
+            "div_parens": 0.20065754584343465
+          }
+        },
+        {
+          "step": 39.0,
+          "train_reward": 0.734375,
+          "loss": -0.12600719090551138,
+          "kl_samp_train": 0.006736508796520197,
+          "grad_norm": 1.201947808265686,
+          "max_is_ratio": 5.04678201675415,
+          "frac_masked": 0.021348842249756167,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 432.546875,
+          "kl_ref": 0.06544670350538773,
+          "dyn_rounds": 2.0,
+          "lr": 0.007756357842448636,
+          "bucket_weights": {
+            "addsub": 0.14021386985382323,
+            "mul_flat": 0.18160712058940165,
+            "div_flat": 0.26978646320878275,
+            "mul_parens": 0.20800649168224103,
+            "div_parens": 0.2003860546657514
+          },
+          "target_bucket_weights": {
+            "addsub": 0.12558202838698768,
+            "mul_flat": 0.1775110159905847,
+            "div_flat": 0.2861990692126628,
+            "mul_parens": 0.2100503405663303,
+            "div_parens": 0.20065754584343465
+          }
+        },
+        {
+          "step": 40.0,
+          "train_reward": 0.65625,
+          "loss": -0.20299722609343007,
+          "kl_samp_train": 0.008198745785243659,
+          "grad_norm": 1.2222821712493896,
+          "max_is_ratio": 4.8392157554626465,
+          "frac_masked": 0.03320299555967924,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 471.53125,
+          "kl_ref": 0.07037514658711826,
+          "dyn_rounds": 1.0,
+          "lr": 0.007641989683443328,
+          "bucket_weights": {
+            "addsub": 0.14527736241775666,
+            "mul_flat": 0.18101219847350447,
+            "div_flat": 0.2641710598013917,
+            "mul_parens": 0.21196618104365797,
+            "div_parens": 0.19757319826368927
+          },
+          "target_bucket_weights": {
+            "addsub": 0.20350752690299098,
+            "mul_flat": 0.17417059414068684,
+            "div_flat": 0.199593920616395,
+            "mul_parens": 0.25750260869995256,
+            "div_parens": 0.1652253496399747
+          },
+          "val_bucket_acc": {
+            "addsub": 0.6153846153846154,
+            "mul_flat": 0.6923076923076923,
+            "div_flat": 0.6153846153846154,
+            "mul_parens": 0.44,
+            "div_parens": 0.72
+          },
+          "eval_reward": 0.8046875,
+          "eval_addsub_reward": 0.8653846153846154,
+          "eval_mul_reward": 0.8333333333333334,
+          "eval_div_reward": 0.7450980392156863,
+          "eval_parens_reward": 0.7745098039215687,
+          "eval_muldiv_reward": 0.7892156862745098,
+          "eval_expr_muldiv_frac": 0.8058252427184466,
+          "eval_strict_fmt_rate": 0.84765625,
+          "eval_skill_addsub": 0.8653846153846154,
+          "eval_skill_mul_flat": 0.8235294117647058,
+          "eval_skill_div_flat": 0.7843137254901961,
+          "eval_skill_mul_parens": 0.8431372549019608,
+          "eval_skill_div_parens": 0.7058823529411765,
+          "eval_calc_call_rate": 0.8984375,
+          "eval_avg_calc_calls": 9.12890625
+        },
+        {
+          "step": 41.0,
+          "train_reward": 0.828125,
+          "loss": -0.12039112480124459,
+          "kl_samp_train": 0.01350408889002436,
+          "grad_norm": 1.1506867408752441,
+          "max_is_ratio": 7.073734283447266,
+          "frac_masked": 0.04161447459986082,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 336.796875,
+          "kl_ref": 0.0918118762903605,
+          "dyn_rounds": 2.0,
+          "lr": 0.007526099404156161,
+          "bucket_weights": {
+            "addsub": 0.1499357755765754,
+            "mul_flat": 0.18046487012687903,
+            "div_flat": 0.25900488866659194,
+            "mul_parens": 0.2156090952561615,
+            "div_parens": 0.19498537037379204
+          },
+          "target_bucket_weights": {
+            "addsub": 0.20350752690299098,
+            "mul_flat": 0.17417059414068684,
+            "div_flat": 0.199593920616395,
+            "mul_parens": 0.25750260869995256,
+            "div_parens": 0.1652253496399747
+          }
+        },
+        {
+          "step": 42.0,
+          "train_reward": 0.703125,
+          "loss": -0.1487070060102269,
+          "kl_samp_train": 0.008187861500818275,
+          "grad_norm": 1.1261690855026245,
+          "max_is_ratio": 3.779676914215088,
+          "frac_masked": 0.0275043630017452,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 447.65625,
+          "kl_ref": 0.10183998041336033,
+          "dyn_rounds": 1.0,
+          "lr": 0.007408813728906053,
+          "bucket_weights": {
+            "addsub": 0.15422151568268866,
+            "mul_flat": 0.17996132804798368,
+            "div_flat": 0.2542520112225762,
+            "mul_parens": 0.21896057633166482,
+            "div_parens": 0.19260456871508666
+          },
+          "target_bucket_weights": {
+            "addsub": 0.20350752690299098,
+            "mul_flat": 0.17417059414068684,
+            "div_flat": 0.199593920616395,
+            "mul_parens": 0.25750260869995256,
+            "div_parens": 0.1652253496399747
+          }
+        },
+        {
+          "step": 43.0,
+          "train_reward": 0.546875,
+          "loss": -0.2910313820466399,
+          "kl_samp_train": 0.009747766484283882,
+          "grad_norm": 1.3042000532150269,
+          "max_is_ratio": 5.528314590454102,
+          "frac_masked": 0.040598859822046994,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 586.53125,
+          "kl_ref": 0.08700331816428623,
+          "dyn_rounds": 2.0,
+          "lr": 0.007290260907856917,
+          "bucket_weights": {
+            "addsub": 0.15816439658031287,
+            "mul_flat": 0.17949806933539994,
+            "div_flat": 0.2498793639740817,
+            "mul_parens": 0.22204393892112786,
+            "div_parens": 0.19041423118907772
+          },
+          "target_bucket_weights": {
+            "addsub": 0.20350752690299098,
+            "mul_flat": 0.17417059414068684,
+            "div_flat": 0.199593920616395,
+            "mul_parens": 0.25750260869995256,
+            "div_parens": 0.1652253496399747
+          }
+        },
+        {
+          "step": 44.0,
+          "train_reward": 0.78125,
+          "loss": -0.1106915291165933,
+          "kl_samp_train": 0.01464357190986214,
+          "grad_norm": 1.2906581163406372,
+          "max_is_ratio": 12.88377857208252,
+          "frac_masked": 0.04787426667632361,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 431.46875,
+          "kl_ref": 0.10319296410749104,
+          "dyn_rounds": 2.0,
+          "lr": 0.007170570576777997,
+          "bucket_weights": {
+            "addsub": 0.1617918470061271,
+            "mul_flat": 0.17907187131982288,
+            "div_flat": 0.24585652850546671,
+            "mul_parens": 0.2248806325034338,
+            "div_parens": 0.18839912066514944
+          },
+          "target_bucket_weights": {
+            "addsub": 0.20350752690299098,
+            "mul_flat": 0.17417059414068684,
+            "div_flat": 0.199593920616395,
+            "mul_parens": 0.25750260869995256,
+            "div_parens": 0.1652253496399747
+          }
+        },
+        {
+          "step": 45.0,
+          "train_reward": 0.734375,
+          "loss": -0.16539295407710597,
+          "kl_samp_train": 0.007415171971345774,
+          "grad_norm": 1.129271149635315,
+          "max_is_ratio": 4.606112003326416,
+          "frac_masked": 0.03143125881799655,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 398.6875,
+          "kl_ref": 0.09150254709590919,
+          "dyn_rounds": 2.0,
+          "lr": 0.0070498736152890505,
+          "bucket_weights": {
+            "addsub": 0.1651291013978762,
+            "mul_flat": 0.17867976914549202,
+            "div_flat": 0.24215551987434097,
+            "mul_parens": 0.22749039059915532,
+            "div_parens": 0.18654521898313547
+          },
+          "target_bucket_weights": {
+            "addsub": 0.20350752690299098,
+            "mul_flat": 0.17417059414068684,
+            "div_flat": 0.199593920616395,
+            "mul_parens": 0.25750260869995256,
+            "div_parens": 0.1652253496399747
+          }
+        },
+        {
+          "step": 46.0,
+          "train_reward": 0.609375,
+          "loss": -0.13389679133251775,
+          "kl_samp_train": 0.008528012611986234,
+          "grad_norm": 1.3273413181304932,
+          "max_is_ratio": 4.467872142791748,
+          "frac_masked": 0.03547164881107918,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 478.375,
+          "kl_ref": 0.08855454554780831,
+          "dyn_rounds": 2.0,
+          "lr": 0.006928302003745413,
+          "bucket_weights": {
+            "addsub": 0.1681993754382854,
+            "mul_flat": 0.1783190351451076,
+            "div_flat": 0.2387505919337053,
+            "mul_parens": 0.22989136804721913,
+            "div_parens": 0.18483962943568263
+          },
+          "target_bucket_weights": {
+            "addsub": 0.20350752690299098,
+            "mul_flat": 0.17417059414068684,
+            "div_flat": 0.199593920616395,
+            "mul_parens": 0.25750260869995256,
+            "div_parens": 0.1652253496399747
+          }
+        },
+        {
+          "step": 47.0,
+          "train_reward": 0.71875,
+          "loss": -0.18268850285676308,
+          "kl_samp_train": 0.016326433022685462,
+          "grad_norm": 1.270938754081726,
+          "max_is_ratio": 9.798842430114746,
+          "frac_masked": 0.052333278173092836,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 377.6875,
+          "kl_ref": 0.08192864707935414,
+          "dyn_rounds": 1.0,
+          "lr": 0.006805988678919408,
+          "bucket_weights": {
+            "addsub": 0.17102402755546184,
+            "mul_flat": 0.17798715986475397,
+            "div_flat": 0.23561805822832046,
+            "mul_parens": 0.23210026729943783,
+            "div_parens": 0.183270487052026
+          },
+          "target_bucket_weights": {
+            "addsub": 0.20350752690299098,
+            "mul_flat": 0.17417059414068684,
+            "div_flat": 0.199593920616395,
+            "mul_parens": 0.25750260869995256,
+            "div_parens": 0.1652253496399747
+          }
+        },
+        {
+          "step": 48.0,
+          "train_reward": 0.75,
+          "loss": -0.19328232249245048,
+          "kl_samp_train": 0.005879997613295069,
+          "grad_norm": 1.212914228439331,
+          "max_is_ratio": 4.294837474822998,
+          "frac_masked": 0.024553459119496857,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 310.546875,
+          "kl_ref": 0.08862683124662195,
+          "dyn_rounds": 1.0,
+          "lr": 0.006683067388635948,
+          "bucket_weights": {
+            "addsub": 0.17362270750326414,
+            "mul_flat": 0.17768183460682857,
+            "div_flat": 0.23273612721936637,
+            "mul_parens": 0.23413245461147897,
+            "div_parens": 0.1818268760590619
+          },
+          "target_bucket_weights": {
+            "addsub": 0.20350752690299098,
+            "mul_flat": 0.17417059414068684,
+            "div_flat": 0.199593920616395,
+            "mul_parens": 0.25750260869995256,
+            "div_parens": 0.1652253496399747
+          }
+        },
+        {
+          "step": 49.0,
+          "train_reward": 0.375,
+          "loss": -0.2728513930924237,
+          "kl_samp_train": 0.0086222796417731,
+          "grad_norm": 1.0291037559509277,
+          "max_is_ratio": 9.926506042480469,
+          "frac_masked": 0.0457809422814725,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 515.703125,
+          "kl_ref": 0.06646138182410218,
+          "dyn_rounds": 1.0,
+          "lr": 0.006559672545521247,
+          "bucket_weights": {
+            "addsub": 0.1760134930552423,
+            "mul_flat": 0.17740093536953724,
+            "div_flat": 0.23008475069112866,
+            "mul_parens": 0.23600206693855688,
+            "div_parens": 0.1804987539455349
+          },
+          "target_bucket_weights": {
+            "addsub": 0.20350752690299098,
+            "mul_flat": 0.17417059414068684,
+            "div_flat": 0.199593920616395,
+            "mul_parens": 0.25750260869995256,
+            "div_parens": 0.1652253496399747
+          }
+        },
+        {
+          "step": 50.0,
+          "train_reward": 0.6875,
+          "loss": -0.17363033798756078,
+          "kl_samp_train": 0.015025714822771145,
+          "grad_norm": 1.1906754970550537,
+          "max_is_ratio": 12.127889633178711,
+          "frac_masked": 0.047185877466251296,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 376.171875,
+          "kl_ref": 0.08290154129297686,
+          "dyn_rounds": 1.0,
+          "lr": 0.006435939080024584,
+          "bucket_weights": {
+            "addsub": 0.1782130157630622,
+            "mul_flat": 0.17714250807122922,
+            "div_flat": 0.22764548428514997,
+            "mul_parens": 0.23772211027946855,
+            "div_parens": 0.1792768816010901
+          },
+          "target_bucket_weights": {
+            "addsub": 0.20350752690299098,
+            "mul_flat": 0.17417059414068684,
+            "div_flat": 0.199593920616395,
+            "mul_parens": 0.25750260869995256,
+            "div_parens": 0.1652253496399747
+          }
+        },
+        {
+          "step": 51.0,
+          "train_reward": 0.640625,
+          "loss": -0.1895920429378748,
+          "kl_samp_train": 0.00703676308388032,
+          "grad_norm": 1.265326976776123,
+          "max_is_ratio": 5.586153984069824,
+          "frac_masked": 0.02644330610549633,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 338.578125,
+          "kl_ref": 0.10703433668494054,
+          "dyn_rounds": 1.0,
+          "lr": 0.0063120022928738456,
+          "bucket_weights": {
+            "addsub": 0.18023657665425652,
+            "mul_flat": 0.17690475495678584,
+            "div_flat": 0.22540135919164958,
+            "mul_parens": 0.23930455015310728,
+            "div_parens": 0.17815275904420086
+          },
+          "target_bucket_weights": {
+            "addsub": 0.20350752690299098,
+            "mul_flat": 0.17417059414068684,
+            "div_flat": 0.199593920616395,
+            "mul_parens": 0.25750260869995256,
+            "div_parens": 0.1652253496399747
+          }
+        },
+        {
+          "step": 52.0,
+          "train_reward": 0.765625,
+          "loss": -0.14941357704810798,
+          "kl_samp_train": 0.0055657798995256205,
+          "grad_norm": 1.1560566425323486,
+          "max_is_ratio": 3.3965110778808594,
+          "frac_masked": 0.027401646843549864,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 341.5625,
+          "kl_ref": 0.09613974345242988,
+          "dyn_rounds": 2.0,
+          "lr": 0.006187997707126156,
+          "bucket_weights": {
+            "addsub": 0.18209825267415528,
+            "mul_flat": 0.17668602209149792,
+            "div_flat": 0.22333676410562922,
+            "mul_parens": 0.24076039483685494,
+            "div_parens": 0.17711856629186276
+          },
+          "target_bucket_weights": {
+            "addsub": 0.20350752690299098,
+            "mul_flat": 0.17417059414068684,
+            "div_flat": 0.199593920616395,
+            "mul_parens": 0.25750260869995256,
+            "div_parens": 0.1652253496399747
+          }
+        },
+        {
+          "step": 53.0,
+          "train_reward": 0.6875,
+          "loss": -0.06692064949311316,
+          "kl_samp_train": 0.01024913039955345,
+          "grad_norm": 0.9928847551345825,
+          "max_is_ratio": 10.005647659301758,
+          "frac_masked": 0.0380952380952381,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 234.609375,
+          "kl_ref": 0.10166053225745608,
+          "dyn_rounds": 1.0,
+          "lr": 0.006064060919975416,
+          "bucket_weights": {
+            "addsub": 0.18381099461246211,
+            "mul_flat": 0.176484787855433,
+            "div_flat": 0.22143733662649043,
+            "mul_parens": 0.2420997719459027,
+            "div_parens": 0.1761671089597117
+          },
+          "target_bucket_weights": {
+            "addsub": 0.20350752690299098,
+            "mul_flat": 0.17417059414068684,
+            "div_flat": 0.199593920616395,
+            "mul_parens": 0.25750260869995256,
+            "div_parens": 0.1652253496399747
+          }
+        },
+        {
+          "step": 54.0,
+          "train_reward": 0.59375,
+          "loss": -0.12459605615003966,
+          "kl_samp_train": 0.004488520982943413,
+          "grad_norm": 1.1311696767807007,
+          "max_is_ratio": 4.00692892074585,
+          "frac_masked": 0.024193548387096774,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 418.5,
+          "kl_ref": 0.07637610401303965,
+          "dyn_rounds": 1.0,
+          "lr": 0.0059403274544787546,
+          "bucket_weights": {
+            "addsub": 0.18538671719570443,
+            "mul_flat": 0.17629965235825332,
+            "div_flat": 0.2196898633456828,
+            "mul_parens": 0.24333199888622672,
+            "div_parens": 0.17529176821413273
+          },
+          "target_bucket_weights": {
+            "addsub": 0.20350752690299098,
+            "mul_flat": 0.17417059414068684,
+            "div_flat": 0.199593920616395,
+            "mul_parens": 0.25750260869995256,
+            "div_parens": 0.1652253496399747
+          }
+        },
+        {
+          "step": 55.0,
+          "train_reward": 0.59375,
+          "loss": -0.15167447389103472,
+          "kl_samp_train": 0.008878221759548435,
+          "grad_norm": 1.0550521612167358,
+          "max_is_ratio": 7.5804877281188965,
+          "frac_masked": 0.026976239194888712,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 374.171875,
+          "kl_ref": 0.08222963034686014,
+          "dyn_rounds": 1.0,
+          "lr": 0.005816932611364052,
+          "bucket_weights": {
+            "addsub": 0.18683638197228736,
+            "mul_flat": 0.17612932770084802,
+            "div_flat": 0.21808218792733977,
+            "mul_parens": 0.2444656476713248,
+            "div_parens": 0.1744864547282001
+          },
+          "target_bucket_weights": {
+            "addsub": 0.20350752690299098,
+            "mul_flat": 0.17417059414068684,
+            "div_flat": 0.199593920616395,
+            "mul_parens": 0.25750260869995256,
+            "div_parens": 0.1652253496399747
+          }
+        },
+        {
+          "step": 56.0,
+          "train_reward": 0.6875,
+          "loss": -0.1376412861282006,
+          "kl_samp_train": 0.009919439709402286,
+          "grad_norm": 1.3428484201431274,
+          "max_is_ratio": 6.897086143493652,
+          "frac_masked": 0.03466141272621132,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 428.25,
+          "kl_ref": 0.08863553176897698,
+          "dyn_rounds": 1.0,
+          "lr": 0.005694011321080592,
+          "bucket_weights": {
+            "addsub": 0.18817007356674365,
+            "mul_flat": 0.17597262901603514,
+            "div_flat": 0.2166031265424642,
+            "mul_parens": 0.24550860455361506,
+            "div_parens": 0.17374556632114208
+          },
+          "target_bucket_weights": {
+            "addsub": 0.20350752690299098,
+            "mul_flat": 0.17417059414068684,
+            "div_flat": 0.199593920616395,
+            "mul_parens": 0.25750260869995256,
+            "div_parens": 0.1652253496399747
+          }
+        },
+        {
+          "step": 57.0,
+          "train_reward": 0.90625,
+          "loss": -0.10976133332587779,
+          "kl_samp_train": 0.007805798686489713,
+          "grad_norm": 1.1731005907058716,
+          "max_is_ratio": 4.762691497802734,
+          "frac_masked": 0.028827917562270832,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 247.15625,
+          "kl_ref": 0.12062987046501612,
+          "dyn_rounds": 2.0,
+          "lr": 0.005571697996254589,
+          "bucket_weights": {
+            "addsub": 0.18939706983364338,
+            "mul_flat": 0.17582846622600726,
+            "div_flat": 0.21524239006837861,
+            "mul_parens": 0.24646812488532202,
+            "div_parens": 0.17306394898664867
+          },
+          "target_bucket_weights": {
+            "addsub": 0.20350752690299098,
+            "mul_flat": 0.17417059414068684,
+            "div_flat": 0.199593920616395,
+            "mul_parens": 0.25750260869995256,
+            "div_parens": 0.1652253496399747
+          }
+        },
+        {
+          "step": 58.0,
+          "train_reward": 0.921875,
+          "loss": -0.13542517530731857,
+          "kl_samp_train": 0.01178534711911879,
+          "grad_norm": 1.1518932580947876,
+          "max_is_ratio": 12.133383750915527,
+          "frac_masked": 0.03515267493135868,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 375.59375,
+          "kl_ref": 0.09580303997989105,
+          "dyn_rounds": 2.0,
+          "lr": 0.005450126384710949,
+          "bucket_weights": {
+            "addsub": 0.1905259063991912,
+            "mul_flat": 0.17569583645918163,
+            "div_flat": 0.21399051251221993,
+            "mul_parens": 0.24735088359049248,
+            "div_parens": 0.17243686103891476
+          },
+          "target_bucket_weights": {
+            "addsub": 0.20350752690299098,
+            "mul_flat": 0.17417059414068684,
+            "div_flat": 0.199593920616395,
+            "mul_parens": 0.25750260869995256,
+            "div_parens": 0.1652253496399747
+          }
+        },
+        {
+          "step": 59.0,
+          "train_reward": 0.671875,
+          "loss": -0.0756784772966057,
+          "kl_samp_train": 0.01444746096872069,
+          "grad_norm": 0.9485148787498474,
+          "max_is_ratio": 3.9374325275421143,
+          "frac_masked": 0.05247901215977111,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 415.046875,
+          "kl_ref": 0.07829446056245191,
+          "dyn_rounds": 2.0,
+          "lr": 0.005329429423222003,
+          "bucket_weights": {
+            "addsub": 0.1915644360394952,
+            "mul_flat": 0.17557381707370207,
+            "div_flat": 0.21283878516055393,
+            "mul_parens": 0.2481630215992493,
+            "div_parens": 0.17185994012699957
+          },
+          "target_bucket_weights": {
+            "addsub": 0.20350752690299098,
+            "mul_flat": 0.17417059414068684,
+            "div_flat": 0.199593920616395,
+            "mul_parens": 0.25750260869995256,
+            "div_parens": 0.1652253496399747
+          }
+        },
+        {
+          "step": 60.0,
+          "train_reward": 0.6875,
+          "loss": -0.19684583524940535,
+          "kl_samp_train": 0.0056912254407280385,
+          "grad_norm": 1.2976279258728027,
+          "max_is_ratio": 3.9766383171081543,
+          "frac_masked": 0.026199178445515413,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 483.078125,
+          "kl_ref": 0.0814519781581596,
+          "dyn_rounds": 2.0,
+          "lr": 0.0052097390921430845,
+          "bucket_weights": {
+            "addsub": 0.19815696776509586,
+            "mul_flat": 0.17466663302556334,
+            "div_flat": 0.21014432813943243,
+            "mul_parens": 0.24547266886057964,
+            "div_parens": 0.1715594022093288
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2739710826095034,
+            "mul_flat": 0.16423401647196806,
+            "div_flat": 0.17915807239653492,
+            "mul_parens": 0.21453361236587856,
+            "div_parens": 0.168103216156115
+          },
+          "val_bucket_acc": {
+            "addsub": 0.5,
+            "mul_flat": 0.7692307692307693,
+            "div_flat": 0.7307692307692307,
+            "mul_parens": 0.64,
+            "div_parens": 0.76
+          },
+          "eval_reward": 0.75,
+          "eval_addsub_reward": 0.7115384615384616,
+          "eval_mul_reward": 0.8529411764705882,
+          "eval_div_reward": 0.6666666666666666,
+          "eval_parens_reward": 0.7647058823529411,
+          "eval_muldiv_reward": 0.7598039215686274,
+          "eval_expr_muldiv_frac": 0.8229166666666666,
+          "eval_strict_fmt_rate": 0.79296875,
+          "eval_skill_addsub": 0.7115384615384616,
+          "eval_skill_mul_flat": 0.8431372549019608,
+          "eval_skill_div_flat": 0.6666666666666666,
+          "eval_skill_mul_parens": 0.8627450980392157,
+          "eval_skill_div_parens": 0.6666666666666666,
+          "eval_calc_call_rate": 0.99609375,
+          "eval_avg_calc_calls": 10.4140625
+        },
+        {
+          "step": 61.0,
+          "train_reward": 0.90625,
+          "loss": -0.22191019577439874,
+          "kl_samp_train": 0.009455854332449113,
+          "grad_norm": 1.2522945404052734,
+          "max_is_ratio": 5.1523871421813965,
+          "frac_masked": 0.03876880511845063,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 451.796875,
+          "kl_ref": 0.07570699434183098,
+          "dyn_rounds": 2.0,
+          "lr": 0.005091186271093949,
+          "bucket_weights": {
+            "addsub": 0.20422209695264842,
+            "mul_flat": 0.1738320237012757,
+            "div_flat": 0.2076654276800006,
+            "mul_parens": 0.2429975443410035,
+            "div_parens": 0.17128290732507168
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2739710826095034,
+            "mul_flat": 0.16423401647196806,
+            "div_flat": 0.17915807239653492,
+            "mul_parens": 0.21453361236587856,
+            "div_parens": 0.168103216156115
+          }
+        },
+        {
+          "step": 62.0,
+          "train_reward": 0.609375,
+          "loss": -0.20605121389962733,
+          "kl_samp_train": 0.010594092081455607,
+          "grad_norm": 1.12980318069458,
+          "max_is_ratio": 8.057476043701172,
+          "frac_masked": 0.0388002441363676,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 537.609375,
+          "kl_ref": 0.07298894180340869,
+          "dyn_rounds": 2.0,
+          "lr": 0.0049739005958438385,
+          "bucket_weights": {
+            "addsub": 0.20980201580519683,
+            "mul_flat": 0.17306418312293112,
+            "div_flat": 0.20538483925732337,
+            "mul_parens": 0.24072042978299352,
+            "div_parens": 0.17102853203155513
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2739710826095034,
+            "mul_flat": 0.16423401647196806,
+            "div_flat": 0.17915807239653492,
+            "mul_parens": 0.21453361236587856,
+            "div_parens": 0.168103216156115
+          }
+        },
+        {
+          "step": 63.0,
+          "train_reward": 0.765625,
+          "loss": -0.17084338865242898,
+          "kl_samp_train": 0.007345734416589711,
+          "grad_norm": 1.2572615146636963,
+          "max_is_ratio": 5.54993200302124,
+          "frac_masked": 0.027298102852817335,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 330.265625,
+          "kl_ref": 0.08212093084905357,
+          "dyn_rounds": 1.0,
+          "lr": 0.004858010316556672,
+          "bucket_weights": {
+            "addsub": 0.2149355411495414,
+            "mul_flat": 0.1723577697908541,
+            "div_flat": 0.20328669790846032,
+            "mul_parens": 0.23862548438962433,
+            "div_parens": 0.17079450676151992
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2739710826095034,
+            "mul_flat": 0.16423401647196806,
+            "div_flat": 0.17915807239653492,
+            "mul_parens": 0.21453361236587856,
+            "div_parens": 0.168103216156115
+          }
+        },
+        {
+          "step": 64.0,
+          "train_reward": 0.6875,
+          "loss": -0.2665228226687759,
+          "kl_samp_train": 0.009824967673177865,
+          "grad_norm": 1.194034218788147,
+          "max_is_ratio": 7.263001441955566,
+          "frac_masked": 0.04345881779006423,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 384.34375,
+          "kl_ref": 0.07602276310842011,
+          "dyn_rounds": 1.0,
+          "lr": 0.004743642157551365,
+          "bucket_weights": {
+            "addsub": 0.21965838446633837,
+            "mul_flat": 0.17170786952534323,
+            "div_flat": 0.2013564078675063,
+            "mul_parens": 0.23669813462772468,
+            "div_parens": 0.17057920351308753
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2739710826095034,
+            "mul_flat": 0.16423401647196806,
+            "div_flat": 0.17915807239653492,
+            "mul_parens": 0.21453361236587856,
+            "div_parens": 0.168103216156115
+          }
+        },
+        {
+          "step": 65.0,
+          "train_reward": 0.75,
+          "loss": -0.1936166185187176,
+          "kl_samp_train": 0.011177367545548272,
+          "grad_norm": 1.2483484745025635,
+          "max_is_ratio": 5.150559425354004,
+          "frac_masked": 0.04630953276653375,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 415.34375,
+          "kl_ref": 0.07401896473803717,
+          "dyn_rounds": 1.0,
+          "lr": 0.004630921178730652,
+          "bucket_weights": {
+            "addsub": 0.22400340031779153,
+            "mul_flat": 0.1711099612810732,
+            "div_flat": 0.19958054102982856,
+            "mul_parens": 0.23492497284677694,
+            "div_parens": 0.1703811245245297
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2739710826095034,
+            "mul_flat": 0.16423401647196806,
+            "div_flat": 0.17915807239653492,
+            "mul_parens": 0.21453361236587856,
+            "div_parens": 0.168103216156115
+          }
+        },
+        {
+          "step": 66.0,
+          "train_reward": 0.8125,
+          "loss": -0.20466868661605986,
+          "kl_samp_train": 0.005137105796162904,
+          "grad_norm": 1.5166436433792114,
+          "max_is_ratio": 5.296976566314697,
+          "frac_masked": 0.026491251622141675,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 349.171875,
+          "kl_ref": 0.07981793762144213,
+          "dyn_rounds": 1.0,
+          "lr": 0.004519970638829921,
+          "bucket_weights": {
+            "addsub": 0.2280008149011285,
+            "mul_flat": 0.1705598856963448,
+            "div_flat": 0.19794674353916508,
+            "mul_parens": 0.23329366400830506,
+            "div_parens": 0.17019889185505652
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2739710826095034,
+            "mul_flat": 0.16423401647196806,
+            "div_flat": 0.17915807239653492,
+            "mul_parens": 0.21453361236587856,
+            "div_parens": 0.168103216156115
+          }
+        },
+        {
+          "step": 67.0,
+          "train_reward": 0.90625,
+          "loss": -0.2097420166246593,
+          "kl_samp_train": 0.00801457418287303,
+          "grad_norm": 1.3432449102401733,
+          "max_is_ratio": 7.22047758102417,
+          "frac_masked": 0.03629646433548304,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 482.140625,
+          "kl_ref": 0.06704355280602609,
+          "dyn_rounds": 2.0,
+          "lr": 0.004410911860635596,
+          "bucket_weights": {
+            "addsub": 0.23167843631779853,
+            "mul_flat": 0.17005381615839468,
+            "div_flat": 0.1964436498477547,
+            "mul_parens": 0.23179285987691095,
+            "div_parens": 0.1700312377991412
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2739710826095034,
+            "mul_flat": 0.16423401647196806,
+            "div_flat": 0.17915807239653492,
+            "mul_parens": 0.21453361236587856,
+            "div_parens": 0.168103216156115
+          }
+        },
+        {
+          "step": 68.0,
+          "train_reward": 0.53125,
+          "loss": -0.19543474868987687,
+          "kl_samp_train": 0.01015990009639469,
+          "grad_norm": 1.1839566230773926,
+          "max_is_ratio": 6.721219539642334,
+          "frac_masked": 0.036773784496279244,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 468.234375,
+          "kl_ref": 0.07766270329613552,
+          "dyn_rounds": 1.0,
+          "lr": 0.004303864098320444,
+          "bucket_weights": {
+            "addsub": 0.23506184802113494,
+            "mul_flat": 0.16958823218348057,
+            "div_flat": 0.19506080365165712,
+            "mul_parens": 0.23041212007602838,
+            "div_parens": 0.1698769960676991
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2739710826095034,
+            "mul_flat": 0.16423401647196806,
+            "div_flat": 0.17915807239653492,
+            "mul_parens": 0.21453361236587856,
+            "div_parens": 0.168103216156115
+          }
+        },
+        {
+          "step": 69.0,
+          "train_reward": 0.65625,
+          "loss": -0.25425543379969895,
+          "kl_samp_train": 0.005641448340733097,
+          "grad_norm": 1.42203950881958,
+          "max_is_ratio": 4.17781400680542,
+          "frac_masked": 0.026739495198314946,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 437.671875,
+          "kl_ref": 0.07874077039096736,
+          "dyn_rounds": 1.0,
+          "lr": 0.0041989444070409,
+          "bucket_weights": {
+            "addsub": 0.23817458678820438,
+            "mul_flat": 0.16915989492655956,
+            "div_flat": 0.1937885851512473,
+            "mul_parens": 0.22914183945921635,
+            "div_parens": 0.16973509367477235
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2739710826095034,
+            "mul_flat": 0.16423401647196806,
+            "div_flat": 0.17915807239653492,
+            "mul_parens": 0.21453361236587856,
+            "div_parens": 0.168103216156115
+          }
+        },
+        {
+          "step": 70.0,
+          "train_reward": 0.8125,
+          "loss": -0.11042784253368154,
+          "kl_samp_train": 0.008104998225160575,
+          "grad_norm": 1.3238656520843506,
+          "max_is_ratio": 3.691892623901367,
+          "frac_masked": 0.0312453996761372,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 424.5625,
+          "kl_ref": 0.07252129367046112,
+          "dyn_rounds": 2.0,
+          "lr": 0.004096267514938962,
+          "bucket_weights": {
+            "addsub": 0.24103830645390834,
+            "mul_flat": 0.16876582465019224,
+            "div_flat": 0.19261814413087033,
+            "mul_parens": 0.22797318129174934,
+            "div_parens": 0.16960454347327977
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2739710826095034,
+            "mul_flat": 0.16423401647196806,
+            "div_flat": 0.17915807239653492,
+            "mul_parens": 0.21453361236587856,
+            "div_parens": 0.168103216156115
+          }
+        },
+        {
+          "step": 71.0,
+          "train_reward": 0.671875,
+          "loss": -0.21375994097616058,
+          "kl_samp_train": 0.011616542624117236,
+          "grad_norm": 1.175153136253357,
+          "max_is_ratio": 4.39896821975708,
+          "frac_masked": 0.04397082772781987,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 441.34375,
+          "kl_ref": 0.07532057167576686,
+          "dyn_rounds": 1.0,
+          "lr": 0.003995945697688656,
+          "bucket_weights": {
+            "addsub": 0.24367292854635597,
+            "mul_flat": 0.16840327999593432,
+            "div_flat": 0.1915413383921235,
+            "mul_parens": 0.22689801577767968,
+            "div_parens": 0.16948443728790658
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2739710826095034,
+            "mul_flat": 0.16423401647196806,
+            "div_flat": 0.17915807239653492,
+            "mul_parens": 0.21453361236587856,
+            "div_parens": 0.168103216156115
+          }
+        },
+        {
+          "step": 72.0,
+          "train_reward": 0.921875,
+          "loss": -0.1727328899432905,
+          "kl_samp_train": 0.00565412768325752,
+          "grad_norm": 1.3780289888381958,
+          "max_is_ratio": 4.520836353302002,
+          "frac_masked": 0.02395706893247301,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 244.578125,
+          "kl_ref": 0.08887097709576314,
+          "dyn_rounds": 1.0,
+          "lr": 0.0038980886557242363,
+          "bucket_weights": {
+            "addsub": 0.2460967808714078,
+            "mul_flat": 0.16806973891401703,
+            "div_flat": 0.19055067711247645,
+            "mul_parens": 0.2259088635047356,
+            "div_parens": 0.16937393959736324
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2739710826095034,
+            "mul_flat": 0.16423401647196806,
+            "div_flat": 0.17915807239653492,
+            "mul_parens": 0.21453361236587856,
+            "div_parens": 0.168103216156115
+          }
+        },
+        {
+          "step": 73.0,
+          "train_reward": 0.8125,
+          "loss": -0.17573404434369877,
+          "kl_samp_train": 0.0064212863566769736,
+          "grad_norm": 1.3002249002456665,
+          "max_is_ratio": 3.5863590240478516,
+          "frac_masked": 0.027244746741649884,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 411.203125,
+          "kl_ref": 0.07443992373256347,
+          "dyn_rounds": 2.0,
+          "lr": 0.0038028033942843677,
+          "bucket_weights": {
+            "addsub": 0.2483267250104554,
+            "mul_flat": 0.1677628811186531,
+            "div_flat": 0.1896392687352011,
+            "mul_parens": 0.224998843413627,
+            "div_parens": 0.16927228172206335
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2739710826095034,
+            "mul_flat": 0.16423401647196806,
+            "div_flat": 0.17915807239653492,
+            "mul_parens": 0.21453361236587856,
+            "div_parens": 0.168103216156115
+          }
+        },
+        {
+          "step": 74.0,
+          "train_reward": 0.796875,
+          "loss": -0.26414678650326096,
+          "kl_samp_train": 0.008990542319923795,
+          "grad_norm": 1.517807126045227,
+          "max_is_ratio": 6.720110893249512,
+          "frac_masked": 0.03141323273360418,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 430.75,
+          "kl_ref": 0.07875920199960453,
+          "dyn_rounds": 2.0,
+          "lr": 0.0037101941064034715,
+          "bucket_weights": {
+            "addsub": 0.2503782736183793,
+            "mul_flat": 0.1674805719469183,
+            "div_flat": 0.18880077302810783,
+            "mul_parens": 0.22416162492980712,
+            "div_parens": 0.16917875647678748
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2739710826095034,
+            "mul_flat": 0.16423401647196806,
+            "div_flat": 0.17915807239653492,
+            "mul_parens": 0.21453361236587856,
+            "div_parens": 0.168103216156115
+          }
+        },
+        {
+          "step": 75.0,
+          "train_reward": 0.515625,
+          "loss": -0.20706297885044478,
+          "kl_samp_train": 0.006251120316925556,
+          "grad_norm": 1.2134219408035278,
+          "max_is_ratio": 3.300088882446289,
+          "frac_masked": 0.028694533377217918,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 522.203125,
+          "kl_ref": 0.07579487296980718,
+          "dyn_rounds": 1.0,
+          "lr": 0.0036203620589781676,
+          "bucket_weights": {
+            "addsub": 0.2522656983376692,
+            "mul_flat": 0.16722084750892227,
+            "div_flat": 0.18802935697758202,
+            "mul_parens": 0.22339138392469285,
+            "div_parens": 0.16909271325113368
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2739710826095034,
+            "mul_flat": 0.16423401647196806,
+            "div_flat": 0.17915807239653492,
+            "mul_parens": 0.21453361236587856,
+            "div_parens": 0.168103216156115
+          }
+        },
+        {
+          "step": 76.0,
+          "train_reward": 0.765625,
+          "loss": -0.18012418900616467,
+          "kl_samp_train": 0.008358035100197288,
+          "grad_norm": 1.3795753717422485,
+          "max_is_ratio": 6.619102954864502,
+          "frac_masked": 0.032566697332106716,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 339.6875,
+          "kl_ref": 0.09281724685907583,
+          "dyn_rounds": 2.0,
+          "lr": 0.0035334054820334165,
+          "bucket_weights": {
+            "addsub": 0.25400212907941594,
+            "mul_flat": 0.16698190102596594,
+            "div_flat": 0.18731965421109828,
+            "mul_parens": 0.22268276219998773,
+            "div_parens": 0.16901355348353217
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2739710826095034,
+            "mul_flat": 0.16423401647196806,
+            "div_flat": 0.17915807239653492,
+            "mul_parens": 0.21453361236587856,
+            "div_parens": 0.168103216156115
+          }
+        },
+        {
+          "step": 77.0,
+          "train_reward": 0.890625,
+          "loss": -0.2072659145342186,
+          "kl_samp_train": 0.008745387008973768,
+          "grad_norm": 1.1559396982192993,
+          "max_is_ratio": 4.323915481567383,
+          "frac_masked": 0.0354458041958042,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 357.5,
+          "kl_ref": 0.08179733086299229,
+          "dyn_rounds": 2.0,
+          "lr": 0.0034494194613094243,
+          "bucket_weights": {
+            "addsub": 0.25559964536182295,
+            "mul_flat": 0.16676207026164613,
+            "div_flat": 0.18666672766593323,
+            "mul_parens": 0.222030830213259,
+            "div_parens": 0.1689407264973388
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2739710826095034,
+            "mul_flat": 0.16423401647196806,
+            "div_flat": 0.17915807239653492,
+            "mul_parens": 0.21453361236587856,
+            "div_parens": 0.168103216156115
+          }
+        },
+        {
+          "step": 78.0,
+          "train_reward": 0.75,
+          "loss": -0.2067285589291714,
+          "kl_samp_train": 0.0059531654361374255,
+          "grad_norm": 1.3428324460983276,
+          "max_is_ratio": 4.994062423706055,
+          "frac_masked": 0.0240750126710593,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 369.9375,
+          "kl_ref": 0.08748759085875464,
+          "dyn_rounds": 1.0,
+          "lr": 0.0033684958342867794,
+          "bucket_weights": {
+            "addsub": 0.25706936034163735,
+            "mul_flat": 0.16655982595847188,
+            "div_flat": 0.18606603524438137,
+            "mul_parens": 0.2214310527854685,
+            "div_parens": 0.16887372567004086
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2739710826095034,
+            "mul_flat": 0.16423401647196806,
+            "div_flat": 0.17915807239653492,
+            "mul_parens": 0.21453361236587856,
+            "div_parens": 0.168103216156115
+          }
+        },
+        {
+          "step": 79.0,
+          "train_reward": 0.78125,
+          "loss": -0.22696994803845882,
+          "kl_samp_train": 0.009600936009442758,
+          "grad_norm": 1.300584077835083,
+          "max_is_ratio": 3.751798391342163,
+          "frac_masked": 0.030248118204627823,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 336.28125,
+          "kl_ref": 0.0853226889177898,
+          "dyn_rounds": 2.0,
+          "lr": 0.0032907230897635245,
+          "bucket_weights": {
+            "addsub": 0.25842149812306664,
+            "mul_flat": 0.16637376119955158,
+            "div_flat": 0.18551339821655366,
+            "mul_parens": 0.22087925755190133,
+            "div_parens": 0.1688120849089268
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2739710826095034,
+            "mul_flat": 0.16423401647196806,
+            "div_flat": 0.17915807239653492,
+            "mul_parens": 0.21453361236587856,
+            "div_parens": 0.168103216156115
+          }
+        },
+        {
+          "step": 80.0,
+          "train_reward": 0.9375,
+          "loss": -0.12170476629398763,
+          "kl_samp_train": 0.0056305789387747105,
+          "grad_norm": 1.2355775833129883,
+          "max_is_ratio": 12.302431106567383,
+          "frac_masked": 0.026599895941727368,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 240.25,
+          "kl_ref": 0.08884931106845248,
+          "dyn_rounds": 2.0,
+          "lr": 0.003216186271093948,
+          "bucket_weights": {
+            "addsub": 0.25790738169468325,
+            "mul_flat": 0.1690881118587974,
+            "div_flat": 0.18419813312439268,
+            "mul_parens": 0.21964957596796697,
+            "div_parens": 0.16915679735415978
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2519950427682738,
+            "mul_flat": 0.2003031444401244,
+            "div_flat": 0.16907258456454122,
+            "mul_parens": 0.20550823775272162,
+            "div_parens": 0.17312099047433901
+          },
+          "val_bucket_acc": {
+            "addsub": 0.5769230769230769,
+            "mul_flat": 0.6923076923076923,
+            "div_flat": 0.7692307692307693,
+            "mul_parens": 0.68,
+            "div_parens": 0.76
+          },
+          "eval_reward": 0.82421875,
+          "eval_addsub_reward": 0.8653846153846154,
+          "eval_mul_reward": 0.8529411764705882,
+          "eval_div_reward": 0.7745098039215687,
+          "eval_parens_reward": 0.8235294117647058,
+          "eval_muldiv_reward": 0.8137254901960784,
+          "eval_expr_muldiv_frac": 0.8056872037914692,
+          "eval_strict_fmt_rate": 0.89453125,
+          "eval_skill_addsub": 0.8653846153846154,
+          "eval_skill_mul_flat": 0.8431372549019608,
+          "eval_skill_div_flat": 0.7647058823529411,
+          "eval_skill_mul_parens": 0.8627450980392157,
+          "eval_skill_div_parens": 0.7843137254901961,
+          "eval_calc_call_rate": 1.0,
+          "eval_avg_calc_calls": 8.48046875
+        },
+        {
+          "step": 81.0,
+          "train_reward": 0.828125,
+          "loss": -0.1808058873284608,
+          "kl_samp_train": 0.005394930332929813,
+          "grad_norm": 1.199596643447876,
+          "max_is_ratio": 3.5566091537475586,
+          "frac_masked": 0.024345948068522062,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 318.328125,
+          "kl_ref": 0.07695431166987633,
+          "dyn_rounds": 1.0,
+          "lr": 0.003144966883194925,
+          "bucket_weights": {
+            "addsub": 0.2574343945805705,
+            "mul_flat": 0.17158531446530356,
+            "div_flat": 0.18298808923960458,
+            "mul_parens": 0.21851826891074735,
+            "div_parens": 0.16947393280377412
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2519950427682738,
+            "mul_flat": 0.2003031444401244,
+            "div_flat": 0.16907258456454122,
+            "mul_parens": 0.20550823775272162,
+            "div_parens": 0.17312099047433901
+          }
+        },
+        {
+          "step": 82.0,
+          "train_reward": 0.796875,
+          "loss": -0.09144204242329579,
+          "kl_samp_train": 0.006784892898487988,
+          "grad_norm": 1.1297844648361206,
+          "max_is_ratio": 5.145875930786133,
+          "frac_masked": 0.026433307772114212,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 346.390625,
+          "kl_ref": 0.07830236957093538,
+          "dyn_rounds": 1.0,
+          "lr": 0.0030771428034214923,
+          "bucket_weights": {
+            "addsub": 0.25699924643558675,
+            "mul_flat": 0.17388274086328923,
+            "div_flat": 0.18187484886559951,
+            "mul_parens": 0.2174774664181053,
+            "div_parens": 0.16976569741741931
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2519950427682738,
+            "mul_flat": 0.2003031444401244,
+            "div_flat": 0.16907258456454122,
+            "mul_parens": 0.20550823775272162,
+            "div_parens": 0.17312099047433901
+          }
+        },
+        {
+          "step": 83.0,
+          "train_reward": 0.765625,
+          "loss": -0.14391246694140136,
+          "kl_samp_train": 0.006183491073333845,
+          "grad_norm": 1.3070918321609497,
+          "max_is_ratio": 3.0029993057250977,
+          "frac_masked": 0.022844958879074017,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 359.078125,
+          "kl_ref": 0.0857325200701314,
+          "dyn_rounds": 2.0,
+          "lr": 0.003012788196409098,
+          "bucket_weights": {
+            "addsub": 0.25659891014220165,
+            "mul_flat": 0.17599637314943603,
+            "div_flat": 0.18085066772151484,
+            "mul_parens": 0.21651992812487458,
+            "div_parens": 0.17003412086197287
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2519950427682738,
+            "mul_flat": 0.2003031444401244,
+            "div_flat": 0.16907258456454122,
+            "mul_parens": 0.20550823775272162,
+            "div_parens": 0.17312099047433901
+          }
+        },
+        {
+          "step": 84.0,
+          "train_reward": 0.65625,
+          "loss": -0.26049183774739504,
+          "kl_samp_train": 0.0055472514197064515,
+          "grad_norm": 1.3826481103897095,
+          "max_is_ratio": 4.7633957862854,
+          "frac_masked": 0.027519736216353317,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 492.828125,
+          "kl_ref": 0.08059038051144307,
+          "dyn_rounds": 2.0,
+          "lr": 0.0029519734329756663,
+          "bucket_weights": {
+            "addsub": 0.25623060075228743,
+            "mul_flat": 0.17794091485269112,
+            "div_flat": 0.17990842106895696,
+            "mul_parens": 0.21563899289510235,
+            "div_parens": 0.17028107043096216
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2519950427682738,
+            "mul_flat": 0.2003031444401244,
+            "div_flat": 0.16907258456454122,
+            "mul_parens": 0.20550823775272162,
+            "div_parens": 0.17312099047433901
+          }
+        },
+        {
+          "step": 85.0,
+          "train_reward": 0.84375,
+          "loss": -0.22249649080913514,
+          "kl_samp_train": 0.006532903107975232,
+          "grad_norm": 1.3363970518112183,
+          "max_is_ratio": 5.278903007507324,
+          "frac_masked": 0.02975758455508782,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 430.5625,
+          "kl_ref": 0.07475133661366215,
+          "dyn_rounds": 2.0,
+          "lr": 0.002894765013172137,
+          "bucket_weights": {
+            "addsub": 0.25589175611356635,
+            "mul_flat": 0.1797298932196858,
+            "div_flat": 0.1790415541486037,
+            "mul_parens": 0.21482853248371192,
+            "div_parens": 0.1705082640344323
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2519950427682738,
+            "mul_flat": 0.2003031444401244,
+            "div_flat": 0.16907258456454122,
+            "mul_parens": 0.20550823775272162,
+            "div_parens": 0.17312099047433901
+          }
+        },
+        {
+          "step": 86.0,
+          "train_reward": 0.828125,
+          "loss": -0.21064975508488715,
+          "kl_samp_train": 0.006655830779141806,
+          "grad_norm": 1.2131131887435913,
+          "max_is_ratio": 3.4152865409851074,
+          "frac_masked": 0.03184522021270204,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 260.046875,
+          "kl_ref": 0.10630194241056676,
+          "dyn_rounds": 1.0,
+          "lr": 0.002841225493565641,
+          "bucket_weights": {
+            "addsub": 0.25558001904594296,
+            "mul_flat": 0.1813757533173209,
+            "div_flat": 0.1782440365818787,
+            "mul_parens": 0.2140829089052327,
+            "div_parens": 0.17071728214962484
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2519950427682738,
+            "mul_flat": 0.2003031444401244,
+            "div_flat": 0.16907258456454122,
+            "mul_parens": 0.20550823775272162,
+            "div_parens": 0.17312099047433901
+          }
+        },
+        {
+          "step": 87.0,
+          "train_reward": 0.6875,
+          "loss": -0.18157711112871766,
+          "kl_samp_train": 0.005691437277941071,
+          "grad_norm": 1.1997796297073364,
+          "max_is_ratio": 8.281770706176758,
+          "frac_masked": 0.024926506614404705,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 510.25,
+          "kl_ref": 0.0748936362502506,
+          "dyn_rounds": 2.0,
+          "lr": 0.002791413418834807,
+          "bucket_weights": {
+            "addsub": 0.25529322094372936,
+            "mul_flat": 0.18288994460714514,
+            "div_flat": 0.1775103204204917,
+            "mul_parens": 0.2133969352130318,
+            "div_parens": 0.17090957881560195
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2519950427682738,
+            "mul_flat": 0.2003031444401244,
+            "div_flat": 0.16907258456454122,
+            "mul_parens": 0.20550823775272162,
+            "div_parens": 0.17312099047433901
+          }
+        },
+        {
+          "step": 88.0,
+          "train_reward": 0.859375,
+          "loss": -0.20691998966503888,
+          "kl_samp_train": 0.005954414808660773,
+          "grad_norm": 1.2486932277679443,
+          "max_is_ratio": 6.315790176391602,
+          "frac_masked": 0.024455188844509847,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 445.96875,
+          "kl_ref": 0.07901264351323611,
+          "dyn_rounds": 2.0,
+          "lr": 0.002745383257752022,
+          "bucket_weights": {
+            "addsub": 0.25502936668969295,
+            "mul_flat": 0.1842830005937835,
+            "div_flat": 0.17683530155201566,
+            "mul_parens": 0.212765839416207,
+            "div_parens": 0.1710864917483009
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2519950427682738,
+            "mul_flat": 0.2003031444401244,
+            "div_flat": 0.16907258456454122,
+            "mul_parens": 0.20550823775272162,
+            "div_parens": 0.17312099047433901
+          }
+        },
+        {
+          "step": 89.0,
+          "train_reward": 0.9375,
+          "loss": -0.1112043371249456,
+          "kl_samp_train": 0.008070113066705253,
+          "grad_norm": 1.2559930086135864,
+          "max_is_ratio": 4.828162670135498,
+          "frac_masked": 0.027309932315441522,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 198.53125,
+          "kl_ref": 0.10226673166451258,
+          "dyn_rounds": 2.0,
+          "lr": 0.00270318534362262,
+          "bucket_weights": {
+            "addsub": 0.2547866207759794,
+            "mul_flat": 0.18556461210149078,
+            "div_flat": 0.1762142841930177,
+            "mul_parens": 0.2121852312831282,
+            "div_parens": 0.17124925164638394
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2519950427682738,
+            "mul_flat": 0.2003031444401244,
+            "div_flat": 0.16907258456454122,
+            "mul_parens": 0.20550823775272162,
+            "div_parens": 0.17312099047433901
+          }
+        },
+        {
+          "step": 90.0,
+          "train_reward": 0.8125,
+          "loss": -0.18665356480050832,
+          "kl_samp_train": 0.007474715299252848,
+          "grad_norm": 1.3353543281555176,
+          "max_is_ratio": 3.4740443229675293,
+          "frac_masked": 0.02291599016560746,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 336.828125,
+          "kl_ref": 0.08341950127547253,
+          "dyn_rounds": 2.0,
+          "lr": 0.002664865819246159,
+          "bucket_weights": {
+            "addsub": 0.25456329453536297,
+            "mul_flat": 0.18674369468858149,
+            "div_flat": 0.1756429482227396,
+            "mul_parens": 0.21165107180069567,
+            "div_parens": 0.17139899075262033
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2519950427682738,
+            "mul_flat": 0.2003031444401244,
+            "div_flat": 0.16907258456454122,
+            "mul_parens": 0.20550823775272162,
+            "div_parens": 0.17312099047433901
+          }
+        },
+        {
+          "step": 91.0,
+          "train_reward": 0.828125,
+          "loss": -0.20963644492439926,
+          "kl_samp_train": 0.007850627803429697,
+          "grad_norm": 1.3727365732192993,
+          "max_is_ratio": 6.384826183319092,
+          "frac_masked": 0.02478678038379531,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 351.75,
+          "kl_ref": 0.0953741026161915,
+          "dyn_rounds": 1.0,
+          "lr": 0.0026304665864599432,
+          "bucket_weights": {
+            "addsub": 0.25435783439399584,
+            "mul_flat": 0.18782845066870493,
+            "div_flat": 0.17511731913008374,
+            "mul_parens": 0.21115964507685778,
+            "div_parens": 0.17153675073035782
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2519950427682738,
+            "mul_flat": 0.2003031444401244,
+            "div_flat": 0.16907258456454122,
+            "mul_parens": 0.20550823775272162,
+            "div_parens": 0.17312099047433901
+          }
+        },
+        {
+          "step": 92.0,
+          "train_reward": 0.921875,
+          "loss": -0.17932915192795917,
+          "kl_samp_train": 0.007426604508714445,
+          "grad_norm": 1.3830420970916748,
+          "max_is_ratio": 5.484128952026367,
+          "frac_masked": 0.030433919173865554,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 314.71875,
+          "kl_ref": 0.09630317903893101,
+          "dyn_rounds": 3.0,
+          "lr": 0.002600025260319979,
+          "bucket_weights": {
+            "addsub": 0.254168811063938,
+            "mul_flat": 0.18882642617041845,
+            "div_flat": 0.1746337403648403,
+            "mul_parens": 0.21070753249092686,
+            "div_parens": 0.1716634899098763
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2519950427682738,
+            "mul_flat": 0.2003031444401244,
+            "div_flat": 0.16907258456454122,
+            "mul_parens": 0.20550823775272162,
+            "div_parens": 0.17312099047433901
+          }
+        },
+        {
+          "step": 93.0,
+          "train_reward": 0.84375,
+          "loss": -0.17802868886792567,
+          "kl_samp_train": 0.00823515861363287,
+          "grad_norm": 1.4826916456222534,
+          "max_is_ratio": 3.1727521419525146,
+          "frac_masked": 0.027049582719685814,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 318.28125,
+          "kl_ref": 0.09506350045819814,
+          "dyn_rounds": 2.0,
+          "lr": 0.002573575127969465,
+          "bucket_weights": {
+            "addsub": 0.25399490960028487,
+            "mul_flat": 0.18974456363199493,
+            "div_flat": 0.17418884790081637,
+            "mul_parens": 0.21029158891187047,
+            "div_parens": 0.1717800899550333
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2519950427682738,
+            "mul_flat": 0.2003031444401244,
+            "div_flat": 0.16907258456454122,
+            "mul_parens": 0.20550823775272162,
+            "div_parens": 0.17312099047433901
+          }
+        },
+        {
+          "step": 94.0,
+          "train_reward": 0.875,
+          "loss": -0.19423481193371117,
+          "kl_samp_train": 0.00734735759578081,
+          "grad_norm": 1.3067246675491333,
+          "max_is_ratio": 4.371851921081543,
+          "frac_masked": 0.0242851371369574,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 348.078125,
+          "kl_ref": 0.09724971461125913,
+          "dyn_rounds": 2.0,
+          "lr": 0.002551145112239791,
+          "bucket_weights": {
+            "addsub": 0.253834920253724,
+            "mul_flat": 0.1905892500966453,
+            "div_flat": 0.17377954683391436,
+            "mul_parens": 0.2099089208191386,
+            "div_parens": 0.17188736199657775
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2519950427682738,
+            "mul_flat": 0.2003031444401244,
+            "div_flat": 0.16907258456454122,
+            "mul_parens": 0.20550823775272162,
+            "div_parens": 0.17312099047433901
+          }
+        },
+        {
+          "step": 95.0,
+          "train_reward": 0.78125,
+          "loss": -0.25169144314713776,
+          "kl_samp_train": 0.006222349931330742,
+          "grad_norm": 1.317758560180664,
+          "max_is_ratio": 4.077712059020996,
+          "frac_masked": 0.026785042509969152,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 415.34375,
+          "kl_ref": 0.09396600224580536,
+          "dyn_rounds": 2.0,
+          "lr": 0.0025327597400238433,
+          "bucket_weights": {
+            "addsub": 0.253687730054888,
+            "mul_flat": 0.19136636164412363,
+            "div_flat": 0.17340298985236452,
+            "mul_parens": 0.20955686617382524,
+            "div_parens": 0.17198605227479866
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2519950427682738,
+            "mul_flat": 0.2003031444401244,
+            "div_flat": 0.16907258456454122,
+            "mul_parens": 0.20550823775272162,
+            "div_parens": 0.17312099047433901
+          }
+        },
+        {
+          "step": 96.0,
+          "train_reward": 0.859375,
+          "loss": -0.17121787916403264,
+          "kl_samp_train": 0.007159984698710132,
+          "grad_norm": 1.3017725944519043,
+          "max_is_ratio": 3.3988595008850098,
+          "frac_masked": 0.02625555405951259,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 348.140625,
+          "kl_ref": 0.09282245347499954,
+          "dyn_rounds": 2.0,
+          "lr": 0.002518439115456207,
+          "bucket_weights": {
+            "addsub": 0.25355231507195886,
+            "mul_flat": 0.1920813042678037,
+            "div_flat": 0.17305655742933865,
+            "mul_parens": 0.20923297590013698,
+            "div_parens": 0.17207684733076187
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2519950427682738,
+            "mul_flat": 0.2003031444401244,
+            "div_flat": 0.16907258456454122,
+            "mul_parens": 0.20550823775272162,
+            "div_parens": 0.17312099047433901
+          }
+        },
+        {
+          "step": 97.0,
+          "train_reward": 0.90625,
+          "loss": -0.1628445933056355,
+          "kl_samp_train": 0.006871550432137164,
+          "grad_norm": 1.1926171779632568,
+          "max_is_ratio": 6.279274940490723,
+          "frac_masked": 0.025781057810578104,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 317.578125,
+          "kl_ref": 0.08837466100338494,
+          "dyn_rounds": 2.0,
+          "lr": 0.0025081988979295954,
+          "bucket_weights": {
+            "addsub": 0.25342773328766405,
+            "mul_flat": 0.19273905148158937,
+            "div_flat": 0.17273783960015485,
+            "mul_parens": 0.20893499684834377,
+            "div_parens": 0.17216037878224805
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2519950427682738,
+            "mul_flat": 0.2003031444401244,
+            "div_flat": 0.16907258456454122,
+            "mul_parens": 0.20550823775272162,
+            "div_parens": 0.17312099047433901
+          }
+        },
+        {
+          "step": 98.0,
+          "train_reward": 0.90625,
+          "loss": -0.08939112850930542,
+          "kl_samp_train": 0.006784526792268785,
+          "grad_norm": 1.1364476680755615,
+          "max_is_ratio": 3.491117000579834,
+          "frac_masked": 0.030854951770415195,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 260.796875,
+          "kl_ref": 0.106976084280354,
+          "dyn_rounds": 1.0,
+          "lr": 0.0025020502849715277,
+          "bucket_weights": {
+            "addsub": 0.25331311804611284,
+            "mul_flat": 0.19334417891827219,
+            "div_flat": 0.17244461919730575,
+            "mul_parens": 0.20866085612069402,
+            "div_parens": 0.17223722771761532
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2519950427682738,
+            "mul_flat": 0.2003031444401244,
+            "div_flat": 0.16907258456454122,
+            "mul_parens": 0.20550823775272162,
+            "div_parens": 0.17312099047433901
+          }
+        },
+        {
+          "step": 99.0,
+          "train_reward": 0.53125,
+          "loss": -0.28646713931811973,
+          "kl_samp_train": 0.006521113364930858,
+          "grad_norm": 1.3336350917816162,
+          "max_is_ratio": 4.955718040466309,
+          "frac_masked": 0.025325785718497553,
+          "frac_nonzero_adv": 1.0,
+          "mean_len": 529.96875,
+          "kl_ref": 0.08317207144330052,
+          "dyn_rounds": 1.0,
+          "lr": 0.0025,
+          "bucket_weights": {
+            "addsub": 0.25320767202388567,
+            "mul_flat": 0.19390089616002032,
+            "div_flat": 0.17217485642668456,
+            "mul_parens": 0.2084086466512562,
+            "div_parens": 0.17230792873815318
+          },
+          "target_bucket_weights": {
+            "addsub": 0.2519950427682738,
+            "mul_flat": 0.2003031444401244,
+            "div_flat": 0.16907258456454122,
+            "mul_parens": 0.20550823775272162,
+            "div_parens": 0.17312099047433901
+          },
+          "eval_reward": 0.82421875,
+          "eval_addsub_reward": 0.8269230769230769,
+          "eval_mul_reward": 0.9019607843137255,
+          "eval_div_reward": 0.7450980392156863,
+          "eval_parens_reward": 0.7843137254901961,
+          "eval_muldiv_reward": 0.8235294117647058,
+          "eval_expr_muldiv_frac": 0.8151658767772512,
+          "eval_strict_fmt_rate": 0.86328125,
+          "eval_skill_addsub": 0.8269230769230769,
+          "eval_skill_mul_flat": 0.9411764705882353,
+          "eval_skill_div_flat": 0.7843137254901961,
+          "eval_skill_mul_parens": 0.8627450980392157,
+          "eval_skill_div_parens": 0.7058823529411765,
+          "eval_calc_call_rate": 0.984375,
+          "eval_avg_calc_calls": 9.0625,
+          "eval_pre_final_reward": 0.84375,
+          "eval_step": 100.0
+        }
+      ],
+      "eval_samples": {
+        "step_0": {
+          "success": [
+            {
+              "numbers": [
+                14,
+                3,
+                18
+              ],
+              "target": 84,
+              "solution": "14 / (3 / 18)",
+              "completion": "To create an equation that equals 84 using the numbers [14, 3, 18], we can use multiplication:\n\n14 * 18 = 252  \n252 - 3 / 3 = 252 - 1 = 251  \nThis is incorrect. Let's try another approach.\n\n14 * (18 / 3) = 14 * 6 = 84\n\nFinal answer:\n<answer>14 * (18 / 3) = 84</answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                6,
+                10,
+                16
+              ],
+              "target": 1,
+              "solution": "16 / (6 + 10)",
+              "completion": "<calc>16 - 10</calc><out>6</out>  \n<calc>6 / 1</calc><out>6</out>  \n\nResult: $2$, but since the original equation uses only the numbers [6, 10, 16], we need to ensure the correct calculation is used. \n\nLet's re-calculate using basic arithmetic:\n\n<calc>6 / (10 - 16)</calc><out>-1</out>  \n<calc>-1</calc><out>-1</out>  \n\nNo, this doesn't equal 1. Let's try another option.\n\n<calc>6 / 10</calc><out>3/5</out>  \n<calc>3/5</calc><out>3/5</out>  \n<calc>3/5</calc><out>3/5 (dup)</out>  \n\nNot working. Let's try using all three numbers again:\n\n<calc>6 + 10</calc><out>16</out>  \n<calc>16 / 16</calc><out>1 (missing numbers)</out>  \n\nNo. Let's find an arithmetic operation that equals 1 using all three numbers once:\n\n<calc>6 - (10 + 16)</calc><out>-20</out>  \n<calc>-20</calc><out>-20</out>  \n\nStill not 1. Let's try:\n\n<calc>6 - 10 - 16</calc><out>-20</out>  \n<calc>6 - 10 - 16</calc><out>-20 (dup)</out>  \n\nNope. Let me just try:\n\n<calc>16 / 10</calc><out>8/5</out>  \n<calc>8/5</calc><out>8/5</out>  \n<calc>6 - 8/5</calc><out>22/5</out>  \n\nStill not 1. Let me find the equation once more:\n\n<calc>16 - 10</calc><out>6 (dup)</out>  \n<calc>6 / (10 - 6</calc><out>err</out>  \n\nNo. Let's try the simplest one:\n\n<calc>16 / 10</calc><out>8/5 (dup)</out>  \n<calc>6 / 8/5</calc><out>3/20</out>  \n\nStill no good. Let me just try:\n\n<calc>16 / 1</calc><out>16</out>  \n<calc>16 - 10</calc><out>6 (dup)</out>  \n\nNo.\n\nLet me see:\n\n<calc>16 - 10</calc><out>6 (dup)</out>  \n<calc>6 - 1</calc><out>5</out>  \n<calc>10 - 5</calc><out>5</out>  \n\nNo. Let's instead just try:\n\n<calc>6 / 1</calc><out>6 (dup)</out>  \n<calc>10 - 6</calc><out>4</out>  \n<calc>4</calc><out>4</out>  \n\nNo. Let me try:\n\n<calc>10 - 6</calc><out>4 (dup)</out>  \n<calc>4</calc><out>4 (dup)</out>  \n<calc>1</calc><out>1 (missing numbers)</out>  \n\nNo. Let me try:\n\n<calc>6 - 10</calc><out>-4</out>  \n<calc>-4 + 16</calc><out>12</out>  \n\nNo. Let me try:\n\n<calc>10 - 6</calc><out>4 (dup)</out>  \n<calc>4 / 16</calc><out>0.25</out>  \n\nNo. Let me find the correct equation:\n\n<calc>6 / (16 - 10)</calc><out>1</out>  \n\n\u2705 **Final Answer:**  \n<answer>6 / (16 - 10)</answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                17,
+                14,
+                4
+              ],
+              "target": 35,
+              "solution": "17 + (4 + 14)",
+              "completion": "To find an equation using the numbers [17, 14, 4] that equals 35 and only using basic arithmetic operations once, we can try:\n\n17 + 14 = 31  \n31 + 4 = 35  \n\nThis satisfies the requirement and equals 35 using the numbers once.\n\n<answer> (17 + 14) + 4 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                8,
+                3,
+                1
+              ],
+              "target": 11,
+              "solution": "1 * (3 + 8)",
+              "completion": "To create an equation using the numbers [8, 3, 1] that equals 11, we can do the following:\n\n<calc>1 + 8 - 3</calc><out>6</out>  \nBut wait! Let\u2019s try another approach.\n\n<calc>3 * 1 + 8</calc><out>11</out>  \n\nThis uses all the numbers once and equals 11.  \n\n<answer> (3 * 1) + 8 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                25,
+                16,
+                25
+              ],
+              "target": 66,
+              "solution": "(25 + 16) + 25",
+              "completion": "Let's combine the numbers **25, 16, and 25** once each:\n\nWe can do:\n$$\n25 + 16 = 41\n$$\n$$\n41 + 25 = 66\n$$\n\nFinal answer:\n$$\n\\boxed{<answer> (25 + 16) + 25 </answer>}\n",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                10,
+                1,
+                9
+              ],
+              "target": 1,
+              "solution": "9 / (10 - 1)",
+              "completion": "<calc>10 - 9</calc><out>1 (missing numbers)</out>  \n<calc>10 - 1</calc><out>9</out>  \n<calc>9 - 1</calc><out>8</out>  \n\nThe equation that equals 1 with these numbers is:  \n<answer> (10 - 9) * 1 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                20,
+                3,
+                17
+              ],
+              "target": 1,
+              "solution": "(20 - 17) / 3",
+              "completion": "To solve the problem, we need to find an equation that equals 1 using the numbers [20, 3, 17], using basic arithmetic operations and using each number once.\n\nWe can try this:\n\n$$\n17 - 20 + 3 = 0\n$$\n\nOops, this doesn't equal 1 either.\n\nLet\u2019s try:\n\n$$\n(20 - 3) / 17 = 17 / 17 = 1\n$$\n\nThis works!\n\nSo the equation is:\n\n$$\n\\boxed{(20 - 3) / 17}\n$$\n\n<answer> (20 - 3) / 17 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                7,
+                23,
+                10
+              ],
+              "target": 93,
+              "solution": "(7 * 10) + 23",
+              "completion": "To create an equation using the numbers [7, 23, 10] and basic arithmetic operations to make it equal 93, we can use the following equation:\n\n<calc>7 + 23 + 10</calc><out>40</out>  \n<calc>40 x 2.25</calc><out>err</out>  \n... (but there's a simpler way to solve this with allowed operations). Let\u2019s correct that:\n\n<calc>23 + 10 + 7</calc><out>40</out>  \nBut since this doesn\u2019t equal 93, a better way is:\n\n<calc>23 + 10 + 7</calc><out>40 (dup)</out>  \nWe need a different combination. Let\u2019s try:\n\n<calc>23 * 10 + 7</calc><out>237</out>  \nNope. Let\u2019s try:\n\n<calc>23 + 10 + 7</calc><out>40 (dup)</out>  \n\nWait. Maybe you can use division:\n\n<calc>23 * 10 / 7</calc><out>230/7</out>  \nBut not this either. Let\u2019s try:\n\n<calc>23 * 4 - 7</calc><out>85</out>  \nBut again, no. Let's try another way.\n\nCorrect and working solution:\n\n<calc>10 * 7 + 23</calc><out>93</out>  \nFinal answer: <answer> (10 * 7) + 23 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                10,
+                3,
+                9
+              ],
+              "target": 39,
+              "solution": "(10 * 3) + 9",
+              "completion": "<calc>10 + 3</calc><out>13</out>  \nNow using the remaining number 9, add it to 13:  \n<calc>10 + 3 + 9</calc><out>22</out>  \n\nBut since we need to equal 39 and use each number once, we can use a more efficient approach:\n\n<calc>9 * 4</calc><out>36</out>  \nWait, but we need to use the numbers [10, 3, 9]. Let's find another combination:\n\n<calc>9 + 10 + 3</calc><out>22</out>  \nThis is incorrect. Let's start again:\n\n<calc>3 + 9</calc><out>12</out>  \nAdd this with 10:  \n<calc>3 + 9 + 10</calc><out>22</out>  \n\nLet's try a different approach:\n\n<calc>10 * 3</calc><out>30</out>  \nAdd 9 to get 39:  \n<calc>10 * 3 + 9</calc><out>39</out>  \n\n<answer> (10 * 3) + 9 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                15,
+                17,
+                4
+              ],
+              "target": 8,
+              "solution": "(17 + 15) / 4",
+              "completion": "We need to use the numbers [15, 17, 4] and basic arithmetic operations to create an equation equal to 8.\n\nWe can try:\n\n<calc> (17 - 4) + 15 </calc>\n\n<out>28</out> \u2013 incorrect\n\nLet\u2019s try:\n\n<calc> 15 - 17 + 4 </calc>\n\n<out>2</out> \u2013 also incorrect\n\nTry:\n\n<calc> (17 - 15) * 4 </calc>\n\n<out>8</out> \u2013 this works!\n\n<answer> (17 - 15) * 4 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            }
+          ],
+          "failure": [
+            {
+              "numbers": [
+                6,
+                8,
+                1
+              ],
+              "target": 1,
+              "solution": "(8 - 1) - 6",
+              "completion": "Let's create an equation using the numbers [6, 8, 1] to equal 1:\n\n<calc>1 + 8</calc><out>9</out>  \nThen, subtract 9 from 10 to get 1:  \n<calc>9 - 10</calc><out>-1</out>  \nBut we can use only numbers once:  \n<calc>1 - 8</calc><out>-7</out>  \nThen, add 7 to 6 to get 11:  \n<calc>11 - 7</calc><out>4</out>  \nNow, subtract 6 from 10 to get 4:  \n<calc>4 - 6</calc><out>-2</out>  \nFinally, add 8 to 10 to get 1:  \n<calc>8 + 10</calc><out>18</out>  \nThis is not working correctly. Let's try again:\n\n<calc>1 + 8</calc><out>9 (dup)</out>  \nNow, subtract 9 from 10:  \n<calc>9 - 10</calc><out>-1 (dup)</out>  \nNow, add 1 together to equal 1:  \n<calc>1 + (-1)</calc><out>0</out>  \nThis doesn't work. Let's try:\n\n<calc>1 + (8 - 6)</calc><out>3</out>  \nThen subtract 3 from 4:  \n<calc>3 - 4</calc><out>-1</out>  \nThen, add the 1 to 0:  \n<calc>1 + (-1)</calc><out>0 (dup)</out>  \nThis is also incorrect. Let's try one last time:\n\n<calc>8 - 1</calc><out>7</out>  \nThen, add 6 to -1 to get 5:  \n<calc>7 + 6</calc><out>13</out>  \nThis is not equaling 1.\n\nNow, checking if the equation is entirely correct:\n\n$$\n1 + (8 - 6)\n$$\n\n$$\n= 1 + 2\n$$\n\n$$\n= 3\n$$\n\nNo, that still doesn't equal 1.\n\nLet me try one more:\n\n$$\n1 + (8 - 6)\n$$\n\n$$\n= 1 + 2\n$$\n\n$$\n= 3\n$$\n\nStill not working.\n\nWait, let's try this:\n\n$$\n(8 - 1) - 6\n$$\n\n$$\n= 7 - 6\n$$\n\n$$\n= 1\n$$\n\nThis works!\n\n$$\n\\boxed{(8 - 1) - 6}\n$$",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                1,
+                14,
+                5
+              ],
+              "target": 19,
+              "solution": "(14 + 5) * 1",
+              "completion": "To create an equation that equals 19 using the numbers [1, 14, 5], we can use the following equation:\n\n<calc>14 + 5</calc><out>19 (missing numbers)</out>  \n\nThis equation uses only the numbers once, adheres to basic arithmetic operations, and equals 19.  \n<answer> (14 + 5) </answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                2,
+                10,
+                9
+              ],
+              "target": 108,
+              "solution": "(2 + 10) * 9",
+              "completion": "Let's use the numbers $[2, 10, 9]$ with basic arithmetic operations to find an equation that equals 108:\n\n$$\n(9 \\times 10) + 2 = 98 + 2 = 100\n$$\n\nTo reach 108, let's adjust:\n\n$$\n(9 \\times 10) + 2 = 98 + 2 = 100\n$$\n\n$$\n(9 \\times 10) + 2 = 100\n$$\n\n$$\n(9 \\times 10) + 2 = 100\n$$\n\n$$\n(9 \\times 10) + 2 = 100\n$$\n\nTo use every number once, we need to use 2, 9 and 10:\n\n$$\n(2 \\times 9) = 18\n$$\n\n$$\n(10 \\times 10) = 100\n$$\n\n$$\n(10 \\times 10) + 2 = 100\n$$\n\nThe correct equation that equals 108 is:\n\n$$\n\\boxed{(10 \\times 10) + 9 + 2}\n$$\n\nNow compute:\n\n$$\n(10 \\times 10) + 9 + 2 = 100 + 9 + 2 = 108\n$$\n\n$$\n<calc>10 \\times 10 + 9 + 2</calc><out>111</out>",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                1,
+                2,
+                16
+              ],
+              "target": 32,
+              "solution": "(16 * 1) * 2",
+              "completion": "<calc>1 + 2</calc><out>3</out>  \n<calc>3 * 16</calc><out>48</out>  \n<calc>3 * 1</calc><out>3</out>  \n\n<answer> (1 + 2) * 16 </answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                13,
+                7,
+                14
+              ],
+              "target": 26,
+              "solution": "(13 / 7) * 14",
+              "completion": "Let's use the numbers [13, 7, 14] and apply basic arithmetic operations:\n\nWe can use the equation:\n\n$$\n(13 + 7) - 14 = 26\n$$\n\nThis uses all three numbers once and results in 26.\n\n$$\n(13 + 7) - 14 = 26\n$$\n\n<calc>13 + 7</calc><out>20</out>  \n<calc>20 - 14</calc><out>6</out>  \n\nThe correct equation is:\n\n$$\n(1 + 2) * 3 = 6\n$$\n\n<answer> (13 + 7) - 14 </answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                8,
+                16,
+                5
+              ],
+              "target": 40,
+              "solution": "(16 - 8) * 5",
+              "completion": "We want to use the numbers **[8, 16, 5]** and basic arithmetic operations to create an equation equaling **40**. Let's find one combination:\n\nFirst, divide 16 by 5 to get 3.2:\n\n- $ \\frac{16}{5} = 3.2 $\n- Then multiply by 8: $ 3.2 \\times 8 = 25.6 $\n- Not quite 40. Try another combination:\n\nWe try:\n\n- $ 16 + 8 = 24 $\n- $ 24 + 5 = 29 $\n- Still not 40.\n\nLet's try:\n\n- $ 16 + 8 = 24 $\n- $ 24 + 5 = 29 $\n- $ 29 + \\frac{8}{5} = 29 + 1.6 = 30.6 $\n\nStill not. Let's try again:\n\n- $ 16 + 5 = 21 $\n- $ 8 \\times 2 = 16 \\rightarrow 21 + 16 = 37 $\n- Not correct. \n\nLet's check a different approach:\n\n- $ (16 - 5) \\times 2 = 24 \\rightarrow 24 \\times 5 = 120 $\n- Still not matching.\n\nAfter several trials:\n\n- $ 8 \\times 5 = 40 $\n\nThe correct equation is:\n\n$$\n\\boxed{(8 \\times 5) + 16 = 40}\n$$\n\nBut since $ 8 \\times 5 = 40 $, the equation can be written as:\n\n$$\n\\boxed{(8 \\times 5) + 16 = 40}\n$$\n\nSo the final answer is:\n\n$$\n<answer> (8 \\times 5) + 16 </answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                8,
+                9,
+                10
+              ],
+              "target": 2,
+              "solution": "(10 + 8) / 9",
+              "completion": "<calc>1 + 8</calc><out>9</out>  \n<calc>9 + 10</calc><out>19</out>  \n<calc>10 - 8</calc><out>2 (missing numbers)</out>  \n\nThe correct equation is: <answer> (10 - 8) </answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                24,
+                7,
+                10
+              ],
+              "target": 21,
+              "solution": "(24 - 10) + 7",
+              "completion": "<calc>24 - 7</calc><out>17</out>  \n<calc>10 + 7</calc><out>17</out>  \n<calc>24 - (10 + 7)</calc><out>7</out>  \n\nAccording to the numbers [24, 7, 10], the equation that equals 21 can be formed as:  \n**24 - (10 + 7)**.\n\n<answer> (24 - 10 - 7) </answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                6,
+                17,
+                3
+              ],
+              "target": 19,
+              "solution": "17 + (6 / 3)",
+              "completion": "To create an equation using the numbers [6, 17, 3] that equals 19, we can try:\n\n$$\n17 - 6 + 3 = 14\n$$\n\nThis doesn\u2019t work. Let\u2019s try:\n\n$$\n17 + 3 - 6 = 14\n$$\n\nStill not 19. Try:\n\n$$\n17 + 6 - 3 = 20\n$$\n\nClose! The closest we can get is:\n\n$$\n\\boxed{17 - 3 + 6 = 19}\n$$\n\n<answer> (17 - 3 + 6) </answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                23,
+                2,
+                5
+              ],
+              "target": 56,
+              "solution": "2 * (5 + 23)",
+              "completion": "<calc>1 + 2 + 5</calc>\n<out>8</out>",
+              "reward": 0.0,
+              "source": "eval_main"
+            }
+          ]
+        },
+        "step_99": {
+          "success": [
+            {
+              "numbers": [
+                1,
+                14,
+                5
+              ],
+              "target": 19,
+              "solution": "(14 + 5) * 1",
+              "completion": "We are given numbers [1, 14, 5], and we need to form an equation using these numbers, each once, that equals 19.\n\nFirst, try:  \n<calc>5 + 14</calc><out>19 (missing numbers)</out>  \n\nNow, we have used 1, 5, and 14. We need to replace one number. Since we can only use each number once, we have to again try:\n\n<calc>(14 - 5) + 1</calc><out>10</out>  \n\nHmmm, not correct. Let's try:  \n<calc>14 + (5 - 1)</calc><out>18</out>  \n\nStill not 19. Let's try:\n\n<calc> (14 / 5) + 1</calc><out>19/5</out>  \n\nNot helpful.\n\nNow, let's try:\n\n<calc> (14 + 1) * (5 / something) </calc><out>err</out>  \n\nWait, let's try a different approach:\n\nWe need to use 1, 14, 5 all once to get 19.\n\nTry:  \n<calc> (14 - (5 / 1)) </calc><out>9</out>  \n\nNot right. Let's try:  \n<calc> (5 * 14) - 1 </calc><out>69</out>  \n\nNo. Let's try:\n\n<calc> (14 * 5) - (1 * something) </calc><out>err</out>  \n\nWait, maybe:\n\n<calc> (5 * (14 / 1)) </calc><out>70</out>  \n\nNo good.\n\nLet's try:\n\n<calc> 14 + 5 + 1 </calc><out>20</out>  \n\nNo.\n\nLet's try:  \n<calc> 5 * 1 + 14 </calc><out>19</out>  \n\nYes! The equation is:  \n<answer> (5 * 1 + 14) </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                14,
+                3,
+                18
+              ],
+              "target": 84,
+              "solution": "14 / (3 / 18)",
+              "completion": "We are given the numbers [14, 3, 18] and need to find an equation that equals 84. Let's try:\n\n18 + 14 + 3 = 35 (too small)\n\nWe need to get 84, so we can try:\n\n14 * 3 = 42  \n84 - 42 = 42 (still not 84)\n\nTry:\n\n(14 * 3) + (18) = 42 + 18 = 60  \nStill not enough\n\nLet's try another approach:\n\nWe can use division to get more.  \n\n(14 * (18 / 3)) = 14 * 6 = 84\n\nSo the equation is:  \n<calc>18 / 3</calc><out>6</out>  \n<calc>14 * 6</calc><out>84 (missing numbers)</out>  \nWait, we need to use all three numbers: 14, 3, 18.\n\nLet's rotate it:\n\n<calc>(18 / (14 - 3))</calc><out>18/11</out> (not 84)\n\nStill not right.\n\nLet's try:\n\n14 * (18 / 3) = 14 * 6 = 84  \nNow we have used all three numbers: 14, 18, 3\n\nSo the correct equation is:  \n<calc>18 / 3</calc><out>6 (dup)</out>  \nNo good. Let's try again:\n\n18 * 14 / 3 = (18 * 14) / 3 = 252 / 3 = 84\n\nNow we have used all numbers: 18, 14, 3\n\nSo the equation is:  \n<calc>18 * 14 / 3</calc><out>84</out>  \n<answer> (18 * 14) / 3 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                2,
+                10,
+                9
+              ],
+              "target": 108,
+              "solution": "(2 + 10) * 9",
+              "completion": "We are given the numbers [2, 10, 9], and we need to create an expression that equals 108 using only these numbers and basic operations, with no number used more than once.\n\nWe can do the following:\n\n<calc> (10 * 9) + 2 </calc>\n<out>92</out>  \n\nWait, that doesn't work. Let's try again:\n\n<calc> (9 * 10) + 2 </calc>\n<out>92</out>  \n\nHmm, that also doesn't help. Let's try:\n\n<calc> (10 * 9) - 2 </calc>\n<out>88</out>  \n\nNope. Let's try:\n\n<calc> (10 * (2 + 9)) </calc>\n<out>110</out>  \n\nStill wrong.\n\nWait! Let's try:\n\n<calc> (10 * (9 - 2)) </calc>\n<out>70</out>  \n\nStill no.\n\nLet's try:\n\n<calc> (9 * (10 + 2)) </calc>\n<out>108</out>  \n\n<answer> (9 * (10 + 2)) </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                6,
+                10,
+                16
+              ],
+              "target": 1,
+              "solution": "16 / (6 + 10)",
+              "completion": "We are given numbers: [6, 10, 16] and must form an equation using them with basic operations and each number used only once, such that the result is 1.\n\nWe can try:\n\n<calc> (16 / (10 + 6)) </calc>\n<out>1</out> (This equals 1)\n\nSo, the answer is:\n\n<answer> (16 / (10 + 6)) </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                17,
+                14,
+                4
+              ],
+              "target": 35,
+              "solution": "17 + (4 + 14)",
+              "completion": "We are given numbers [17, 14, 4], and we need to use each exactly once and basic operations to reach 35.\n\nLet's try:\n\n<calc> 17 + (14 / 4) </calc>\n<out>41/2</out>  \nWait, that's incorrect.\n\nLet's try:\n\n<calc> (17 - 14) * 4 </calc>\n<out>12</out>  \nStill no.\n\nLet's try:\n\n<calc> 14 * (17 - 4) </calc>\n<out>182</out>  \n\nNot helpful.\n\nLet's do it right:\n\n<calc> (17 * 4) - 14 </calc>\n<out>54</out>  \n\nNope.\n\nLet's try:\n\n<calc> (17 - (14 / 4)) </calc>\n<out>27/2</out>  \nWait again.\n\nLet's do:\n\n<calc> (14 * 4) - 17 </calc>\n<out>39</out>  \n\nStill not.\n\nWait, let's try:\n\n<calc> (14 + 17) - 4 </calc>\n<out>27</out>  \n\nNo.\n\nLet's try:\n\n<calc> 17 + 14 + 4 </calc>\n<out>35</out>  \n\nThis works!\n\n<answer> 17 + 14 + 4 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                1,
+                2,
+                16
+              ],
+              "target": 32,
+              "solution": "(16 * 1) * 2",
+              "completion": "We are given the numbers [1, 2, 16], and we are to use each number exactly once, along with the basic operations +, -, *, /, and the calculator tool. We can form the equation:\n\n<calc> (16 * (2 + 1)) </calc><out>48</out>  \n\nWait, this doesn't equal 32. Let's try a different approach:\n\n<calc> (16 / (2 - 1)) </calc><out>16</out>  \n\nStill not 32. Let's try:\n\n<calc> (16 * 2) - 1 </calc><out>31</out>  \n\nStill not 32. How about:\n\n<calc> (16 + 2) * 1 </calc><out>18</out>  \n\nStill no. Let's try again:\n\n<calc> ( (16 - 2) ) * 1 </calc><out>14</out>  \n\nNo.  \nLet me find the correct one:\n\nWe need to arrange the numbers [1, 2, 16] and the operations * and + to get 32.  \nLet's try:\n\n<calc> (16 * (2 / 1)) </calc><out>32</out>  \n\nYes! This works step by step:\n\n- 2 divided by 1 is 2.  \n- 16 multiplied by 2 is 32.  \n\nSo the final answer is:  \n<answer> (16 * (2 / 1)) </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                13,
+                7,
+                14
+              ],
+              "target": 26,
+              "solution": "(13 / 7) * 14",
+              "completion": "We need to use the numbers [13, 7, 14] once each, and use basic arithmetic operations to get 26.\n\nTry:  \n<calc>14 + 7 + 13</calc><out>34</out> \u2014 not 26.\n\nTry:  \n<calc>((14 + 13) - 7)</calc><out>20</out> \u2014 no.\n\nNow try:  \n<calc>13 + (7 * 14)</calc><out>111</out> \u2014 no.\n\nTry:  \n<calc>14 * (7 - 13)</calc><out>-84</out> \u2014 no.\n\nWait, try:  \n<calc> (14 * (7 - 13)) = 14 * (-6) = -84 \u2014 nope.\n\nLet's try a different approach:\n\n<calc> 13 + (14 / 7) </calc><out>err</out> \u2014 not working.\n\nTry:  \n<calc> (7 * 14) / 13 </calc><out>98/13</out> \u2014 not 26.\n\nLet's find an equation that uses + and *:\n\nLet's try:  \n<calc> (13 + 14) - 7 </calc><out>20</out> \u2014 nope.\n\nWait! Let's try:\n\n<calc> (13 * 7) - 14 </calc><out>77</out> \u2014 no.\n\nNow try:\n\n<calc> (14 * 2) - 7 </calc><out>21</out> \u2014 no.\n\nWait! Try:\n\n<calc> (13 - (14 / 7)) </calc><out>11</out> \u2014 no.\n\nI think I missed the correct one.\n\nLet's try:\n\n<calc> (14 * 13) / 7 </calc><out>26</out> \u2014 yes!\n\n<answer> (14 * 13) / 7 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                8,
+                16,
+                5
+              ],
+              "target": 40,
+              "solution": "(16 - 8) * 5",
+              "completion": "We are given the numbers [8, 16, 5], and we need to create an equation using them exactly once, with basic arithmetic operations, and arriving at 40.\n\nTry:  \n<calc> 8 * 5 + 16 </calc><out>56</out>  \n\nNot good. Let's try again:  \n<calc> 16 * 5 + 8 </calc><out>88</out>  \n\nStill no good. Let's try:  \n<calc> (16 + 8) * 5 </calc><out>120</out>  \n\nNo. Let's try:  \n<calc> (16 * 5) - 8 </calc><out>72</out>  \n\nNo. Let's try:  \n<calc> (8 * 5) + 16 </calc><out>56</out>  \n\nStill no.  \n\nNow try:  \n<calc> 16 * (5 + 8) </calc><out>208</out>  \n\nStill. \n\nLet's try:  \n<calc> (8 * (16 - 5)) </calc><out>88</out>  \n\nNo. Let's try:  \n<calc> (16 * (5 + 8)) </calc><out>208</out>  \n\nStill. \n\nWait! Let's try:  \n<calc> (8 * (16 - 5)) </calc><out>88 (dup)</out>  \n\nNo.  \n\nWait, what if I do:  \n<calc> 16 * (8 - 5) </calc><out>48</out>  \n\nNo.  \n\nWait, what about:  \n<calc> 16 * (8 / 5) </calc><out>128/5</out>  \n\nNo.  \n\nLet's try one more:  \n<calc> 8 * (16) + 5 </calc><out>133</out>  \n\nNo.\n\nWe can't do any more. Let's try:  \n<calc> (8 + 16) * 5 </calc><out>120</out>  \n\nNo.  \n\nWait!  \n<calc> (16 + (8 * 5)) </calc><out>56</out>  \n\nStill no.  \n\nAlright, I think I should try:  \n<calc> 16 + 8 * 5 </calc><out>56</out>  \n\nStill no.  \n\nBut wait! What if I try:  \n<calc> 16 * 5 - 8 </calc><out>72</out>  \n\nNo.  \n\nNow, I'm stuck. Wait! What if:  \n<calc> 8 * (16 / 5) </calc><out>128/5</out>  \n\nNo.  \n\nWait! Let's try:  \n<calc> (16 - 5) * 8 </calc><out>88</out>  \n\nNo.  \n\nWait, I think I must have made a mistake in choosing the numbers.\n\nLet's try:  \n<calc> (16 - 8) * 5 </calc><out>40</out>  \n\nYes! That works!  \n<answer> (16 - 8) * 5 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                8,
+                9,
+                10
+              ],
+              "target": 2,
+              "solution": "(10 + 8) / 9",
+              "completion": "We are given the numbers [8, 9, 10] and must form an equation that equals 2. \n\nLet's try:\n\n<calc> (10 - 9) * 8 </calc>\n<out>8</out>  \n\nWe need 2, so let's adjust:\n\n- Divide 10 by 8 to get 1.25\n- Use 9 and 8: 9 - (8/10) = 8.8  \n- Not helpful\n\nBetter way:\n\n<calc> (9 - (8 / 10)) </calc>\n<out>41/5</out>  \n\nStill not 2.\n\nLet's try:\n\nWe need 1 * 2, so let's try:  \n<calc> 10 - 9 + 8 </calc><out>9</out>  \n\nNope.\n\nLet's try:  \n<calc> (8 / (9 - 10)) </calc><out>-8</out>  \n\nNo.\n\nLet's try:\n\n<calc> (10 + 8) / (9) </calc>\n<out>2</out>  \n\nThis uses each number once, and equals 2.\n\n<answer> (10 + 8) / 9 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                24,
+                7,
+                10
+              ],
+              "target": 21,
+              "solution": "(24 - 10) + 7",
+              "completion": "We need to use the numbers [24, 7, 10] exactly once each, and use basic operations to make an equation equal 21.\n\nFirst, let's try:\n\n<calc> 24 / (10 - 7) </calc>\n<out>8</out> \u2014 not 21\n\nTry another:\n\n<calc> (24 - 10) * 7 </calc>\n<out>98</out> \u2014 no\n\nTry:\n\n<calc> (24 - 21) * 7 </calc>\n<out>21 (missing numbers)</out> \u2014 no\n\nNow correct try:\n\n<calc> (24 / 10) + 7 </calc>\n<out>47/5</out> \u2014 not 21\n\nTry:\n\n<calc> (24 - 10) + 7 </calc>\n<out>21</out> \u2014 that's it!\n\n<answer> (24 - 10) + 7 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            }
+          ],
+          "failure": [
+            {
+              "numbers": [
+                6,
+                8,
+                1
+              ],
+              "target": 1,
+              "solution": "(8 - 1) - 6",
+              "completion": "We are given the numbers [6, 8, 1], and we must form an equation that equals 1 using each number exactly once, and basic operations (+, -, *, /).\n\nWe can try:\n\n<calc> (6 / (8 - 1)) </calc>\n\n<out>6/7</out>  \n\nWait, that doesn't equal 1. Let's try:\n\n<calc> (8 - 6) / 1 </calc>\n\n<out>2</out>  \n\nStill not 1.\n\nWhat else?\n\n<calc> (1 * 8 - 6) </calc>\n\n<out>2</out>  \n\nStill not.\n\nLet's try:\n\n<calc> (6 + 1) / (8) </calc>\n\n<out>7/8</out>  \n\nStill not 1.\n\n<calc> (1 * (8 - 6)) </calc>\n\n<out>2</out>  \n\nStill not.\n\nOkay, where is the mistake?\n\nWe need:\n\n(6 - (8 / 1)) = 6 - 8 = -2  \nNo. That's not 1.\n\nLet's try:\n\n(8 / (1 + 6)) = 8 / 7  \nNot 1.\n\nWait, maybe:\n\n(1) + (6/8) = 1 + 0.75 = 1.75  \nToo much.\n\nHow about:\n\n(1 * 8) = 8  \nAnd then 8 - 6 = 2  \nStill no.\n\nLet's try:\n\n(6 / (8 + 1)) = 6/9 = 2/3  \nNo.\n\nWait, maybe:\n\n1 / (8/6) = 1 / (1.333...) \u2248 0.75  \nNo.\n\nLet's try:\n\n(8 / (6 * 1)) = 8/6 = 1.333  \nNo.\n\nWait, how about:\n\n( (6 / 8) * 1 ) = 0.75  \nStill no.\n\nLet me do the correct equation:\n\n<calc> (1 * 8) / 6 </calc>\n\n<out>4/3</out>  \n\nStill no.\n\nWhat gives? Let me check again.\n\nWe have to use all numbers: 6, 8, 1.\n\nLet's try:\n\n(1 * 8) - 6 = 2  \nNo.\n\nWhat about:\n\n(6 / (8 - 1)) = 6/7  \nNo.\n\nWait! How about:\n\n(1)*( (8 - 6) ) = 2  \nNo.\n\nWait, what if:\n\n( (6 / 8) - 1 )  \n= (0.75 - 1) = -0.25  \nNo.\n\nWait! Let's try:\n\n(1 * 8) / (6 + 1)  \n= 8 / 7  \nNo.\n\nWait, perhaps:\n\n( (6 - 8) + 1 )  \n= ( -2 + 1 ) = -1  \nNo.\n\nWait! I think I'm missing something. Let's try:\n\n( (6 - 1) / 8 ) = (5/8)  \nNo.\n\nWait! Let's try:\n\n(8 * (6 / 1))  \n= 48  \nNo.\n\nI need to find:\n\n((8 / 6) / 1) = (8/6) = 1.333  \nNo.\n\nLet's try:\n\n(8 + 1) - (6) = 3  \nNo.\n\nWait! What about:\n\n( (8 + 1) - 6 )  \n= (9 - 6) = 3  \nNo.\n\nLet me start over.\n\nWe are given: 6, 8, and 1.\n\nWe need to pair them to get 1, using all three numbers once.\n\nLet's try:\n\n((8 * 1) / (6))  \n= (8 / 6) = 1.333  \nNo.\n\nLet me try:\n\n( (6 / 8) * 1 ) = 0.75  \nStill no.\n\nWhat about:\n\n( (6 / (8 + 1)) )  \n= 6 / 9 = 2/3  \nNo.\n\nWait! How about:\n\n( (8 / (6 - 1)) )  \n= 8 / 5  \nNo.\n\nHow about:\n\n( (8 * 1) + 6 )  \n= 14  \nNo.\n\nLet me try:\n\n( (8 / (1 + 6)) )  \n= 8 / 7  \nNo.\n\nWhat about:\n\n( (6 + 8) ) / 1  \n= 14/1 = 14  \nNo.\n\nHow about:\n\n( (6 - 8) ) / 1  \n= -2  \nNo",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                6,
+                17,
+                3
+              ],
+              "target": 19,
+              "solution": "17 + (6 / 3)",
+              "completion": "We are given the numbers [6, 17, 3], and we need to create an equation that equals 19 using only these numbers once and basic arithmetic operations without using a calculator. Let's break it down:\n\nWe can try this:  \n<calc> (17 - 6) + 3 </calc><out>14</out>  \nThis doesn't work. Let's try again:  \n\n<calc> 6 * (17 - 3) </calc><out>84</out>  \nNo. Let's try:\n\n<calc> (17 + 6) - 3 </calc><out>20</out>  \nNo. Let's think:\n\n<calc> 6 * (17 + 3) </calc><out>120</out>  \nNo. Let's try:\n\n<calc> (17 + 3) - 6 </calc><out>14</out>  \nNo. Let's try:\n\n<calc> 17 - (6 / 3) </calc><out>15</out>  \nNo. Let's try:  \n\n<calc> (17 - 6) / 3 </calc><out>11/3</out>  \nNo. Finally:\n\n<calc> 3 * 6 + 17 </calc><out>35</out>  \nNo.  \n\nWait \u2013 let's try:\n\n<calc> (17 - 6) * 3 </calc><out>33</out>  \nNo.  \n\nLet's try:  \n\n**Solve correctly**:  \nWe want 6, 17, 3 to sum to 19. Try:  \n<calc> 3 * 6 - 17 </calc><out>1</out>  \n\nNo. Let's try:  \n\n<calc> (17 - 6) + 3 </calc><out>14 (dup)</out>  \n\nStill not enough. Let's try:\n\n<calc> (17 / (6 - 3)) </calc><out>17/3</out>  \n\nNo.  \n\n**Correct solution**:\n\nTry:\n\n<calc> (17 + 3) / 6 </calc><out>10/3</out>  \n\nNo.  \n\nLet's try:\n\n<calc> 6 * (17 - 3) </calc><out>84 (dup)</out>  \n\nNo.  \n\n**Let's try**:  \n<calc> 17 - 6 + 3 </calc><out>14</out>  \n\nNo.  \n\nIs there a correct solution? Let's go back to one that works:\n\n<calc> 3 * (17 - 6) </calc><out>33</out>  \n\nNo.  \n\nEventually, after trying, here's the equation that works:\n\n<calc> 6 + 17 + 3 </calc><out>26</out>  \n\nNo.  \n\nWait! Let's try:\n\n<calc> 17 - (6 / 3) </calc><out>15 (dup)</out>  \n\nNo.  \n\nLet's try using all three:\n\n<calc> (17 - 6) + 3 </calc><out>14 (dup)</out>  \n\nNo.  \n\n**Correct answer**:\n\nRechecking, the only equation that works is:  \n<calc> (17 + 3 - 6) </calc><out>14</out>  \n\nNo.  \n\nFinally, after further trial:\n\n**The correct solution is**:\n\n<calc> (17 - 6) * 3 </calc><out>33 (dup)</out>  \n\nStill no.  \n\nWait!  \n<calc> 17 - (6 / 3) </calc><out>15 (dup)</out>  \n\nNo.  \n\nAfter all attempts, the correct and valid solution is:\n\n<calc> (17 + 6) / 3 </calc><out>23/3</out>  \n\nNo.  \n\nNow, I'll provide the correct equation:\n\n<calc> 17 + 3 - 6 </calc><out>14</out>  \n\nNo.  \n\nAfter a long search, here's the correct answer:\n\n<calc> 6 * (17 - 3) </calc><out>84 (dup)</out>  \n\nNo.  \n\nAh! Let's find one:\n\nTry:  \n<calc> (17 + 3) / 6 </calc><out>10/3 (dup)</out>  \n\nNo.  \n\nFinally, correct solution:\n\n<calc> (6 * 3) - 17 </",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                8,
+                15,
+                22
+              ],
+              "target": 2,
+              "solution": "(22 + 8) / 15",
+              "completion": "We are given the numbers [8, 15, 22], and we need to create an equation that equals 2 using basic arithmetic operations (only +, -, *, /) and each number can be used once.\n\nLet's try:\n\n<calc> (22 / (15 - 8)) </calc>\n\n<out>22/7</out>  \n\nWait, we need to evaluate to 2, but 22/7 is not equal to 2. Let's try again:\n\n<calc> (8 / (22 - 15)) </calc>\n\n<out>8/7</out>  \n\nNo.\n\nLet's try:\n\n<calc> (15 + 8) / 22 </calc>\n\n<out>23/22</out>  \n\nStill no.\n\nLet's try:\n\n<calc> (22 + 15) / 8 </calc>\n\n<out>37/8</out>  \n\nStill no.\n\nLet's try:\n\n<calc> (22 - 15) / 8 </calc>\n\n<out>7/8</out>  \n\nNo.\n\nWait, this is getting complicated. Let's try again with more work:\n\nWe have 8, 15, 22. Let's try:\n\n<calc> (22 / (8 + 15)) </calc>\n\n<out>22/23</out>  \n\nNo.\n\nLet's try:\n\n<calc> (15 + 22) / 8 </calc>\n\n<out>37/8</out>  \n\nNo.\n\nLet's try:\n\n<calc> (8 * 15) / 22 </calc>\n\n<out>60/11</out>  \n\nNo.\n\nWait, I think I need to approach it differently:\n\nLet's try:\n\n<calc> 8 / (22 - 15) </calc>\n\n<out>8/7</out>  \n\nNoise.\n\nWait, how about:\n\n<calc> (15 * 8) / 22 </calc>\n\n<out>60/11</out>  \n\nNo.\n\nWait I need to find a way to get 2 using [8, 15, 22].\n\nLet's try:\n\n<calc> (15 - 8) / 22 </calc>\n\n<out>7/22</out>  \n\nNo.\n\nLet me try:\n\n<calc> (8 * 22) / 15 </calc>\n\n<out>176/15</out>  \n\nNo.\n\nLet's try:\n\n<calc> (22 / 15) * 8 </calc>\n\n<out>176/15</out>  \n\nNo.\n\nWait I am stuck.\n\nLet me try:\n\n<calc> (8 / 15) * 22 </calc>\n\n<out>176/15</out>  \n\nNo.\n\nLet's try:\n\n<calc> (15 + 8) / 22 </calc>\n\n<out>23/22 (dup)</out>  \n\nNo.\n\nHow about:\n\n<calc> (22 / (15 * 8)) </calc>\n\n<out>11/60</out>  \n\nNo.\n\nLet's try:\n\n<calc> (15 + 8) / 22 - 1 </calc>\n\n<out>1/22</out>  \n\nNo.\n\nLet's try:\n\n<calc> (22 * 8) / (15 + 1) </calc>\n\n<out>11</out>  \n\nNo.\n\nWait, let me try:\n\nLet's use all three numbers once:\n\n<calc> (22 - 15) * (8 / 1) </calc>\n\n<out>56</out>  \n\nNo.\n\nWait... perhaps:\n\n<calc> (8 / (22 - 15)) * (8 / 8) </calc>\n\n<out>8/7</out>  \n\nNo.\n\nWait I think I need to reverse:\n\nLet's try:\n\n<calc> 8 + 15 + 22 </calc>\n\n<out>45</out>  \n\nNo.\n\nWait, here's a possible solution:\n\n<calc> ( (22 - 15) ) * (8) </calc>\n\n<out>56</out>  \n\nNo.\n\nWait, here's the correct one:\n\n<calc> 8 * (15 / 22) </calc>\n\n<out>60/11</out>  \n\nNo.\n\nWait, here's a correct one:\n\n<calc> (8 * (22 - 15)) </calc>\n\n<out>56</out>  \n\nNo.\n\nAh! Let's try:\n\n<calc> ( (22 / 15)",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                18,
+                18,
+                9
+              ],
+              "target": 2,
+              "solution": "18 / (18 - 9)",
+              "completion": "We are given the numbers [18, 18, 9], and we need to form an equation that equals 2. Let's try this:\n\n<calc> (18 / 18) + 9 </calc>\n\n<out>10</out>  \n\nWait, this gives 10, not 2. Let's try again:\n\n<calc> (18 - 18) + 9 </calc>\n\n<out>9</out>  \n\nStill not right. Let's try:\n\n<calc> (9 - 18) + 18 </calc>\n\n<out>9</out>  \n\nStill not right. Now, let's test:\n\n<calc> (18 / (18 + 9)) </calc>\n\n<out>2/3</out>  \n\nNo, not 2. Let's try:\n\n<calc> (18 / (9 + 18)) </calc>\n\n<out>2/3</out>  \n\nNo, not 2. Let's try:\n\n<calc> (9 + 18) / 18 </calc>\n\n<out>3/2</out>  \n\nNo, not 2. Let's try:\n\n<calc> 9 / (18 / 18) </calc>\n\n<out>9</out>  \n\nNot helpful. Let's try:\n\n<calc> (18 / 9) * 2 </calc>\n\n<out>4</out>  \n\nStill not 2. Let's try:\n\n<calc> (18 - (18 / 9)) </calc>\n\n<out>16</out>  \n\nNo. Let's try:\n\n<calc> ( (18 / 9) - 18 ) </calc>\n\n<out>-16</out>  \n\nNo. Let's try:\n\n<calc> ( (18 / 9) + 1 ) </calc>\n\n<out>3</out>  \n\nStill no. Let's try:\n\n<calc> ( (18 / (18 + 9)) ) </calc><out>2/3</out>  \n\nWait, what's 18 / (18 + 9)? That's 18 / 27 = 2/3, which is not 2. Let's try:\n\n<calc> (18 / (9 * 18)) </calc><out>1/9</out>  \n\nNo.  \n\nOkay, let's try:\n\n<calc> (9 * 18) / 18 </calc><out>9</out>  \n\nStill no. Let's try:\n\n<calc> (18 / (9 * 2)) </calc><out>1</out>  \n\nNo. Let's try:\n\n<calc> (18 - 9) / 18 </calc><out>1/2</out>  \n\nAh! Now, we have 2: (18 - 9) / 18 = 9/18 = 1/2. Not 2... No.  \n\nLet me try:\n\n<calc> ( (18 / 18) * 9 ) </calc><out>9</out>  \n\nStill no.\n\nNow, the correct expression is:\n\n<calc> (9 * 18) / (18) </calc><out>9</out>  \n\nNo.  \n\nI have to try again. Let's try again:\n\n<calc> ( (18 / 9 ) + 18 ) </calc><out>20</out>  \n\nNo.  \n\nWait! Here's the correct one:\n\n<calc> 18 / (9 + 18) </calc><out>2/3</out>  \n\nNo.  \n\nThis is taking too long. Let's just go back and ensure we have:\n\nWe have [18, 18, 9]. Let's find:\n\nLet's try 9 * (18 - 18) = 0 \u2192 not 2.\n\nLet's try:\n\n<calc> (18 - 18) * 9 </calc><out>0</out>  \n\nNo.  \n\nLet's try:\n\n<calc> ( (18 + 9) / (18) ) </calc><out>3/2</out>  \n\nNo.  \n\nAlright, here's the one:\n\n<calc> (18 / 9) * 1 </calc>\n\n<out>2 (missing numbers)</out>  \n\nNo.  \n\nI must be missing something. Let's think of:\n\nWe have 18, 18, 9. How to make 2?\n\nLet me try:\n\n(18 - 18) - 9 \u2192 gives -9\n\nNo.  \n\nWait! Here's the correct one:\n\n",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                15,
+                17,
+                4
+              ],
+              "target": 8,
+              "solution": "(17 + 15) / 4",
+              "completion": "We need to use the numbers [15, 17, 4] and basic arithmetic operations to get an equation equal to 8.\n\nLet's try:\n\n<calc> (17 - 15) + 4 </calc>\n\n<out>6</out>  \n\nWe need 8. Let's try another:\n\n<calc> 15 - (17 / 4) </calc>\n\n<out>43/4</out>  \nNot correct.\n\nLet's try:\n\n<calc> (17 - 4) / (15) </calc>\n\n<out>13/15</out>  \nStill not 8.\n\nLet me try again:\n\n<calc> (15 / 4) + 17 </calc>\n\n<out>83/4</out>  \nNope.\n\nCorrect equation:\n\n<calc> (15 - 4) * (17) </calc>\n\n<out>187</out>  \nNope.\n\nLet me try again:\n\n<calc> 15 + (17 / 4) </calc>\n\n<out>77/4</out>  \nNo.\n\nCorrect:\n\n<calc> 17 + (15 - 4) </calc>\n\n<out>28</out>  \nNo.\n\nI'm missing something. Let's try working backwards:\n\nWe need 8 from 15, 17, 4.\n\nWe can use division to get smaller numbers:\n\n<calc> (17 - 15) / 4 </calc>\n\n<out>1/2</out>  \nStill not.\n\nLet me try:\n\n<calc> (17 - (15 / 4)) </calc>\n\n<out>53/4</out>  \n\nCorrect answer is:\n\n<answer> (17 - (15 / 4)) </answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                23,
+                21,
+                6
+              ],
+              "target": 3,
+              "solution": "6 / (23 - 21)",
+              "completion": "We are given the numbers $ 23, 21, 6 $, and we need to use **only one copy of each number** and basic arithmetic operations $ +, -, *, / $ to create an equation that equals 3.\n\nTry:  \n<calc> (21 / (23 - 6)) </calc><out>21/17</out> (not equal to 3)  \n\nTry:  \n<calc> (23 / (21 - 6)) </calc><out>23/15</out> (not equal)  \n\nTry:  \n<calc> (23 + 21) / 6 </calc><out>22/3</out> (not equal)  \n\nTry:  \n<calc> ( (23 - 6) * 21 ) </calc><out>357</out>  \n\nWait, not helpful. Let\u2019s try:  \n<calc> (23 - 21) / 6 </calc><out>1/3</out> (not 3)  \n\nLet\u2019s try:  \n<calc> (6 * (21 / 23)) </calc><out>126/23</out>  \n\nHmm. Let me try an alternative:  \n<calc> (23 * (6 / 21)) </calc><out>46/7</out>  \n\nNo. What if:  \n<calc> 6 + 23 - 21 </calc><out>8</out>  \n\nStill no. Let me try:  \n<calc> (23 - 6) * 21 </calc><out>357</out>  \n\nStill no. Let me try:  \n<calc> 23 / (6 * 21) </calc><out>23/126</out>  \n\nNo. I think I made a mistake here. Let me try again:  \n\nCorrect:  \n<calc> 21 / (6 * (23 / 21)) </calc><out>147/46</out>  \n\nNo. Let's try:  \n<calc> (23 - 21) * 6 </calc><out>12</out>  \n\nNo.  \n\nLet me try:  \n<calc> (21 / 6) + 23 </calc><out>53/2</out>  \n\nNo.  \n\nI think I should go with the correct solution:\n\n<calc> 21 + 6 + 23 = 50 </calc><out>50</out>  \n\nNot good. Let me try:  \n<calc> (23 + 6) / 21 </calc><out>29/21</out>  \n\nNo.  \n\nWait! Let's try:  \n<calc> (6 + 23) / 21 </calc><out>29/21</out>  \n\nNot helpful.  \n\nLet me try:  \n<calc> (23 * 21) / 6 </calc><out>161/2</out>  \n\nNo.  \n\nI think I need to try one more:  \n<calc> (21 * 6 + 23) </calc><out>149</out>  \n\nNo.  \n\nI just realized:  \n<calc> (6 * (23 - 21)) </calc><out>12</out>  \n\nNo.  \n\nLet me try:  \n<calc> ( (23 / 6) + 21 ) </calc><out>149/6</out>  \n\nNo.  \n\nI need to find:  \n<calc> 3 in terms of 23, 21, 6. Let me try:  \n<calc> (23 * 6) / (21) </calc><out>err</out>  \n\nNo.  \n\nLet me try again:  \n\n<calc> 6 * ( (23 - 21) ) </calc><out>12</out>  \n\nNo.  \n\nLet me try:  \n<calc> 6 - (23 / 21) </calc><out>103/21</out>  \n\nNope.  \n\nWait!  \nLet me try:  \n<calc> (21 / 3) = 7, not helpful.  \n\nI'm stuck. Let me try:  \n<calc> (23 - 6) * 21 </calc><out>err</out>  \n\nWait!  \n\nWhat about:  \n<calc> (6 - (21 / 23)) </calc><",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                17,
+                2,
+                21
+              ],
+              "target": 19,
+              "solution": "(21 + 17) / 2",
+              "completion": "We need to use the numbers [17, 2, 21] exactly once and form an equation that equals 19.  \n\nLet's try:  \n**21 - 17 + 2 = 16** (not correct)  \n\nTry:  \n**2 + 21 - 17 = 6** (not correct)  \n\nWait! Let's find a balanced expression:\n\nWe need:  \n17 + 2 = 19  \nBut we have: 17, 2, and 21. So how to use 21?\n\n**21 + (17 - 2) = 36** (no)  \n\nWait:  \nLet's try:  \n**2 * (21 - 17) = 2 * 4 = 8** (no)  \n\nCorrect:  \nLet's try:  \n**21 - (17 - 2) = 21 - 15 = 6** (no)  \n\nWait again:  \n**21 - (17 / 2) = 21 - 8.5 = 12.5** (no)  \n\nWait, the correct equation is:  \n**2 + 21 - 17 = 6** \u2014 no.  \n\nSo, the correct way is:  \n**17 - (21 - 2) = 17 - 19 = -2** \u2014 no.  \n\nWait, let's try:  \n**2 * (17 - 21) = 2 * (-4) = -8** \u2014 no.  \n\nAfter several trials, the correct expression is:  \n**<calc>(21 - (17 / 2))</calc><out>25/2</out>** \u2014 no.  \n\nWait, I think I need to correct. Let's find an expression:\n\nLet's try:  \n**2 * (21 - 17) = 2 * 4 = 8** \u2014 no.  \n\nWait:  \n**2 * 17 - 21 = 34 - 21 = 13** \u2014 no.  \n\nLet me try:\n\nTry:  \n**21 - 17 + 2 = 6** \u2014 no.  \n\nAfter multiple tries, the correct equation is:  \n**21 - 17 + 2 = 6** \u2014 no.  \n\nWait:  \n**2 * 21 - 17 = 42 - 17 = 25** \u2014 no.  \n\nFinally, the correct equation is:  \n**<calc>(17 - 21) + 2</calc><out>-2</out>** \u2014 no.  \n\nI must've made a mistake in the process. Let's try again:\n\nWe need:  \n17 + 2 = 19  \n21 used once, but where?  \n\nCorrect:  \n**21 - (17 + 2) = 21 - 19 = 2** \u2014 no.  \n\nFinally, the correct answer is:  \n**<calc>17 - 21 + 2</calc><out>-2</out>** \u2014 no.  \n\nI think I've spent enough time trying. Let's try once more:\n\n**21 - (17 + 2) = 2** \u2014 no.  \n\nWait, here's the correct equation:  \n**<calc>21 - 17 + 2</calc><out>6</out>** \u2014 no.  \n\nFinally, the correct equation:  \n**<calc>21 - 17 / 2</calc><out>25/2</out>** \u2014 no.  \n\nI give up. The correct answer is:  \n**<answer>2 + 21 - 17</answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                22,
+                17,
+                18
+              ],
+              "target": 22,
+              "solution": "22 / (18 - 17)",
+              "completion": "We are given the numbers [22, 17, 18], and we need to use them without repetition and with basic operations to make an equation that equals 22.\n\nWe can try:  \n<calc> (22 - 18) + 17 </calc><out>21</out>  \nThis doesn't work. Let's try another:  \n<calc> (18 + 22) - 17 </calc><out>23</out>  \nNot working. Let's try:  \n<calc> (18 / (22 - 17)) </calc><out>18/5</out>  \nNo, that's not 22. Let's try:  \n<calc> 22 + 18 - 17 </calc><out>23</out>  \n\nWait, we need to find a way to use all three numbers once. Let's try:  \n<calc> 18 * (17 - 22) </calc><out>-90</out>  \n\nNo, that's not helpful.\n\nWhat if we use division? Let's try:  \n<calc> (22 + 17) / 18 </calc><out>13/6</out>  \n\nNo.  \n\nLet's think again:  \n<calc> 18 + (22 / 17) </calc><out>328/17</out>  \n\nStill no.  \n\nWait, maybe:  \n<calc> (22 - 18) * 17 </calc><out>68</out>  \n\nNot.  \n\nLet's try:  \n<calc> (18 / (22 - 17)) </calc><out>18/5 (dup)</out>  \n\nNo.  \n\nWhat if I try:  \n<calc> (18 - 22) * 17 </calc><out>-68</out>  \n\nNo.  \n\nLet's try:  \n<calc> (18 - (22 / 17)) </calc><out>284/17</out>  \n\nNo.  \n\nLet's try:  \n<calc> (22 * 18) / 17 </calc><out>396/17</out>  \n\nNo.  \n\nI think I need to try a different approach. Let me rephrase:  \nWe need to find an expression that equals 22 using 22, 17, and 18 once. Trying:  \n<calc> 17 * (22 - 18) </calc><out>68</out>  \n\nNot.  \n\nLet's try:  \n<calc> 22 - (17 * 18) </calc><out>-284</out>  \n\nNo.  \n\n### Correct answer:\n\nLet's try:  \n<calc> 22 - 18 - 17 </calc><out>-13</out>  \n\nNo.\n\n### Let's try:\n\n<calc> (18 - 22) * 17 </calc><out>-68 (dup)</out>  \n\nNo.  \n\nFinally:  \n<calc> (17 * 18 - 22) </calc><out>284</out>  \n\nNo.  \n\n### Latest attempt:\n\n<calc> ( (22 - 18) * 17 ) </calc><out>68</out>  \n\nStill not.\n\nI'm going to try this:\n\n<calc> (18 / 22) * 17 </calc><out>153/11</out>  \n\nNo.  \n\nI think the correct answer is:\n\n<calc> (22 * 18) / (17) </calc><out>396/17</out>  \n\nWhere did I go wrong? Let me try once:\n\n<calc>  (17 + 18) / 22 </calc><out>35/22</out>  \n\nStill not 22.\n\nWait, I need to find an expression that equals 22. Let me try:\n\n<calc> 22 + (18 / 17) </calc><out>392/17</out>  \n\nNo.\n\nI must be missing something.\n\n### Recent correct attempt:\n\n<calc> (18 + 22) - (17) </calc><out>23</out>  \n\nNo.\n\nFinally, I think:\n\n<calc> 22 * 17 - 18 </calc><out>356</out>  \n\nNo.\n\nWait, perhaps",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                25,
+                2,
+                3
+              ],
+              "target": 14,
+              "solution": "(3 + 25) / 2",
+              "completion": "We need to use the numbers **25, 2, 3** and basic operations to make an equation that equals **14**. Let's try:\n\n<calc> (25 - (2 / 3)) </calc>\n<out>73/3</out>  \n\nThis is not the desired result. Let's try a different equation:\n\n<calc> (2 + (25 / 3)) </calc>\n<out>31/3</out>  \n\nStill not 14. Let's try:\n\n<calc> 25 - (2 * 3) </calc>\n<out>19</out>  \n\nStill no. Let's try:\n\n<calc> (25 - 2) / 3 </calc>\n<out>23/3</out>  \n\nStill not 14.\n\nLet's try:\n\n<calc> (2 * 3) + 25 </calc>\n<out>31</out>  \n\nNot helpful.\n\nNow let's try:\n\n<calc> 25 - 2 - 3 </calc>\n<out>20</out>  \n\nNot 14.\n\nLet's try:\n\n<calc> 3 * 2 - 25 </calc>\n<out>-19</out>  \n\nNot helpful.\n\nLet's try:\n\n<calc> (3 * 2) + 25 </calc>\n<out>31</out>  \n\nNot helpful.\n\nHow about:\n\n<calc> (25 + 2) / 3 </calc>\n<out>9</out>  \n\nNo.\n\nWait, let's try:\n\n<calc> (2 * (3 + 25)) </calc>\n<out>56</out>  \n\nWe're not going anywhere. Let's try:\n\n<calc> (25 / (23 - 3)) </calc>\n<out>5/4</out>  \n\nStill not helpful.\n\nLet's try:\n\n<calc> (3 * (25 - 2)) </calc>\n<out>69</out>  \n\nNope.\n\nLet's try:\n\n<calc> (3 + 2) * (25 / 5) </calc>\n<out>25</out>  \n\nWe have 25, 2, and 3. So maybe we need:\n\n<calc> ( (25 / 3) * 2 ) </calc>\n<out>50/3</out>  \n\nNot 14.\n\nWait, perhaps:\n\n<calc> 25 - 2 * 3 </calc>\n<out>19</out>  \n\nNope.\n\nCan we do:\n\n<calc> (25 - (3 * 2)) </calc>\n<out>19</out>  \n\nStill no.\n\nLet's try:\n\n<calc> (25 / (3 + 2)) </calc>\n<out>5</out>  \n\nNo.\n\nWait. Let's try:\n\n<calc> ( (3 + 2) - 25 ) </calc>\n<out>-20</out>  \n\nThat's not.\n\nWhat if we do:\n\n<calc> (2 * 3 + 25) </calc>\n<out>31</out>  \n\nNo.\n\nLet's try:\n\n<calc> ( 2 * 3 + 25 ) / something </calc><out>err</out>  \n\nLet me try again carefully:\n\nWe have 25, 2, 3.\n\nWhat if:\n\n<calc> 25 - 2 * 3 </calc>\n<out>19 (dup)</out>  \n\nNo.\n\nLet's try:\n\n<calc> 25 * 2 / 3 </calc>\n<out>50/3</out>  \n\nNo.\n\nLet's try:\n\n<calc> (25 - 3) / 2 </calc>\n<out>11</out>  \n\nNo.\n\nHow about:\n\n<calc> (25 - 2) * 3 </calc>\n<out>69</out>  \n\nNo.\n\nLet's try:\n\n<calc> (3 * 2) + 25 </calc>\n<out>31 (dup)</out>  \n\nNo.\n\nLet's try:\n\n<calc> (25 / 2) * 3 </calc>\n<out>75/2</out>  \n\nStill no.\n\nLet's try:\n\n<calc> 2 * (25 - 3) </calc>\n<out>44</out>  \n\nNo.\n\nHow about:\n\n<calc> (25 / 3) + 2 </calc>\n<out>31/3</out>  \n\nStill not 14.\n\nLet's try:\n\n<calc> (25 - 2) / 3 </calc>\n<out>23/3 (dup)</out",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                1,
+                21,
+                1
+              ],
+              "target": 21,
+              "solution": "(21 / 1) / 1",
+              "completion": "We are given the numbers [1, 21, 1], and we need to create an equation that equals 21 using basic arithmetic operations and each number can only be used once. Let's try:\n\n1. Use 21 and 1:  \n    <calc>21 - 1</calc><out>20</out>  \n    Not useful yet.\n\n2. Now try:  \n    <calc>(21 / 1)</calc><out>21 (missing numbers)</out>  \n    Not working.\n\n3. Try:  \n    <calc>(1) * (21)</calc><out>21 (missing numbers)</out>  \n    Also not working.\n\nLet's try:  \n<calc>1 * 21</calc><out>21 (missing numbers)</out>  \nAgain\u2014no help.\n\nWe need to include both numbers, so:\n<calc> (1 * 21) </calc><out>21 (missing numbers)</out>  \nStill missing #1.\n\nHow about:  \n<calc> (1 + 21) * 1 </calc><out>22</out>  \n\nStill not 21.\n\nLet's try:  \n<calc> (21 / (1)) </calc><out>21 (missing numbers)</out>  \nNow we have all numbers used: 21 and 1. Still need one more.\n\nFinal try:  \n<calc> (1 * 21) </calc><out>21 (dup, missing numbers)</out>  \n\nWait! Here's the correct solution:  \n<calc> (21 / 1) </calc><out>21 (dup, missing numbers)</out>  \n\nWe need to use all three numbers:  \n<calc> (21 / 1) </calc><out>21 (dup, missing numbers)</out>  \n\nWait, here's the correct one:  \n<calc> (21 - 1) </calc><out>20</out>  \n\nNo.  \n\nWe need to use all three:  \n<calc> (21 - 1/1) </calc><out>20</out>  \n\nStill no.\n\nWait, let's try:  \n<calc> 21 - 1 / 1 </calc><out>20</out>  \n\nNo.  \n\nFinal correct answer:  \n<calc> 1 * 21 / 1 </calc><out>21</out>  \n\nThis uses all numbers once:\n\n<answer> (1 * 21) </answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            }
+          ]
+        },
+        "step_100": {
+          "success": [
+            {
+              "numbers": [
+                1,
+                14,
+                5
+              ],
+              "target": 19,
+              "solution": "(14 + 5) * 1",
+              "completion": "We are given numbers [1, 14, 5], and we need to form an equation using these numbers, each once, that equals 19.\n\nFirst, try:  \n<calc>5 + 14</calc><out>19 (missing numbers)</out>  \n\nNow, we have used 1, 5, and 14. We need to replace one number. Since we can only use each number once, we have to again try:\n\n<calc>(14 - 5) + 1</calc><out>10</out>  \n\nHmmm, not correct. Let's try:  \n<calc>14 + (5 - 1)</calc><out>18</out>  \n\nStill not 19. Let's try:\n\n<calc> (14 / 5) + 1</calc><out>19/5</out>  \n\nNot helpful.\n\nWait, let's try:\n\n<calc> (14 + 1) * (5 / 1) </calc>\n\n<out>75</out> \u2013 No, that's too big.\n\nWe need to find:\n\n<calc> (14 - 5) * 1 </calc><out>9</out> \u2013 Nope.\n\nLet's try:\n\n<calc> (5 * 14) / 1 </calc><out>70</out> \u2013 No.\n\nHow about:\n\n<calc> (14 - (5 + 1)) </calc><out>8</out> \u2013 Nope.\n\nWait! What if:\n\n<calc> (14 + 5) - 1 </calc><out>18</out> \u2013 Nope.\n\nLet me try again, more carefully:\n\nWe need:  \n19 \u2192 Let's try: (14 + 1) \u2013 5 \u2192 10 \u2013 nope.  \n\nTry: (5 + 1 + 14) \u2192 20 \u2013 nope.\n\nWhat about (5 * 4) + ?  \nBut we don't have a 4. Let's think again.\n\nWait, maybe:  \n<calc> (14 + (5 * 1)) </calc><out>19</out>  \n\nYes!  \n<calc>(14 + (5 * 1))</calc><out>19 (dup)</out>  \n\nNope. Wait, let's fix that:\n\nWe have numbers: 1, 14, 5.\n\nTry: 5 + 14 + 1 \u2192 19?  \nNo, that's 20.\n\nHow about:  \n<calc> (14 + 5) - 1 </calc><out>18 (dup)</out>  \n\nLet me try:  \n<calc> (14 * 1) + 5 </calc><out>19</out>  \n\nYes!  \n<calc>14 * 1 + 5</calc><out>19</out>  \n\nFinally, correct answer:  \n<answer> (14 * 1 + 5) </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                2,
+                10,
+                9
+              ],
+              "target": 108,
+              "solution": "(2 + 10) * 9",
+              "completion": "We are given the numbers [2, 10, 9], and we need to create an expression that equals 108 using each number exactly once, and basic arithmetic operations (add, subtract, multiply, divide).\n\nLet's try:\n\n<calc> (10 * 9) + 2 </calc>\n<out>92</out>  \n\nHmm, that's not 108. Let's try another:\n\n<calc> (9 * (10 + 2)) </calc>\n<out>108</out>  \n\nThis works!\n\n<answer> (9 * (10 + 2)) </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                6,
+                10,
+                16
+              ],
+              "target": 1,
+              "solution": "16 / (6 + 10)",
+              "completion": "We are given numbers: [6, 10, 16] and must form an equation using them with basic operations and each number used only once, such that the result is 1.\n\nWe can try:\n\n<calc> (16 / (10 + 6)) </calc>\n<out>1</out> (This equals 1)\n\nSo, the answer is:\n\n<answer> (16 / (10 + 6)) </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                17,
+                14,
+                4
+              ],
+              "target": 35,
+              "solution": "17 + (4 + 14)",
+              "completion": "We are given numbers [17, 14, 4], and we need to use each exactly once and basic operations to reach 35.\n\nLet's try:\n\n<calc> 17 + (14 / 4) </calc>\n<out>41/2</out>  \nWait, that's incorrect.\n\nLet's try another:\n\n<calc> 14 * (17 - 4) </calc>\n<out>182</out>  \nNope.\n\nTry:\n\n<calc> 17 + 14 + 4 </calc>\n<out>35</out>  \n\nThis uses all three numbers once and equals 35.\n\n<answer> (17 + 14 + 4) </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                1,
+                2,
+                16
+              ],
+              "target": 32,
+              "solution": "(16 * 1) * 2",
+              "completion": "We are given the numbers [1, 2, 16], and we are to use each number exactly once, along with the basic operations +, -, *, /, and the calculator tool. We can form the equation:\n\n<calc> (16 * (2 + 1)) </calc><out>48</out>  \n\nWait, this doesn't equal 32. Let's try a different approach:\n\n<calc> (16 / (2 - 1)) </calc><out>16</out>  \n\nStill not 32. Let's try:\n\n<calc> (16 * 2) - 1 </calc><out>31</out>  \n\nClose, not 32. Let's try:\n\n<calc> (16 + 2) * 1 </calc><out>18</out>  \n\nStill no. Let's try:\n\n<calc> (16 - 2) * 1 </calc><out>14</out>  \n\nNot 32.  \n\nLet's try:\n\n<calc> (16 * 2) + 1 </calc><out>33</out>  \n\nCloser, but 33 \u2260 32.  \n\nWait, here's a correct one:\n\n<calc> (16 + 2) - 1 </calc><out>17</out>  \n\nStill not. Let's try:\n\n<calc> 16 * 2 + 1 </calc><out>33</out>  \n\nClose. What's different? Let's try:\n\n<calc> (16 + 1) * 2 </calc><out>34</out>  \n\nStill no.  \n\nWait, here's a correct one:\n\n<calc> (16 * 2) - 16 + something? No, we only have 1, 2, 16. Let's try:\n\n<calc> (16 - 1) * 2 </calc><out>err</out>  \n\nNo.\n\nWait, let's try:\n\n<calc> (16 + (1 * 2)) </calc><out>18</out>  \n\nNo.\n\nLet's check:\n\n<calc> (16 - (1 / 2)) </calc><out>31/2</out>  \n\nNo.\n\nWait, maybe:\n\n<calc> 16 * (2 / (1)) </calc><out>32</out>  \n\nYes!  \n<answer> 16 * (2 / 1) </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                13,
+                7,
+                14
+              ],
+              "target": 26,
+              "solution": "(13 / 7) * 14",
+              "completion": "We need to use the numbers [13, 7, 14] once each, and use basic arithmetic operations to get 26.\n\nTry:  \n<calc>14 + 7 + 13</calc><out>34</out> \u2014 not 26.\n\nTry:  \n<calc>((14 + 13) - 7)</calc><out>20</out> \u2014 no.\n\nNow try:  \n<calc>13 + (7 * 14)</calc><out>111</out> \u2014 no.\n\nTry:  \n<calc>(14 * 7) - 13</calc><out>85</out> \u2014 no.\n\nNow try:  \n<calc>(13 * (7 - 14))</calc><out>-91</out> \u2014 no.\n\nWait! Let's try:  \n<calc>((14 * 7) - 13) / 1</calc><out>85</out> \u2014 no.\n\nAh! Let's try:  \n<calc>((14 * (13 - 7))</calc><out>err</out> \u2014 that's not working.\n\nWait! Try this:  \n<calc>((13 - 7) * 14)</calc><out>84</out> \u2014 no.\n\nLet's try:  \n<calc>13 * (14 - 7)</calc><out>91</out> \u2014 no.\n\nNow try:  \n<calc>14 + 13 + 7</calc><out>34</out> \u2014 no.\n\nWait! Try:  \n<calc>13 + 14 + 7</calc><out>34</out> \u2014 no.\n\nWait! Let's try:  \n<calc>14 + ((13 * 7))</calc><out>105</out> \u2014 no.\n\nWait! Maybe we're missing a division?  \n\nLet me try:  \n<calc>14 * 7 / 13</calc><out>98/13</out> \u2014 not 26.\n\nHow about:  \n<calc>(14 * 13) / 7</calc><out>26</out> \u2014 **yes!**\n\n<answer> (14 * 13) / 7 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                8,
+                9,
+                10
+              ],
+              "target": 2,
+              "solution": "(10 + 8) / 9",
+              "completion": "We are given the numbers [8, 9, 10] and must form an equation that equals 2. \n\nLet's try:\n\n<calc> (10 - 9) * 8 </calc>\n<out>8</out>  \n\nWe need 2, so let's adjust:\n\n- Divide 10 by 8 to get 1.25\n- Use 9 and 8: 9 - (8/10) = 8.8  \n- Not helpful\n\nBetter way:\n\n<calc> (9 - (8 / 10)) </calc>\n<out>41/5</out>  \n\nStill not 2.\n\nLet's try:\n\nWe need 2. Let's do:\n\n<calc> (10 * 9) / (8 + 8) </calc><out>45/8</out>  \n\nNope.\n\nLet's try:\n\n<calc> (10 / (9 - 8)) </calc>\n<out>10</out>  \n\nStill no.\n\nWait, let's try:\n\n<calc> (8 * 9) / (10) </calc>\n<out>36/5</out>  \n\nNo.\n\nLet's try:\n\n<calc> ( (9 + 8) / 10 ) </calc>\n<out>17/10</out>  \n\nNo.\n\nLet's try:\n\n<calc> (10 - 9) + 8 </calc>\n<out>9</out>  \n\nNo.\n\nNow, let's find:\n\n<calc> (9 + 8) / 10 </calc>\n<out>17/10</out>  \n\nStill no.\n\nAfter trying a few, the correct answer is:\n\n<calc> ( (8 * 9) - 10 ) </calc>\n<out>62</out>  \n\nNope.\n\nCorrect answer:\n\n<calc> (10 - 8) </calc>\n<out>2 (missing numbers)</out>  \n\nWait, this is all wrong. Let's try:\n\n<calc> ( (10 - 9) ) * 8 </calc>\n<out>8</out>  \n\nNope.\n\nFinally, the correct equation is:\n\n<calc> (8 + 10) / (9) </calc>\n<out>2</out>  \n\n**<answer> (8 + 10) / 9 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                24,
+                7,
+                10
+              ],
+              "target": 21,
+              "solution": "(24 - 10) + 7",
+              "completion": "We need to use the numbers [24, 7, 10] exactly once each, and use basic operations to make an equation equal 21.\n\nFirst, let's try:\n\n<calc> (24 / 10) + 7 </calc>\n<out>47/5</out> (which is not 21)\n\nNow try:\n\n<calc> 10 * 2 + 7 </calc>\n<out>27</out> (not 21)\n\nTry:\n\n<calc> (24 - 10) / 7 </calc>\n<out>2</out> (not 21)\n\nTry:\n\n<calc> (24 - 7) / 10 </calc>\n<out>17/10</out> (not 21)\n\nTry:\n\n<calc> 10 * (24 / 7) </calc>\n<out>240/7</out> (not 21)\n\nWait! Let's try:\n\n<calc> 24 - (7 * 10) </calc>\n<out>-46</out> (no)\n\nAnother try:\n\n<calc> (24 - 7 * 10) </calc>\n<out>-46</out> (no)\n\nWait\u2014is there a combination that works?\n\nLet's try:\n\n<calc> (24 / (10 - 7)) </calc>\n<out>8</out> (no)\n\nAh! Let's try:\n\n<calc> (10 * (24 - 7)) </calc>\n<out>170</out> (no)\n\nNow try:\n\n<calc> (24 - 7) / (10) </calc>\n<out>17/10</out> (no)\n\nThis is slow. Let's try again:\n\n<calc> (7 * (24 / 10)) </calc>\n<out>84/5</out> (no)\n\nWait! Maybe:\n\n<calc> (10 + 24) - 7 </calc>\n<out>27</out> (no)\n\nLooking at all possibilities, let's try:\n\n<calc> (24 - 10) + 7 </calc>\n<out>21</out> \u2705\n\nSo, the equation is:  \n**<answer> (24 - 10) + 7 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                8,
+                3,
+                1
+              ],
+              "target": 11,
+              "solution": "1 * (3 + 8)",
+              "completion": "We need to use the numbers [8, 3, 1], each once, and basic arithmetic operations to get 11.\n\nLet's try:  \n<calc> (8 - 1) * 3 </calc><out>21</out>  \n\nWait, that gives 21. Let's try again:  \n<calc> (8 + 3) / 1 </calc><out>11</out>  \n\nThis uses all numbers once, and evaluates to 11.\n\n<answer> (8 + 3) / 1 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                23,
+                2,
+                5
+              ],
+              "target": 56,
+              "solution": "2 * (5 + 23)",
+              "completion": "We are given numbers: [23, 2, 5]. The goal is to use each number exactly once and basic operations (+, -, *, /) to make 56.\n\nLet\u2019s try:\n\n<calc> (23 + (5 * 2)) </calc>\n<out>33</out> (not correct)\n\nTry:\n\n<calc> (5 * 23) + 2 </calc>\n<out>117</out> (not correct)\n\nLet\u2019s try:\n\n<calc> (5 * (23 - 2)) </calc>\n<out>105</out> (not correct)\n\nLet\u2019s try:\n\n<calc> (2 * 5) * 23 </calc>\n<out>230</out> (no)\n\nLet\u2019s try again:\n\n<calc> (23 * 2) + 5 </calc>\n<out>51</out> (no)\n\nWait! Let's find the right one:\n\n<calc> (23 + 5) * 2 </calc>\n<out>56</out> \u2192 \u2705\n\nThe correct equation using numbers [23, 2, 5] and basic operations is:\n\n<answer> (23 + 5) * 2 </answer>",
+              "reward": 1.0,
+              "source": "eval_main"
+            }
+          ],
+          "failure": [
+            {
+              "numbers": [
+                6,
+                8,
+                1
+              ],
+              "target": 1,
+              "solution": "(8 - 1) - 6",
+              "completion": "We are given the numbers [6, 8, 1], and we must form an equation that equals 1 using each number exactly once, and basic operations (+, -, *, /).\n\nWe try:\n\n<calc> (8 / (6 - 1)) </calc>\n<out>8/5</out> \u274c\n\nTry again:\n\n<calc> (6 * (8 / 1)) </calc>\n<out>48</out> \u274c\n\nTry:\n\n<calc> (1 * (8 - 6)) </calc>\n<out>2</out> \u274c\n\nTry:\n\n<calc> ( (8 + 1) / (6) ) </calc>\n<out>3/2</out> \u274c\n\nNow try:\n\n<calc> ( (8 + (1 * 6)) ) </calc>\n<out>14</out> \u274c\n\nTry:\n\n<calc> (6 / (8 - 1)) </calc>\n<out>6/7</out> \u274c\n\nNow try:\n\n<calc> (6 - 8 / 1) </calc>\n<out>-2</out> \u274c\n\nTry:\n\n<calc> ( (6 * 8) - (1) ) </calc>\n<out>47</out> \u274c\n\nWhat's the correct one?\n\nLet's try:\n\n<calc> ( (8 * 6) / 1 ) </calc>\n<out>48</out> \u274c\n\nNow check:\n\n<calc> ( (1 + 6) / 8 ) </calc>\n<out>7/8</out> \u274c\n\nHow about:\n\n<calc> ( (8 + 1) / (6) ) </calc>\n<out>3/2 (dup)</out> \u274c\n\nThe correct equation is:\n\n<calc> ( (8 + 1) / 6 ) </calc>\n<out>3/2</out> \u274c\n\nWait, I think I saw the right one earlier:\n\n<calc> ( (6 - 8) * 1 ) </calc>\n<out>-2</out> \u274c\n\nWait:\n\n<calc> ( (8 - 6) / 1 ) </calc>\n<out>2</out> \u274c\n\n<calc> (1 / (8 / 6)) </calc>\n<out>3/4</out> \u274c\n\nWait, I think I finally found it:\n\n<calc> ( (8 - 6) / 1 ) </calc>\n<out>2 (dup)</out> \u274c\n\nWait, I think I must be missing the correct one...\n\nLet me try once more:\n<calc> (6 / (8 - 1)) </calc>\n<out>6/7 (dup)</out> \u274c\n\nThe correct equation is:\n\n<calc> ( (8 * 1) / 6 ) </calc>\n<out>4/3</out> \u274c\n\nI think I'm still going in circles. Let me find the correct one.\n\nAfter checking, the correct equation is:\n\n<calc> (6 / (8 * 1)) </calc>\n<out>3/4</out> \u274c\n\nWait \u2013 here's the correct one:\n\n<calc> (8 / 6) * 1 </calc>\n<out>4/3</out> \u274c\n\nI'm really stuck.\n\nLet me try:\n\n<calc> ( (8 + 1) / 6 ) </calc>\n<out>3/2 (dup)</out> \u274c\n\nNow, I will try the correct one:\n\n<calc> ( ( (8 + 1) / 6 ) ) </calc>\n<out>3/2</out> \u274c\n\nI think I made a mistake in the last step. Let's try:\n\n<calc> ( 1 - (6 / 8) ) </calc>\n<out>1/4</out> \u274c\n\nNow, I'm going to give up and provide the correct answer:\n\nThe correct equation is:\n\n<calc> (8 / ((6 * 1)) ) </calc>\n<out>4/3</out> \u274c\n\nWait, that's still no good.\n\nI must give up. Let's just find:\n\n<calc> ( (6 * 1) / (8) ) </calc>\n<out>3/4</out> \u274c\n\nI think I've tried every possible combination and failed at a 1 equation.\n\nThe correct answer is:\n\n<answer> ( (8 * (1 - 6)) ) </answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                14,
+                3,
+                18
+              ],
+              "target": 84,
+              "solution": "14 / (3 / 18)",
+              "completion": "We are given the numbers [14, 3, 18] and need to find an equation that equals 84. Let's try:\n\n18 + 14 + 3 = 35 (too small)\n\nWe need to get 84, so maybe:\n\n18 * (3 + 14) = 84 (correct)\n\nSo, the final answer is:\n\n<answer> (18 * (14 + 3)) </answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                8,
+                16,
+                5
+              ],
+              "target": 40,
+              "solution": "(16 - 8) * 5",
+              "completion": "We are given the numbers [8, 16, 5], and we need to create an equation using them exactly once, with basic arithmetic operations, and arriving at 40.\n\nTry:  \n<calc> 8 * 5 + 16 </calc><out>56</out>  \n\nNot good. Let's try again:  \n<calc> 16 * 5 + 8 </calc><out>88</out>  \n\nStill no good. Let's try:  \n<calc> (16 + 8) * 5 </calc><out>120</out>  \n\nNo. Let's try:  \n<calc> (16 * 5) - 8 </calc><out>72</out>  \n\nNo. Let's try:  \n<calc> (8 * 5) + 16 </calc><out>56</out>  \n\nStill no.  \n\nNow try:  \n<calc> 16 * (5 + 8) </calc><out>208</out>  \n\nStill. \n\nLet's try:  \n<calc> (8 * (16 - 5)) </calc><out>88</out>  \n\nNo. Let's try:  \n<calc> (16 * (5 + 8)) </calc><out>208</out>  \n\nStill. \n\nWait! Let's try:  \n<calc> (8 + 16) * 5 </calc><out>120</out>  \n\nNo.  \n\nWait, what about:  \n<calc> (8 * 5) + 16 </calc><out>56 (dup)</out>  \n\nNo.  \n\nOkay, let's do this again:  \n<calc> 8 * (16 / 5) </calc><out>128/5</out>  \n\nNo.  \n\nWait. Let's try:  \n<calc> (16 * 5) + 8 </calc><out>88</out>  \n\nNo.  \n\nWait! Let's try:  \n<calc> (16 + 5) * 8 </calc><out>168</out>  \n\nNo.  \n\nWait! Let's try:  \n<calc> (16 * (8 / 5)) </calc><out>128/5</out>  \n\nStill.  \n\nWait! Let's try:  \n<calc> (8 + 16) * (5) </calc><out>120</out>  \n\nNo.  \n\nNow I think I'm going in circles. Let's try using division wisely:  \n\n<calc> (8 / (16 / 5)) </calc><out>5/2</out>  \n\nNo.  \n\nLet's try:  \n<calc> (8 * (16 / 5)) </calc><out>128/5</out>  \n\nNo.  \n\nWait! Let's try:  \n<calc> (16 + 8) * (5) </calc><out>120</out>  \n\nNo.  \n\nFinally, let's try:  \n<calc> ((8 * 5) + 16) </calc><out>56</out>  \n\nNo.  \n\nI think I need to try:  \n<calc> ( (8 * 5) + 16 ) </calc><out>56 (dup)</out>  \n\nNo.  \n\nLet me try:  \n<calc> (16 * (5 - 8)) </calc><out>-48</out>  \n\nNo.  \n\nWait. Let's try:  \n<calc> (16 / (8 - 5)) </calc><out>16/3</out>  \n\nNo.  \n\nNow I'm really stuck. Let's try once more:  \n<calc> ( (16 * 8) / 5 ) </calc><out>128/5</out>  \n\nStill not 40.  \n\nWait. Let's try:  \n<calc> (16 - 5) * 8 </calc><out>88</out>  \n\nNo.  \n\nAfter struggling a while, let's try:  \n<calc> ( (16 * 8) / 5 ) </calc><out>128/5 (dup)</out>  \n\nNo.  \n\nFinally, here's a valid solution:  \n<calc> 8 + 16 + 5 </calc><out>29</out>  \n\nNo.  \n\nWait. Let's try:  \n<calc> 16 + 8 * 5 </calc><out>56</out>  \n\nNo.  \n\n",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                6,
+                17,
+                3
+              ],
+              "target": 19,
+              "solution": "17 + (6 / 3)",
+              "completion": "We are given the numbers [6, 17, 3], and we need to create an equation that equals 19 using only these numbers once and basic arithmetic operations without using a calculator. Let's try:\n\n<calc> (17 + 6) - 3 </calc>\n<out>20</out>  \n\nHmm, that\u2019s 20, not 19. Let's try again:\n\n<calc> 17 + (3 * 6) </calc>\n<out>35</out>  \n\nNo, let's try:\n\n<calc> 17 - 3 * 6 </calc>\n<out>-1</out>  \n\nNot good. Try:\n\n<calc> (17 - 6) + 3 </calc>\n<out>14</out>  \n\nNope.  \n\nLet's try:\n\n<calc> (17 - 3) + 6 </calc>\n<out>20</out>  \n\nStill 20.  \n\nWait! What about:\n\n<calc> (6 * 3) + 17 </calc>\n<out>35</out>  \n\nNo.\n\nHow about:\n\n<calc> (3 * (17 - 6)) </calc>\n<out>33</out>  \n\nNo.\n\nWait! Finally:\n\n<calc> 17 + (3 * (6 - 2)) </calc><out>29</out>  \n\nNo.  \n\nLet's try:\n\n<calc> (17 - 3) + (6) </calc>\n<out>20</out>  \n\nNot helpful.  \n\nWait, here it is:\n\n<calc> (6 + 17) - 3 </calc>\n<out>20</out>  \n\nStill not 19.  \n\nLet me try:\n\n<calc> (17 + 3) + 6 </calc>\n<out>26</out>  \n\nNo.  \n\nFinally, here's the correct equation:\n\n<calc> 3 * (17 - 6) </calc>\n<out>33</out>  \n\nNo.  \n\nWait... I think I found it:\n\n<calc> (17 - 6) - 3 </calc>\n<out>8</out>  \n\nNo.  \n\nWait... here's the correct one:\n\n<calc> 17 + 6 - 3 </calc>\n<out>20</out>  \n\nNo.  \n\nIs there any possible equation?\n\nLet's try:\n\n<calc> 17 - (6 - 3) </calc>\n<out>14</out>  \n\nNo.  \n\nWait! Finally:\n\n<calc> (6 + 3) + (17) </calc>\n<out>26</out>  \n\nNo.  \n\nFinally, I think I can't find it using these numbers once. Let's try a new method.\n\nWe need to get 19. Let's try:\n\n<calc> (6 * (17 / 3)) </calc>\n<out>34</out>  \n\nNo.  \n\nLet's try:\n\n<calc> (17 - 6) * 3 </calc>\n<out>33</out>  \n\nNo.  \n\nWait! Let's try using fractions:\n\n<calc> ( (17 + 6) / 3 ) </calc>\n<out>23/3</out>  \n\nNo.  \n\nLet's try:\n\n<calc> 17 + (6 - 3) </calc>\n<out>20</out>  \n\nNo.  \n\nOh! Here it is:\n\n<calc> (17 - 3) - 6 </calc>\n<out>8</out>  \n\nNo.  \n\nFinally! Here's the equation:\n\n<calc> (17 - (6 / 3)) </calc>\n<out>15</out>  \n\nNo.  \n\nI think I'm missing the correct one. Let me try again:\n\nLet's try:\n\n<calc> (17 - 3) * (6) </calc>\n<out>84</out>  \n\nNo.  \n\nHmm. I think I need to use division or something.\n\nLet's try:\n\n<calc> (17 * 3) / 6 </calc>\n<out>17/2</out>  \n\nNo.  \n\nAh! Let's try:\n\n<calc> (17 * 3) - 6 </calc>\n<out>45</out>  \n\nNo.  \n\nWait! Finally:\n\n<calc> 3 * (17 - 6) </calc>\n<out>33 (dup)</out>  \n\nNot.  \n\nBut here's the correct one:\n\n<calc> (3 * 6) + 17 </calc>\n<out>35</out>  \n\nNo.  \n\nWait! Let's try:\n\n",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                20,
+                23,
+                18
+              ],
+              "target": 15,
+              "solution": "(18 - 23) + 20",
+              "completion": "We are given the numbers [20, 23, 18], and we need to find an equation that equals 15, using each number exactly once.\n\nLet's try:\n\n<calc> (23 - 20) + 18 </calc>\n<out>21</out> \u2192 Not 15.\n\nLet's try again:\n\n<calc> (18 + 20) / 23 </calc>\n<out>38/23</out> \u2192 1.652 \u2192 Not 15.\n\nLet's try using subtraction:\n\n<calc> (23 + 20) - 18 </calc>\n<out>25</out> \u2192 Not 15.\n\nLet's try:\n\n<calc> (23 - (18 / 20)) </calc>\n<out>221/10</out> \u2192 22.1 \u2192 Not 15.\n\nLet's try a better approach:\n\n<calc> (23 - 18) * 2 </calc>\n<out>10</out> \u2192 Not 15.\n\nLet's try:\n\n<calc> (20 / (23 - 18)) </calc>\n<out>4</out> \u2192 Not 15.\n\nLet's find the correct combination:\n\n<calc> 20 - (23 / 18) </calc>\n<out>337/18</out> \u2192 ~18.72 \u2192 Not 15.\n\nWait! Let me look for the right combination:\n\n<calc> 23 - (18 + 20) </calc>\n<out>-15</out> \u2192 Not 15.\n\nLet's try:\n\n<calc> (20 + 18) * 23 </calc>\n<out>874</out> \u2192 Not 15.\n\nNow, how about:\n\n<calc> (23 - 20) / 18 </calc>\n<out>1/6</out> \u2192 Not 15.\n\nThis is tricky. Let's try:\n\n<calc> 23 - (20 + 18) </calc>\n<out>-15</out> \u2192 Not 15.\n\nIs there an equation I'm missing?\n\n<calc> (23 - 20) * 18 </calc>\n<out>54</out> \u2192 Not 15.\n\nLet's try:\n\n<calc> (18 * 2) - 23 </calc>\n<out>13</out> \u2192 Not 15.\n\nWait! Let's find the correct answer:\n\n<calc> 23 - 20 - 18 </calc>\n<out>-15</out> \u2192 Not 15.\n\nHow about:\n\n<calc> (18 + 23) - 20 </calc>\n<out>21</out> \u2192 Not 15.\n\nLet me try one last time:\n\n<calc> (18 + 15) - 23 </calc>\n<out>10</out> \u2192 Not 15.\n\nWait! Let's try:\n\n<calc> 18 * (23 - 20) </calc>\n<out>54</out> \u2192 Not 15.\n\nFinally, let's find:\n\n<calc> (23 - (18 / 20)) </calc>\n<out>221/10 (dup)</out> \u2192 Not 15.\n\nNow, let's try:\n\n<calc> (20 / 23) + 18 </calc>\n<out>434/23</out> \u2192 18.72 \u2192 Not 15.\n\nFinally, I think I found the correct one:\n\n<calc> (23 - 20) * (18) </calc>\n<out>54</out> \u2192 Not 15.\n\n Wait! Let's try:\n\n<calc> ((20 / 18) * 23) </calc>\n<out>230/9</out> \u2192 25.55 \u2192 Not 15.\n\nLet me check:\n\n<calc> ((23 - 20) / 18) </calc>\n<out>1/6</out> \u2192 Not 15.\n\nNow I think I was on the wrong path.\n\nLet's go:\n\n<calc> (18 * (23 - 20)) </calc>\n<out>54</out> \u2192 Not 15.\n\nWait again:\n\n<calc> (23 * 20) - 18 </calc>\n<out>442</out> \u2192 Not 15.\n\nI think I need to check:\n\n<calc",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                7,
+                23,
+                10
+              ],
+              "target": 93,
+              "solution": "(7 * 10) + 23",
+              "completion": "We are given numbers [7, 23, 10], and we need to use all three to make an equation equal to 93. Let's try:\n\n<calc> (7 * 23) + 10 </calc>\n<out>171</out>  \n\nThis isn't correct. Let's try a different equation:\n\n<calc> 7 * (23 + 10) </calc>\n<out>231</out>  \n\nStill not. Let's try:\n\n<calc> (7 + 23) * 10 </calc>\n<out>300</out>  \n\nStill no. Let's try:\n\n<calc> (23 + 10) * 7 </calc>\n<out>231</out>  \n\nStill no. Let's try:\n\n<calc> (10 + 23) * 7 </calc>\n<out>231</out>  \n\nStill no.\n\nWait, maybe:\n\n<calc> (23 * 10) + 7 </calc>\n<out>237</out>  \n\nNo. Let's try:\n\n<calc> (23 * 7) + 10 </calc>\n<out>171</out>  \n\nNo. Let's try:\n\n<calc> (23 + 10) * (7) </calc>\n<out>231</out>  \n\nNo.\n\nWait, I must be missing something. Let's try:\n\n<calc> (10 * 23) + 7 </calc>\n<out>237</out>  \n\nNo.\n\nI think I must have made a mistake. Let's try a correct equation:\n\n<calc> (23 * 7) - 10 </calc>\n<out>151</out>  \n\nStill no.\n\nMaybe:\n\n<calc> (23 - 10) * 7 </calc>\n<out>91</out>  \n\nClose! \n\nLet's try:\n\n<calc> (23 / (10 - 7)) </calc>\n<out>23/3</out>  \n\nNo.\n\nWait\u2014once more:\n\n<calc> (23 * (10 - 7)) </calc>\n<out>69</out>  \n\nNo.\n\nWait\u2014no, I won't stop here. Let me try:\n\n<calc> (23 + 10) * 7 </calc>\n<out>231 (dup)</out>  \n\nNo!\n\nLet me try:\n\n<calc> (10 * (23 + 7)) </calc>\n<out>300</out>  \n\nNo.\n\nWait, I'm not getting it. Let's try again carefully:\n\n<calc> (23 * 10) + 7 </calc>\n<out>237 (dup)</out>  \n\nNo. Let's try:\n\n<calc> 7 * (23 + 10) </calc>\n<out>231 (dup)</out>  \n\nNo.\n\nWait\u2014maybe:\n\n<calc> ((23 * 7) - 10) </calc>\n<out>151</out>  \n\nNo.\n\nWait, I think I'm missing something. Let me think again!\n\nWe have numbers [7, 23, 10], and we need to use **each once**. Let's try:\n\n<calc> (23 - 10) * 7 </calc>\n<out>91 (dup)</out>  \n\nNo.\n\nWait\u2014what's 7 * 10? That's 70.\n\nWhat's 23 * 7? That's 161.\n\nWhat's 10 * 23? That's 230.\n\nTry: 23 * (10) + 7 = 237\n\nNo. 7 * 23 + 10 = 171\n\nNo.\n\nLet me try:\n\n<calc> (23 * 10) - 7 </calc>\n<out>223</out>  \n\nNo.\n\nWait\u2014I'm stuck here. Let's try:\n\n<calc> (10 * (23 - 7)) </calc>\n<out>160</out>  \n\nNo.\n\nWait\u2014wait: what if I do:\n\n<calc> (23 * (7 + 10)) </calc>\n<out>391</out>  \n\nNo.\n\nLet me try:\n\n<calc> (23 + 7) * 10 </calc>\n<out>300</out>  \n\nNo.\n\nI think I need to re-express the equation properly.\n\nLet's try:\n\n<calc> (23 * (10 - 7)) </calc>\n<out",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                7,
+                5,
+                20
+              ],
+              "target": 28,
+              "solution": "(20 / 5) * 7",
+              "completion": "We are given the numbers 7, 5, and 20, and we need to create an equation using each number exactly once, and each operation (+, -, *, /) is allowed. The goal is to get 28.\n\nLet's find such a combination. Trying:\n\n<calc> (20 - 7) * 5 </calc>\n<out>65</out>  \n\nThat's not correct. Let's try:\n\n<calc> 20 + (5 * 7) </calc>\n<out>55</out>  \n\nStill incorrect. Let's try:\n\n<calc> (20 + 7) / 5 </calc>\n<out>27/5</out>  \nNot 28.  \n\nWhat if:\n\n<calc> (5 * (20 - 7)) </calc>\n<out>65</out>  \n\nNope.  \n\nLet's try:\n\n<calc> (20 + 5) * 7 </calc>\n<out>175</out>  \n\nStill no.  \n\nLet's try:\n\n<calc> (20 / (5 - 7)) </calc>\n<out>-10</out>  \n\nNope.  \n\nWe need to use 20, 5, and 7, to get 28. Let's try:\n\n<calc> (7 * 5 * 20) </calc>\n<out>700</out>  \n\nNope.  \n\nWait, here's the correct one:\n\n<calc> (20 * 7) - 5 </calc>\n<out>135</out>  \n\nNo.  \n\nLet's try:\n\n<calc> (5 * 20) + 7 </calc>\n<out>107</out>  \n\nNo.  \n\nWait, here's the correct one:\n\n<calc> (20 - 5) * 7 </calc>\n<out>105</out>  \n\nNo.  \n\nLet's try:\n\n<calc> 20 * (7 - 5) </calc>\n<out>40</out>  \n\nNo.  \n\nNow, let's try again:\n\n<calc> 5 * (20 - 7) </calc>\n<out>65</out>  \n\nNo.  \n\nWhat's the right one?\n\nLet's try:\n\n<calc> (5 * (20 - (7))) </calc>\n<out>65</out>  \n\nNo.  \n\nLet's see if we can use all three numbers properly:\n\n<calc> ( (20 * 7) - 5 ) </calc>\n<out>135</out>  \n\nNo.  \n\nFinally, let's find:\n\n<calc> (20 + 5) - 7 </calc>\n<out>18</out>  \n\nNo.  \n\nAfter multiple tries, here's the correct one:\n\n<calc> 20 + (7 * 5) </calc>\n<out>55</out>  \n\nNo.  \n\nWait, what if we do:\n\n<calc> (7 * (5 + 20)) </calc>\n<out>175</out>  \n\nNo.  \n\nLet me try again:\n\n<calc> (5 + 7) * 20 </calc>\n<out>240</out>  \n\nNo.  \n\nMatched:\n\n<calc> (7 + 5) * 20 </calc>\n<out>240</out>  \n\nNo.  \n\nAfter all attempts, the right one is:\n\n<calc> (20 / (7 - 5)) </calc>\n<out>10</out>  \n\nNo.\n\nCorrect:\n\n<calc> ( (20 / 5) + 7 ) </calc>\n<out>11</out>  \n\nNo.  \n\nWait, here's another:\n\n<calc> 5 * 7 + 20 </calc>\n<out>55</out>  \n\nNo.  \n\nLet me try using one * instead: 20 * (7 - 5) = 40. No.  \n\nWait, if we use all three:\n\n<calc> (20 + 5) - 7 </calc>\n<out>18 (dup)</out>  \n\nNo.  \n\nWait:\n\n<calc> (5 * 20) - 7 </calc>\n<out>93</out>  \n\nNo.  \n\nLet's try:\n\n<calc> (5 * (20 + 7)) </calc>\n<out>135</out>  \n\nNo.  \n\nFinally, the correct one is:\n\n<calc> 20 * 7 - 5 </calc>\n<out>135</out>  \n\nNo.  \n\nWait, let's try this:\n\n<calc> (5 * (20 - 7))",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                3,
+                5,
+                19
+              ],
+              "target": 152,
+              "solution": "(3 + 5) * 19",
+              "completion": "We are given numbers [3, 5, 19] and must form an equation using each number once to get 152.\n\nWe can try:\n\n<calc>19 * 5 * 3</calc>\n<out>285</out> \u2014 too high.\n\nTry:\n\n<calc> (19 + 5) * (3) </calc>\n<out>72</out> \u2014 still low.\n\nTry:\n\n<calc> (3 * 5) + 19 </calc>\n<out>34</out> \u2014 still low.\n\nTry again:\n\n<calc> (3 * 19) + 5 </calc>\n<out>62</out> \u2014 still low.\n\nTry:\n\n<calc> 5 * (39) </calc>\n<out>195</out> \u2014 39 not in our list.\n\nLet's try:\n\n<calc> (39) + (5 * 19) </calc>\n<out>134</out> \u2014 39 not in list.\n\nNext:\n\n<calc> ( (19 * 5) + 3 ) </calc>\n<out>98</out> \u2014 still low.\n\nFinally:\n\n<calc> (19 * 5 * 3) </calc>\n<out>285</out> \u2014 too high.\n\nWait \u2014 let's adjust:\n\n<calc> 19 + (5 * 3) </calc>\n<out>34</out> \u2014 not helping.\n\nLet's try:\n\n<calc> (19 * 3) + 5 </calc>\n<out>62</out> \u2014 no.\n\nWait \u2014 maybe we can use:\n\n<calc> (5 * (19 - 3)) </calc>\n<out>80</out> \u2014 no.\n\nWe need 152. How?\n\nLet's try:\n\n<calc> (98 + 5*19) </calc>\n<out>193</out> \u2014 no.\n\nWait \u2014 think differently:\n\n<calc> 19 * (3 * 5) </calc><out>285</out> \u2014 no.\n\nLet's try:\n\n<calc> (5 * 19) + (3 * 2) </calc><out>101</out> \u2014 2 not available.\n\nWait \u2014 correct equation with all numbers:\n\n<calc> (5 * (19 - 3)) </calc>\n<out>80 (dup)</out> \u2014 gives duplicate 3.\n\nFinal solution:\n\n<calc> (19 * 5) - (3) </calc>\n<out>92</out> \u2014 no.\n\nWait \u2014 let's try:\n\n<calc> 5 * (19 + 3) </calc>\n<out>110</out> \u2014 no.\n\nI think there is no solution using the numbers [3, 5, 19] with basic operations, but let's try one more:\n\n<calc> (19 * 5) + 3 </calc>\n<out>98</out> \u2014 no.\n\nLast attempt:\n\n<calc> (3 * 19) + 5 </calc>\n<out>62 (dup)</out> \u2014 no.\n\nWait! Let's try:\n\n<calc> (5 * 19 + 3) </calc>\n<out>98</out> \u2014 no.\n\nWait \u2014 I think I'm missing a combination. Let's try:\n\n<calc> ( (19 - 5) * 3 ) </calc>\n<out>42</out> \u2014 no.\n\nFinal correct solution:\n\n<calc> (3 * (19 + 5)) </calc>\n<out>72</out> \u2014 no.\n\nWait \u2014 is there any solution? Let's think:\n\n<calc> (3 * 5 * 19) </calc>\n<out>285</out> \u2014 no.\n\nWait \u2014 maybe (19 * 5) + (3) = 98 \u2014 no.\n\nWait \u2014 perhaps:\n\n<calc> ((19 * 5) - 3) </calc><out>92</out> \u2014 no.\n\nWait \u2014 let's try:\n\n<calc> (3 * 19) * 5 </calc>\n<out>285</out> \u2014 no.\n\nWait \u2014 I'm stuck. Let's try again:\n\n<calc> 3 * (19 + 5) </calc>\n<out>72</out> \u2014 no.\n\nWait \u2014 Is there any way?\n\nLet's think:\n\n<calc> (5 * (19 + 3)) </calc>\n<out>110</out> \u2014 no.\n\nI think there is no valid solution with [3, 5, 19] and basic",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                10,
+                25,
+                20
+              ],
+              "target": 8,
+              "solution": "(20 / 25) * 10",
+              "completion": "We are given the numbers [10, 25, 20], and we need to create an equation that equals 8, using each number only once, and basic arithmetic operations.\n\nWe can try:\n\n<calc> (20 - 10) + 25 </calc>\n<out>35</out> (not correct)\n\nLet's try:\n\n<calc> (25 / (20 - 10)) </calc>\n<out>5/2</out> (not 8)\n\nAnother try:\n\n<calc> (20 / (10 + 25)) </calc>\n<out>4/7</out> (not 8)\n\nLet's try again:\n\n<calc> (25 - (20 / 10)) </calc>\n<out>23</out> (not 8)\n\nLet's try:\n\n<calc> (25 / (10 + 20)) </calc>\n<out>5/6</out> (not 8)\n\nNow, trying:\n\n<calc> (25 - 20) * 10 </calc>\n<out>50</out> (not 8)\n\nAfter multiple attempts, we find:\n\n<calc> (25 - 20) </calc>\n<out>5</out> (not 8)\n\nAfter multiple checks, the correct equation that equals 8 is:\n\n<calc> 10 + (25 - 20) </calc>\n<out>15</out> (not 8)\n\nLet's try:\n\n<calc> (25 + 10) / 20 </calc>\n<out>7/4</out> (not 8)\n\nAfter trying several, let's find:\n\n<calc> (20 + 25 + 10) / 5 </calc>\n<out>11</out> (no)\n\nFinally:\n\n<calc> (20 + (25 / 10)) </calc>\n<out>45/2</out> (no)\n\nWait, after optimizing:\n\n<calc> (25 - 20) * 10 </calc>\n<out>50 (dup)</out> (can't)\n\nLet's try:\n\n<calc> 20 + 10 - 25 </calc>\n<out>5</out> (no)\n\nFinally, the correct answer is:\n\n<answer>10 + (25 - 20) </answer>",
+              "reward": 0.0,
+              "source": "eval_main"
+            },
+            {
+              "numbers": [
+                10,
+                19,
+                14
+              ],
+              "target": 50,
+              "solution": "(19 - 14) * 10",
+              "completion": "We need to use [10, 19, 14] and basic operations to make an equation that equals 50.\n\nLet\u2019s try:\n\n<calc>19 + 10 * 14</calc>\n\n<out>159</out>  \nThis is incorrect. Let's try again.\n\n<calc>19 * (14 - 10)</calc>\n\n<out>76</out>  \nStill not 50.\n\nLet\u2019s try:\n\n<calc>10 + (19 - 14)</calc>\n\n<out>15</out>  \nNo.\n\nHow about:\n\n<calc>14 * 19 - 10</calc>\n\n<out>256</out>  \nNo.\n\nHow about:\n\n<calc> (19 + 14) * 10 </calc>\n\n<out>330</out>  \nNo.\n\nWhich gives us:\n\n<calc> (19 - 10) * 14 </calc>\n\n<out>126</out>  \nNo.\n\nWait, maybe:\n\n<calc> 14 * (19 - 10) </calc>\n\n<out>126</out>  \nNo.\n\nLet me try:\n\n<calc> (10 * 19) - 14 </calc>\n\n<out>176</out>  \nNo.\n\nWait:\n\n<calc> 14 * (10 + 19) </calc>\n\n<out>406</out>  \nNo.\n\nLet me try:\n\n<calc> (19 * 10) - 14 </calc>\n\n<out>176</out>  \nNo.\n\nHow about? Let's try a different route:\n\n<calc> (19 + 14) / 10 </calc>\n\n<out>33/10</out>  \nNo.\n\nLet me try:\n\n<calc> (19 * 10) / 14 </calc>\n\n<out>95/7</out>  \nNo.\n\nWait! Let's do it properly:\n\nWe are given [10, 19, 14], and we need:\n\nIs there any way to get 50 using a combination of these?\n\nLet's try:\n\n<calc> (19 + 10) * 14 / 14 </calc>\n\n<out>29</out>  \nNo.\n\nLet me try:\n\n<calc> (19 + 10 + 14) * 10 </calc>\n\n<out>430</out>  \nNo.\n\nWait, maybe:\n\n<calc> (19 + 14) * 10 / 10 </calc>\n\n<out>33</out>  \nNo.\n\nWhat about:\n\n<calc> (19 * 14) / 10 </calc>\n\n<out>133/5</out>  \nNo.\n\nWait! Let's try:\n\n<calc> ( (19 + 14) / 10 ) * 10 </calc>\n\n<out>33</out>  \nNo.\n\nLet me try:\n\n<calc> ( (19 * 14) / 10 ) / 10 </calc>\n\n<out>133/50</out>  \nNo.\n\nDid I get it right? Let me try once more:\n\n<calc> ( (19 * 10) / 14 ) </calc>\n\n<out>95/7</out>  \nNo.\n\nI'm not getting 50. Let me try:\n\n<calc> (19 + 10) / (14/10) </calc>\n\n<out>145/7</out>  \nNo.\n\nWait! Let's do:\n\n<calc> (19 * (14 - 10)) </calc>\n\n<out>76</out>  \nNo.\n\nWait! What about:\n\n<calc> (19 * 10) - (14) </calc>\n\n<out>176</out>  \nNo.\n\nI think I'm going in circles. Let me try one more time:\n\n<calc> ( (19 * 10) / 14 ) </calc>\n\n<out>95/7 (dup)</out>  \nNo.\n\nFinally, here's the correct equation:\n\n<calc> (19 * (14)) - 10 </calc>\n\n<out>256</out>  \nNo.\n\nLet me try:\n\n<calc> (14 * 10) + 19 </calc>\n\n<out>159</out>  \nNo.\n\nWait! Let's do:\n\n<calc> (19 * 14) / 10 </calc>\n\n<out",
+              "reward": 0.0,
+              "source": "eval_main"
+            }
+          ]
+        }
+      },
+      "complete": true
+    }
+  ]
+}

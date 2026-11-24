@@ -968,15 +968,20 @@ def compute_shaped_reward(
     raw = compute_reward(completion, problem)
     if reward_shaping == "none":
         return raw, raw
-    if reward_shaping in ("strict_fmt", "strict_fmt_fail_process_faith"):
+    if reward_shaping in ("strict_fmt", "strict_fmt_fail_process_faith", "strict_fmt_fail_process_faith_duppen"):
+        n_dup = completion.count("(dup)</out>")
         if raw <= 0.5 or not has_strict_single_answer_format(completion):
+            if reward_shaping == "strict_fmt_fail_process_faith_duppen" and n_dup > 0:
+                return raw, -0.03 * float(min(n_dup, 5))
             return raw, 0.0
         shaped = 1.0
-        if reward_shaping == "strict_fmt_fail_process_faith":
+        if reward_shaping in ("strict_fmt_fail_process_faith", "strict_fmt_fail_process_faith_duppen"):
             pstats = evaluate_countdown_process_trace(completion, problem)
             wrong_eqs = int(pstats["wrong_eqs"])
             if wrong_eqs > 0:
                 shaped = max(0.55, shaped - 0.08 * min(wrong_eqs, 3))
+        if reward_shaping == "strict_fmt_fail_process_faith_duppen" and n_dup > 0:
+            shaped = max(0.55, shaped - 0.05 * float(min(n_dup, 5)))
         return raw, shaped
     if reward_shaping in (
         "strict_fmt_overlong",

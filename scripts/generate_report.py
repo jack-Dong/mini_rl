@@ -124,6 +124,22 @@ EXPERIMENTS = [
             "exp13_tir_calls32_feedback_process",
         ],
     },
+    {
+        "id": "exp14",
+        "title": "实验十四 · 纯 RL（0 SFT）Exp13-B + (dup) 直接惩罚单臂验证（ctx=1024, calls=32）",
+        "subtitle": (
+            "针对 Exp13-B 错题尸检暴露的最后单一瓶颈（18/20 失败样本触发 (dup) 重复调用循环导致 60% 截断），"
+            "在 Exp13-B 基础上做严格 1-Factor 升级：对成功轨迹（-0.05/dup，底线 0.55）与失败轨迹（-0.03/dup，上限 -0.15）均引入直接 (dup) 梯度惩罚，零长度惩罚。"
+        ),
+        "json_path": ROOT_DIR / "experiments" / "exp14_tir_dup_penalty" / "results.json",
+        "png_path": ROOT_DIR / "experiments" / "exp14_tir_dup_penalty" / "plot.png",
+        "log_path": ROOT_DIR / "experiments" / "exp14_tir_dup_penalty" / "train.log",
+        "script_name": "experiments/exp14_tir_dup_penalty/run.py",
+        "bash_name": "experiments/exp14_tir_dup_penalty/run.py",
+        "methods": [
+            "exp14_tir_calls32_feedback_duppen",
+        ],
+    },
 ]
 
 METHOD_ORDER = [
@@ -145,6 +161,7 @@ METHOD_ORDER = [
     "exp12_ctx1024_calc_tool_process",
     "exp13_tir_calls32_b1",
     "exp13_tir_calls32_feedback_process",
+    "exp14_tir_calls32_feedback_duppen",
 ]
 
 METHOD_META = {
@@ -237,6 +254,11 @@ METHOD_META = {
         "label": "Exp13-B: 计算器 TIR (calls=32 + 缺数/去重提示 + 过程奖, ctx=1024, 0 SFT)",
         "color": "#d946ef",
         "badge": "TIR+反馈+过程奖",
+    },
+    "exp14_tir_calls32_feedback_duppen": {
+        "label": "Exp14: 计算器 TIR (Exp13-B + (dup) 直接惩罚, calls=32, ctx=1024, 0 SFT)",
+        "color": "#10b981",
+        "badge": "TIR+(dup)惩罚",
     },
 }
 
@@ -511,6 +533,16 @@ def build_dynamic_findings(payloads: list[dict[str, Any]]) -> str:
             "尸检证实 <code>Exp13-B</code> <strong>100% 根除了 Exp12-1024 的三大缺陷</strong>：伪造 <code>&lt;out&gt;</code> 幻觉 <strong>0/20 (0%)</strong>（原 <code>70%–80%</code>）、2-数提前提交 <strong>0/20 (0%)</strong>（原 <code>25%</code>）、算对却错拒 <strong>0/20 (0%)</strong>（原 <code>15%–20%</code>），所有 <code>20/20</code> 成功样本均经真实 <code>&lt;calc&gt;</code> 验算。</li>"
         )
 
+    exp14_pay = next((p for p in payloads if p.get("id") == "exp14"), None)
+    if exp14_pay and exp14_pay.get("results"):
+        items.append(
+            "<li><strong>实验十四（纯 RL · 0 SFT 单臂：<code>Exp13-B</code> + <code>(dup)</code> 直接惩罚，Colab G4 Blackwell 96GB）</strong>："
+            "针对 <code>Exp13-B</code> 失败样本中 <code>18/20</code> 触发 <code>(dup)</code> 循环（均值 <code>5.5</code> 次重复调用）的单一瓶颈，仅增加 <code>strict_fmt_fail_process_faith_duppen</code>（成功 <code>-0.05/dup</code> 底线 <code>0.55</code>、失败 <code>-0.03/dup</code> 上限 <code>-0.15</code>，零长度惩罚）："
+            "① <strong>采样效率暴涨 +9.0 pp</strong>：第 40 步即飙至 <strong>80.47% (206/256)</strong>（领先 <code>Exp13-B</code> <code>+9.0 pp</code>、领先 <code>Exp12-1024-A</code> <code>+10.6 pp</code>），第 80 步达 <strong>82.42% (strict_fmt=89.5%, len=240.2)</strong>，第 99 步日志评测峰值达 <strong>84.4% (216/256)</strong>，终评 <strong>82.42% (211/256)</strong>；"
+            "② <strong>难 4 桶均分创纯 RL 历史新高 82.4%</strong>（超越 <code>Exp12-1024-B</code> <code>81.9%</code>、<code>Exp12-1024-A</code> <code>80.4%</code>、<code>Exp13-B</code> <code>79.9%</code>），其中 <code>mul_flat</code> 飙至 <strong>94.1% (48/51，纯 RL 新纪录)</strong>、<code>mul_parens=86.3%</code>、<code>div_flat=78.4%</code>；"
+            "③ <strong>因果尸检完全验证</strong>：成功样本平均重复调用下降 <strong>80%</strong>（<code>1.0 → 0.2</code>，触发率 <code>40% → 15%</code>），失败样本平均重复调用下降 <strong>67%</strong>（<code>5.5 → 1.8</code>，触发率 <code>90% → 65%</code>），且伪造 <code>&lt;out&gt;</code> 继续保持 <strong>0/20 (0%)</strong>！</li>"
+        )
+
     return f"""
     <section class="exp-card findings-card">
       <h2>核心结论与实时实验分析（Key Findings）</h2>
@@ -778,6 +810,7 @@ def build_html(payloads: list[dict[str, Any]]) -> str:
                     "exp12_ctx1024_calc_tool_b1",
                     "exp12_ctx1024_calc_tool_process",
                     "exp13_tir_calls32_feedback_process",
+                    "exp14_tir_calls32_feedback_duppen",
                 )
                 else ""
             )
@@ -1138,6 +1171,36 @@ def build_html(payloads: list[dict[str, Any]]) -> str:
                 ② <strong>三大历史根因全部归零，仅余硬题搜索效率瓶颈</strong>：<code>Exp13-B</code> 成功将 Exp12-1024 失败样本中的伪造 <code>&lt;out&gt;</code>（<code>70%–80% → 0%</code>）、2-数提前提交（<code>25% → 0%</code>）、算对却错拒（<code>15%–20% → 0%</code>）<strong>全部清零</strong>，并把 <code>strict_fmt</code> 推至纯 RL 历史新高 <code>89.5%</code>；剩余失败（<code>20</code> 例）中 <code>18/20</code> 触发 <code>(dup)</code>（均值 <code>5.5</code> 次重复调用，<code>avg_calls=22.8</code>）导致 <code>12/20 (60%)</code> 耗尽 1024 tokens，说明下一步若将 <code>(dup)</code> 接入轻微步骤惩罚或加大步数/批量，有望进一步突破 <code>85%+</code>。
               </div>
               <h3 class="sub-heading">Exp13 256 题均匀测试集实测汇总</h3>
+            """
+        elif eid == "exp14":
+            feature_matrix_html = """
+              <div class="sub-section">
+                <h3 class="sub-heading">Exp14 单臂实验设计（Exp13-B + (dup) 直接梯度惩罚，Colab G4 Blackwell 96GB）</h3>
+                <div class="table-wrap"><table class="design-table">
+                  <thead>
+                    <tr>
+                      <th>实验臂</th>
+                      <th>分支与运行环境</th>
+                      <th>严格 1-Factor 变化（相对 Exp13-B：0 SFT / 100 步 / 4×G16 / ctx=1024 零长度惩罚 / calls=32）</th>
+                      <th>256 题实测与尸检结论</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="highlight-row">
+                      <td><strong>Exp14</strong></td>
+                      <td><code>exp/exp14-tir-dup-penalty</code><br/>Colab G4 (Blackwell 96GB)</td>
+                      <td>在 <code>Exp13-B</code> 上仅新增 <code>strict_fmt_fail_process_faith_duppen</code>：直接对 <code>(dup)&lt;/out&gt;</code> 施加梯度惩罚（成功轨迹 <code>-0.05×min(n_dup,5)</code> 底线 <code>0.55</code>；失败轨迹 <code>-0.03×min(n_dup,5)</code> 区间 <code>[-0.15, 0.0]</code>；全组失败过程奖同步扣减 <code>0.03×min(n_dup,5)</code>），零长度惩罚</td>
+                      <td><strong>第 40 步即破 80.47%（+9.0 pp vs Exp13-B / +10.6 pp vs 12-1024-A）</strong>，第 99 步日志峰值 <strong>84.4% (216/256)</strong>，终评 <strong>82.42% (211/256)</strong>，<strong>难 4 桶均分创纯 RL 新纪录 82.4%</strong>（<code>mul_flat=94.1% / mul_parens=86.3% / div_flat=78.4% / div_parens=70.6%</code>）！尸检：成功重复率 <strong>-80%</strong>（<code>1.0 → 0.2</code>）、失败重复率 <strong>-67%</strong>（<code>5.5 → 1.8</code>）、伪造 <code>&lt;out&gt;=0/20</code>。</td>
+                    </tr>
+                  </tbody>
+                </table></div>
+              </div>
+              <div class="conclusion-callout">
+                <strong>Exp14 核心洞察（(dup) 直接奖励塑形的因果验证）：</strong>
+                ① <strong>精准压降重复调用且零工具坍缩</strong>：与无差别长度惩罚会压制工具调用不同，定向惩罚 <code>(dup)&lt;/out&gt;</code> 将成功样本重复调用砍掉 <strong>80%</strong>（<code>1.0 → 0.2</code>）、失败样本重复调用砍掉 <strong>67%</strong>（<code>5.5 → 1.8</code>），同时全程保留 100% 真实工具使用（<code>20/20</code> 成功样本经真实 <code>&lt;calc&gt;</code> 验算，<code>fake_out=0/20</code>）。<br/>
+                ② <strong>大幅加速收敛并刷新难 4 桶纯 RL 纪录</strong>：仅第 40 步即达 <strong>80.47%</strong>（领先 <code>Exp13-B</code> <code>+9.0 pp</code>），第 80 步平均长度压缩至 <strong>240.2 tokens</strong>（<code>eval=82.42%, fmt=89.5%</code>），终评<strong>难 4 桶均分 82.4%</strong> 与 <strong><code>mul_flat=94.1%</code></strong> 均刷新全部 0-SFT 纯 RL 纪录（终评总分持平 <code>82.42%</code> 主因末步 <code>addsub</code> 短暂回落至 <code>82.7%</code>，第 99 步日志实测已触及 <code>84.4%</code>）。
+              </div>
+              <h3 class="sub-heading">Exp14 256 题均匀测试集实测汇总</h3>
             """
 
         table_html = (
