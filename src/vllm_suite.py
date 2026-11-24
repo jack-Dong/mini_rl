@@ -80,6 +80,7 @@ class VariantConfig:
     lr_min_ratio: float = 0.2
     warmup_steps: int = 0
     group_size: int | None = None
+    num_prompts: int | None = None
     use_balanced_data: bool | None = None
     dr_grpo_norm: bool = False
     adaptive_curriculum: bool = False
@@ -978,6 +979,7 @@ def _sample_rl_batch(
 ) -> tuple[dict[str, Any], list[float], list[float], float, int]:
     """Sample one RL batch, optionally resampling via DAPO dynamic sampling for non-zero variance."""
     pad_id = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id
+    eff_num_prompts = vcfg.num_prompts or args.num_prompts
     stop_arg = vcfg.stop_strings or None
     default_rounds = 4 if eff_group_size >= 16 else 6
     max_rounds = (
@@ -1000,14 +1002,14 @@ def _sample_rl_batch(
     for rnd in range(max_rounds):
         rounds_used = rnd + 1
         req_prompts = (
-            args.num_prompts
+            eff_num_prompts
             if (rnd == 0 or not vcfg.dynamic_sampling)
-            else min(args.num_prompts, max(4, (args.num_prompts - len(collected_raw_slices)) * 2))
+            else min(eff_num_prompts, max(4, (eff_num_prompts - len(collected_raw_slices)) * 2))
         )
         if curriculum is not None and skill_pools is not None and curr_rng is not None:
             batch_probs = curriculum.sample_batch(skill_pools, req_prompts, curr_rng)
         else:
-            cursor = step * args.num_prompts + rnd * args.num_prompts * 7
+            cursor = step * eff_num_prompts + rnd * eff_num_prompts * 7
             batch_probs = _select_batch_prompts(cursor, req_prompts, train_problems, muldiv_probs, vcfg.muldiv_frac)
         grouped_probs = [p for p in batch_probs for _ in range(eff_group_size)]
         raw_roll = vllm_sample_rollouts(
@@ -1076,19 +1078,19 @@ def _sample_rl_batch(
                 collected_raw_slices.append((raw_roll, s, e))
                 collected_raw.extend(raw_list[s:e])
                 collected_shaped.extend(shaped_list[s:e])
-                if len(collected_raw_slices) >= args.num_prompts:
+                if len(collected_raw_slices) >= eff_num_prompts:
                     break
             elif use_fail_process and max(raw_list[s:e]) <= 0.5 and float(np.std(shaped_list[s:e])) > 1e-6:
                 fail_process_reserve.append((raw_roll, s, e, list(raw_list[s:e]), list(shaped_list[s:e])))
-        if len(collected_raw_slices) >= args.num_prompts:
+        if len(collected_raw_slices) >= eff_num_prompts:
             break
 
-    if use_fail_process and len(collected_raw_slices) < args.num_prompts and fail_process_reserve:
+    if use_fail_process and len(collected_raw_slices) < eff_num_prompts and fail_process_reserve:
         for rr, s, e, r_slice, sh_slice in fail_process_reserve:
             collected_raw_slices.append((rr, s, e))
             collected_raw.extend(r_slice)
             collected_shaped.extend(sh_slice)
-            if len(collected_raw_slices) >= args.num_prompts:
+            if len(collected_raw_slices) >= eff_num_prompts:
                 break
 
     if collected_raw_slices:
@@ -1847,7 +1849,7 @@ def run_vllm_suite(
             exclude_sigs=test_sigs,
         )
         val_sigs = {(tuple(sorted(p.numbers)), p.target) for p in val_problems}
-        train_total = max(1000, args.steps * args.num_prompts * 2)
+        train_total = int(getattr(args, "train_pool_size", 0) or max(1000, args.steps * args.num_prompts * 2))
         train_problems = build_uniform_dataset(
             train_total,
             seed=args.seed + 9003,

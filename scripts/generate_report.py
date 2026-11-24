@@ -140,6 +140,23 @@ EXPERIMENTS = [
             "exp14_tir_calls32_feedback_duppen",
         ],
     },
+    {
+        "id": "exp15",
+        "title": "实验十五 · 纯 RL（0 SFT）500 步等采样预算 Batch 形状消融：8×G16 vs 4×G32（Exp14 配方 + lr_min=0.05）",
+        "subtitle": (
+            "在 Exp14 配方（calls=32, ctx=1024, 零长度惩罚, (dup)/(missing) 反馈 + 过程奖 + (dup) 直接惩罚）基础上将训练扩展至 500 步、"
+            "Cosine 学习率底线降至 0.05，固定每步 128 条轨迹预算（Colab 2×G4 Blackwell 96GB），对照 8×G16（更宽 prompt 覆盖）与 4×G32（更深组内优势估计），双臂双双突破 96.09% (246/256)！"
+        ),
+        "json_path": ROOT_DIR / "experiments" / "exp15_500steps_batch" / "results.json",
+        "png_path": ROOT_DIR / "experiments" / "exp15_500steps_batch" / "plot_8x16.png",
+        "log_path": ROOT_DIR / "experiments" / "exp15_500steps_batch" / "train_4x32.log",
+        "script_name": "experiments/exp15_500steps_batch/run.py",
+        "bash_name": "experiments/exp15_500steps_batch/run.py",
+        "methods": [
+            "exp15_8x16_500s",
+            "exp15_4x32_500s",
+        ],
+    },
 ]
 
 METHOD_ORDER = [
@@ -162,6 +179,8 @@ METHOD_ORDER = [
     "exp13_tir_calls32_b1",
     "exp13_tir_calls32_feedback_process",
     "exp14_tir_calls32_feedback_duppen",
+    "exp15_8x16_500s",
+    "exp15_4x32_500s",
 ]
 
 METHOD_META = {
@@ -259,6 +278,16 @@ METHOD_META = {
         "label": "Exp14: 计算器 TIR (Exp13-B + (dup) 直接惩罚, calls=32, ctx=1024, 0 SFT)",
         "color": "#10b981",
         "badge": "TIR+(dup)惩罚",
+    },
+    "exp15_8x16_500s": {
+        "label": "Exp15-A: 8×G16 (500步, Exp14配方 + lr_min=0.05, 0 SFT)",
+        "color": "#2563eb",
+        "badge": "500步 8×G16 · 96.1%",
+    },
+    "exp15_4x32_500s": {
+        "label": "Exp15-B: 4×G32 (500步, Exp14配方 + lr_min=0.05, 0 SFT)",
+        "color": "#f59e0b",
+        "badge": "500步 4×G32 · 96.1%峰",
     },
 }
 
@@ -541,6 +570,16 @@ def build_dynamic_findings(payloads: list[dict[str, Any]]) -> str:
             "① <strong>采样效率暴涨 +9.0 pp</strong>：第 40 步即飙至 <strong>80.47% (206/256)</strong>（领先 <code>Exp13-B</code> <code>+9.0 pp</code>、领先 <code>Exp12-1024-A</code> <code>+10.6 pp</code>），第 80 步达 <strong>82.42% (strict_fmt=89.5%, len=240.2)</strong>，第 99 步日志评测峰值达 <strong>84.4% (216/256)</strong>，终评 <strong>82.42% (211/256)</strong>；"
             "② <strong>难 4 桶均分创纯 RL 历史新高 82.4%</strong>（超越 <code>Exp12-1024-B</code> <code>81.9%</code>、<code>Exp12-1024-A</code> <code>80.4%</code>、<code>Exp13-B</code> <code>79.9%</code>），其中 <code>mul_flat</code> 飙至 <strong>94.1% (48/51，纯 RL 新纪录)</strong>、<code>mul_parens=86.3%</code>、<code>div_flat=78.4%</code>；"
             "③ <strong>因果尸检完全验证</strong>：成功样本平均重复调用下降 <strong>80%</strong>（<code>1.0 → 0.2</code>，触发率 <code>40% → 15%</code>），失败样本平均重复调用下降 <strong>67%</strong>（<code>5.5 → 1.8</code>，触发率 <code>90% → 65%</code>），且伪造 <code>&lt;out&gt;</code> 继续保持 <strong>0/20 (0%)</strong>！</li>"
+        )
+
+    exp15_pay = next((p for p in payloads if p.get("id") == "exp15"), None)
+    if exp15_pay and exp15_pay.get("results"):
+        items.append(
+            "<li><strong>实验十五（纯 RL · 0 SFT 500 步等采样预算 Batch 消融：<code>8×G16</code> vs <code>4×G32</code>，Colab 2×G4 Blackwell 96GB）</strong>："
+            "在 <code>Exp14</code> 配方上将步数扩至 <strong>500 步</strong>、Cosine 底线降至 <code>lr_min=0.05</code>，等采样预算（<code>128 rollouts/step</code>）对照双臂，<strong>双臂双双历史性突破 96.09% (246/256，全 0 SFT 仅错 10 题！)</strong>，较 Exp9 纯 RL 基线（<code>66.8%</code>）暴涨 <strong>+29.3 pp</strong>，逼近 SFT+RL 天花板（<code>98.44%</code>）："
+            "① <strong><code>Exp15-A (8×G16)</code> 创纯 RL 终评新纪录 96.09% (246/256)</strong>：末步权重同步后 <code>hard4=95.10%</code>、<code>strict_fmt=96.9%</code>，其中 <code>addsub=100.0% (52/52)</code> 与 <code>div_flat=100.0% (51/51)</code> <strong>双双满分</strong>、<code>mul_flat=96.1%</code>、<code>mul_parens=96.1%</code>、<code>div_parens=88.2%</code>，成功样本 <code>avg_dup=0.00 (0/10)</code>、<code>fake_out=0/10</code>；"
+            "② <strong><code>Exp15-B (4×G32)</code> 两度触顶 96.09% (<code>s375</code> &amp; <code>s475</code>) 且中后期方差减半</strong>：<code>s350–s500</code> 末段 7 次评测均值高达 <strong>94.75% ± 1.03%</strong>（对比 <code>8×G16</code> 的 <code>93.92% ± 2.03%</code>，标准差收窄 <strong>2.0×</strong>、均值高 <strong>+0.83 pp</strong>），终评 <code>pre_final=94.92%</code> / 同步后 <strong>93.36% (239/256)</strong>（<code>addsub=100.0%</code>、<code>mul_parens=98.0%</code>、<code>div_parens=92.2%</code>），且成功推理更精炼（<code>avg_calc=5.2 vs 9.4</code>、<code>last20 mean_len=360.0 vs 414.3</code>）；"
+            "③ <strong>选型结论</strong>：<code>8×G16</code> 具备更宽的跨题型梯度覆盖与更高终评上限（<code>96.09%</code> 终评），<code>4×G32</code> 则在进入高解题率区后凭更大组内基线提供更低方差（<code>±1.03%</code>）与更短推理链（<code>-13%</code> tokens），两者共同证明纯 RL + 计算器 TIR + <code>(dup)</code> 惩罚在 0.6B 小模型上已可自主涌现 <code>96%+</code> 精确搜索能力。</li>"
         )
 
     return f"""
