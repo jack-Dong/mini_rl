@@ -458,6 +458,18 @@ def build_dynamic_findings(payloads: list[dict[str, Any]]) -> str:
             "同时错题尸检揭示了 512 token 预算下 0-SFT 工具 RL 的瓶颈：失败样本平均调用/输出 <code>10.9–12.0</code> 次且伴随冗长英文反思，导致 <strong>70%–90% 失败样本在写出 <code>&lt;/answer&gt;</code> 前被 512 token 截断</strong>（<code>strict_fmt</code> 降至 <code>69%–70%</code> vs B1 的 <code>79%–82%</code>），印证了「单步计算器外包精确算术（手脚），但仍需搜索结构或更长上下文预算（大脑+空间）」的机制判断。</li>"
         )
 
+    exp12_1024_pay = next((p for p in payloads if p.get("id") == "exp12_ctx1024"), None)
+    if exp12_1024_pay and exp12_1024_pay.get("results"):
+        items.append(
+            "<li><strong>实验十二 · 1024 上下文 + 零长度惩罚重跑（纯 RL 0 SFT 历史性突破 83.59%！已合入 <code>develop</code>）</strong>："
+            "按错题尸检将生成上限翻倍至 <code>max_new_tokens=1024</code>（<code>max_tool_calls=12</code>）并<strong>彻底去掉超长长度惩罚</strong>后，双臂在 Colab <code>G4</code> 上均发生相变、全线击穿 <code>80%+</code>："
+            "<code>Exp12-1024-A</code>（纯计算器 TIR，<code>4×G16</code>）全程单调爬坡（<code>13.3% → 65.2% → 69.9% → 77.3% → 81.2% → 83.59%</code>），终评 <strong>83.59% (214/256)</strong>，"
+            "较 512ctx <code>Exp12-A</code>（<code>57.42%</code>）暴涨 <strong>+26.17 pp</strong>、较 Exp9 B1（<code>66.41%</code>）暴涨 <strong>+17.18 pp</strong>、仅用一半批量即超越 <code>Exp11-B</code>（<code>76.56%</code>）<strong>+7.03 pp</strong>！"
+            "其中 <code>addsub=96.2% / mul_parens=92.2% / div_parens=80.4%</code>，<code>strict_fmt</code> 由 <code>70.3%</code> 跃升至 <strong>87.5%</strong>；"
+            "<code>Exp12-1024-B</code>（TIR + 过程奖，<code>4×G16</code>）终评 <strong>81.64% (209/256，+19.14 pp vs 512ctx)</strong>，且<strong>难 4 桶均分高达 81.9%</strong>（<code>div_flat=88.2% / mul_flat=86.3% / mul_parens=82.4%</code>，反超 12-1024-A 的 <code>80.4%</code>）。"
+            "这直接印证：放开上下文空间并取消长度惩罚后，0.6B 小模型在纯 RL（0 SFT）下可稳定完成 <code>6.5–9.0</code> 轮工具试探与即时纠错，将纯 RL 天花板推升至 <strong>83.59%</strong> 新纪录！</li>"
+        )
+
     return f"""
     <section class="exp-card findings-card">
       <h2>核心结论与实时实验分析（Key Findings）</h2>
@@ -722,6 +734,8 @@ def build_html(payloads: list[dict[str, Any]]) -> str:
                     "exp9_b1_smooth_err_uniform_sc_pp",
                     "exp10_r3b_fwdv3_sft65_adamw35_lr35",
                     "exp11_b1_fail_process_faith_b8",
+                    "exp12_ctx1024_calc_tool_b1",
+                    "exp12_ctx1024_calc_tool_process",
                 )
                 else ""
             )
@@ -1010,6 +1024,42 @@ def build_html(payloads: list[dict[str, Any]]) -> str:
                 ② <strong>为何 512 token 预算下终评（62.5%）仍低于无工具 Exp9 B1（66.4%）与 Exp11-B（76.6%）？</strong> 尸检显示：失败样本平均包含 <code>10.9–12.0</code> 个工具交互片段加冗长英文反思，<strong>70%–90% 的失败样本在耗尽 512 token 前都来不及输出 <code>&lt;/answer&gt;</code></strong>（<code>strict_fmt</code> 由 B1/Exp11 的 <code>79%–82%</code> 跌至 <code>69%–70%</code>），且偶发重复试探等价表达式。这直接证实：<strong>单步计算器外包的是精确算术（手脚），但若要在严格 512 token 预算内冲破高分，仍需更简洁的系统搜索骨架（如 Forward-v3）或更大的上下文预算（1024–2048 tokens）。</strong>
               </div>
               <h3 class="sub-heading">Exp12 256 题均匀测试集实测汇总</h3>
+            """
+        elif eid == "exp12_ctx1024":
+            feature_matrix_html = """
+              <div class="sub-section">
+                <h3 class="sub-heading">Exp12-1024 实验设计（ctx=1024 + 零长度惩罚 vs Exp12-512，Colab G4）</h3>
+                <div class="table-wrap"><table class="design-table">
+                  <thead>
+                    <tr>
+                      <th>实验臂</th>
+                      <th>分支与运行环境</th>
+                      <th>核心变化（严格 0 SFT / 100 RL 步 / 4×G16 / Exp9 不可变 256 测试集）</th>
+                      <th>256 题实测结论</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="highlight-row">
+                      <td><strong>Exp12-1024-A</strong></td>
+                      <td><code>exp/exp12-ctx1024-calc-tool-rl</code>（<strong>已合入 develop</strong>）<br/>Colab G4</td>
+                      <td>在 <code>Exp12-A</code> 基础上仅改两项：① 生成预算 <code>512 → 1024</code>（<code>max_model_len=1536, max_tool_calls=12</code>）；② <strong>彻底移除超长长度惩罚</strong>（<code>strict_fmt</code>，保留单 <code>&lt;answer&gt;</code> 校验，零长度扣分）</td>
+                      <td><strong>纯 RL（0 SFT）全新最高纪录：83.59% (214/256)！</strong>全程单调上升（<code>13.3→65.2→69.9→77.3→81.2→83.59%</code>），较 512ctx <code>Exp12-A</code>（<code>57.42%</code>）暴涨 <strong>+26.17 pp</strong>，较 <code>Exp11-B</code>（<code>8×G16, 76.56%</code>）再涨 <strong>+7.03 pp</strong>！<code>addsub=96.2% / mul_parens=92.2% / div_parens=80.4%</code>，<code>strict_fmt=87.5% (+17.2 pp)</code>。</td>
+                    </tr>
+                    <tr class="highlight-row">
+                      <td><strong>Exp12-1024-B</strong></td>
+                      <td><code>exp/exp12-ctx1024-calc-tool-rl</code>（<strong>已合入 develop</strong>）<br/>Colab G4</td>
+                      <td>在 <code>Exp12-B</code> 基础上同样升级 <code>ctx=1024, max_tool_calls=12</code> + <strong>零长度惩罚</strong>（新增 <code>strict_fmt_fail_process_faith</code>：保留门控过程奖与算术忠实惩罚，零长度扣分）</td>
+                      <td><strong>81.64% (209/256，+19.14 pp vs 512ctx)</strong>，其中<strong>难 4 桶均分高达 81.9%</strong>（<code>div_flat=88.2% / mul_flat=86.3% / mul_parens=82.4% / div_parens=70.6%</code>，反超 12-1024-A 的 <code>80.4%</code>！），成功样本工具调用更高效（<code>7.0–7.1</code> vs <code>6.5–9.0</code> 次），<code>strict_fmt=85.9% (+16.8 pp)</code>。</td>
+                    </tr>
+                  </tbody>
+                </table></div>
+              </div>
+              <div class="conclusion-callout">
+                <strong>Exp12-1024 核心洞察（512ctx + 长度惩罚 → 1024ctx + 零长度惩罚的相变机制）：</strong>
+                ① <strong>解除长度枷锁释放 +19~26 pp 工具红利</strong>：512ctx 下多轮 <code>&lt;calc&gt;→&lt;out&gt;</code> 因长度截断与超长惩罚被压制在 <code>57.4%–62.5%</code>；放开至 <code>1024 tokens</code> 并去掉长度惩罚后，<code>strict_fmt</code> 由 <code>69%–70%</code> 飙升至 <strong>85.9%–87.5%</strong>，成功样本稳定利用 <code>6.5–9.0</code> 次零报错计算器调用完成自主探索与纠错，仅用 <code>4×G16 · 100 步 · 0 SFT</code> 就将纯 RL 成绩推至 <strong>83.59% (214/256)</strong>！<br/>
+                ② <strong>双臂互补特征</strong>：<code>Exp12-1024-A</code> 综合与括号题最高（<code>83.59%</code>, <code>mul_parens=92.2%</code>, <code>div_parens=80.4%</code>），<code>Exp12-1024-B</code> 难 4 桶均分与单步乘除最高（<code>hard4=81.9%</code>, <code>div_flat=88.2%</code>, <code>mul_flat=86.3%</code>），共同验证了「长上下文 + 零长度惩罚 + 外部计算器 TIR」是纯 RL 突破 80%+ 的核心杠杆！
+              </div>
+              <h3 class="sub-heading">Exp12-1024 256 题均匀测试集实测汇总</h3>
             """
 
         table_html = (
