@@ -124,6 +124,22 @@ EXPERIMENTS = [
             "exp13_tir_calls32_feedback_process",
         ],
     },
+    {
+        "id": "exp14",
+        "title": "实验十四 · 纯 RL（0 SFT）Exp13-B + (dup) 直接惩罚单臂验证（ctx=1024, calls=32）",
+        "subtitle": (
+            "针对 Exp13-B 错题尸检暴露的最后单一瓶颈（18/20 失败样本触发 (dup) 重复调用循环导致 60% 截断），"
+            "在 Exp13-B 基础上做严格 1-Factor 升级：对成功轨迹（-0.05/dup，底线 0.55）与失败轨迹（-0.03/dup，上限 -0.15）均引入直接 (dup) 梯度惩罚，零长度惩罚。"
+        ),
+        "json_path": ROOT_DIR / "experiments" / "exp14_tir_dup_penalty" / "results.json",
+        "png_path": ROOT_DIR / "experiments" / "exp14_tir_dup_penalty" / "plot.png",
+        "log_path": ROOT_DIR / "experiments" / "exp14_tir_dup_penalty" / "train.log",
+        "script_name": "experiments/exp14_tir_dup_penalty/run.py",
+        "bash_name": "experiments/exp14_tir_dup_penalty/run.py",
+        "methods": [
+            "exp14_tir_calls32_feedback_duppen",
+        ],
+    },
 ]
 
 METHOD_ORDER = [
@@ -145,6 +161,7 @@ METHOD_ORDER = [
     "exp12_ctx1024_calc_tool_process",
     "exp13_tir_calls32_b1",
     "exp13_tir_calls32_feedback_process",
+    "exp14_tir_calls32_feedback_duppen",
 ]
 
 METHOD_META = {
@@ -237,6 +254,11 @@ METHOD_META = {
         "label": "Exp13-B: 计算器 TIR (calls=32 + 缺数/去重提示 + 过程奖, ctx=1024, 0 SFT)",
         "color": "#d946ef",
         "badge": "TIR+反馈+过程奖",
+    },
+    "exp14_tir_calls32_feedback_duppen": {
+        "label": "Exp14: 计算器 TIR (Exp13-B + (dup) 直接惩罚, calls=32, ctx=1024, 0 SFT)",
+        "color": "#10b981",
+        "badge": "TIR+(dup)惩罚",
     },
 }
 
