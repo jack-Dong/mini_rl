@@ -500,6 +500,17 @@ def build_dynamic_findings(payloads: list[dict[str, Any]]) -> str:
             "这直接印证：放开上下文空间并取消长度惩罚后，0.6B 小模型在纯 RL（0 SFT）下可稳定完成 <code>6.5–9.0</code> 轮工具试探与即时纠错，将纯 RL 天花板推升至 <strong>83.59%</strong> 新纪录！</li>"
         )
 
+    exp13_pay = next((p for p in payloads if p.get("id") == "exp13"), None)
+    if exp13_pay and exp13_pay.get("results"):
+        items.append(
+            "<li><strong>实验十三（放开工具次数上限 <code>calls=12→32</code> ± 缺数/去重反馈与过程奖，Colab 2×A100-40GB）</strong>："
+            "针对 Exp12-1024 错题尸检发现的 <code>max_tool_calls=12</code> 后模型自造错误 <code>&lt;out&gt;</code> 幻觉（<code>70%–80%</code> 失败样本）与 2-数提前提交（<code>25%</code>），"
+            "双臂对照给出极清晰的机制分化："
+            "<code>Exp13-A</code>（仅放开 <code>calls=32</code>，无反馈无过程奖）在第 60 步陷入长循环膨胀（<code>len=740.7</code>，eval 跌至 <code>64.06%</code>），随后 GRPO 在第 60–70 步<strong>彻底放弃工具调用、退化回纯 CoT 心算</strong>（终评 <code>0/40</code> 次 <code>&lt;calc&gt;</code>，终评 <strong>76.17% / 195/256</strong>，峰值 <code>79.30%</code>，较 12-1024-A 下降 <code>-7.42 pp</code>）；"
+            "而叠加 <code>(dup)/(missing numbers)</code> 非泄漏反馈与过程奖的 <code>Exp13-B</code> 完整保留 100% 真实工具调用，终评达 <strong>82.42% (211/256，+6.25 pp vs 13-A / +0.78 pp vs 12-1024-B)</strong>，并创下全部纯 RL 最高 <strong>strict_fmt=89.5%</strong>（<code>mul_flat=88.2% / div_flat=80.4% / mul_parens=84.3%</code>）！"
+            "尸检证实 <code>Exp13-B</code> <strong>100% 根除了 Exp12-1024 的三大缺陷</strong>：伪造 <code>&lt;out&gt;</code> 幻觉 <strong>0/20 (0%)</strong>（原 <code>70%–80%</code>）、2-数提前提交 <strong>0/20 (0%)</strong>（原 <code>25%</code>）、算对却错拒 <strong>0/20 (0%)</strong>（原 <code>15%–20%</code>），所有 <code>20/20</code> 成功样本均经真实 <code>&lt;calc&gt;</code> 验算。</li>"
+        )
+
     return f"""
     <section class="exp-card findings-card">
       <h2>核心结论与实时实验分析（Key Findings）</h2>
@@ -766,6 +777,7 @@ def build_html(payloads: list[dict[str, Any]]) -> str:
                     "exp11_b1_fail_process_faith_b8",
                     "exp12_ctx1024_calc_tool_b1",
                     "exp12_ctx1024_calc_tool_process",
+                    "exp13_tir_calls32_feedback_process",
                 )
                 else ""
             )
@@ -1090,6 +1102,42 @@ def build_html(payloads: list[dict[str, Any]]) -> str:
                 ② <strong>双臂互补特征</strong>：<code>Exp12-1024-A</code> 综合与括号题最高（<code>83.59%</code>, <code>mul_parens=92.2%</code>, <code>div_parens=80.4%</code>），<code>Exp12-1024-B</code> 难 4 桶均分与单步乘除最高（<code>hard4=81.9%</code>, <code>div_flat=88.2%</code>, <code>mul_flat=86.3%</code>），共同验证了「长上下文 + 零长度惩罚 + 外部计算器 TIR」是纯 RL 突破 80%+ 的核心杠杆！
               </div>
               <h3 class="sub-heading">Exp12-1024 256 题均匀测试集实测汇总</h3>
+            """
+        elif eid == "exp13":
+            feature_matrix_html = """
+              <div class="sub-section">
+                <h3 class="sub-heading">Exp13 实验设计（放开 calls=32 ± 非泄漏工具反馈与过程奖，Colab 2×A100-40GB）</h3>
+                <div class="table-wrap"><table class="design-table">
+                  <thead>
+                    <tr>
+                      <th>实验臂</th>
+                      <th>分支与运行环境</th>
+                      <th>核心变化（严格 0 SFT / 100 RL 步 / 4×G16 / ctx=1024 零长度惩罚 / Exp9 不可变 256 测试集）</th>
+                      <th>256 题实测与尸检结论</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Exp13-A</strong></td>
+                      <td><code>exp/exp13-tir-calls32-feedback</code><br/>Colab A100-40GB</td>
+                      <td>严格 1-Factor 对照 <code>Exp12-1024-A</code>：仅将 <code>max_tool_calls: 12 → 32</code>，无工具反馈标签、无过程奖励</td>
+                      <td><strong>76.17% (195/256，峰值 79.30%，-7.42 pp vs 12-1024-A)</strong>。第 60 步出现长循环膨胀（<code>len=740.7</code>，eval 跌至 <code>64.06%</code>），随后 GRPO 在第 60–70 步<strong>彻底放弃 <code>&lt;calc&gt;</code>、退化回纯 CoT 心算</strong>（终评 <code>0/40</code> 次工具调用，<code>strict_fmt=84.4%</code>）。</td>
+                    </tr>
+                    <tr class="highlight-row">
+                      <td><strong>Exp13-B</strong></td>
+                      <td><code>exp/exp13-tir-calls32-feedback</code><br/>Colab A100-40GB</td>
+                      <td><code>max_tool_calls=32</code> + 非泄漏 <code>&lt;out&gt;</code> 反馈（重复表达式标 <code>(dup)</code>；命中 <code>T</code> 但未用全 3 数标 <code>(missing numbers)</code>）+ 全组失败门控状态覆盖/去重过程奖与算术忠实惩罚（零长度惩罚）</td>
+                      <td><strong>82.42% (211/256，+6.25 pp vs 13-A / +0.78 pp vs 12-1024-B)</strong>，<strong>全纯 RL 最高 <code>strict_fmt=89.5%</code></strong>（<code>as=92.3% / mf=88.2% / df=80.4% / mp=84.3% / dp=66.7%</code>，第 60 步即达 <code>80.86%</code>）。尸检：<strong>伪造 <code>&lt;out&gt;</code> = 0/20 (0%)、2-数提前提交 = 0/20 (0%)、算对错拒 = 0/20 (0%)</strong>，全部 <code>20/20</code> 成功样本 100% 经真实计算器验算！</td>
+                    </tr>
+                  </tbody>
+                </table></div>
+              </div>
+              <div class="conclusion-callout">
+                <strong>Exp13 核心洞察（为何“裸放开 calls=32”退化而“calls=32 + 反馈 + 过程奖”全面净化）：</strong>
+                ① <strong>无约束放开工具上限会触发“工具坍缩（Tool Collapse）”</strong>：<code>Exp13-A</code> 将调用上限从 <code>12 → 32</code> 但不提供重复/缺数反馈与过程塑形时，前期无效循环导致轨迹膨胀至 <code>740.7 tokens</code>、回报低于直接心算，GRPO 干脆放弃 <code>&lt;calc&gt;</code> 退回纯 CoT（<code>76.17%</code>）；相反 <code>Exp13-B</code> 在过程奖与反馈保护下全程维持 <code>100%</code> 真实工具调用，稳定领先 <code>+6.25 pp</code>。<br/>
+                ② <strong>三大历史根因全部归零，仅余硬题搜索效率瓶颈</strong>：<code>Exp13-B</code> 成功将 Exp12-1024 失败样本中的伪造 <code>&lt;out&gt;</code>（<code>70%–80% → 0%</code>）、2-数提前提交（<code>25% → 0%</code>）、算对却错拒（<code>15%–20% → 0%</code>）<strong>全部清零</strong>，并把 <code>strict_fmt</code> 推至纯 RL 历史新高 <code>89.5%</code>；剩余失败（<code>20</code> 例）中 <code>18/20</code> 触发 <code>(dup)</code>（均值 <code>5.5</code> 次重复调用，<code>avg_calls=22.8</code>）导致 <code>12/20 (60%)</code> 耗尽 1024 tokens，说明下一步若将 <code>(dup)</code> 接入轻微步骤惩罚或加大步数/批量，有望进一步突破 <code>85%+</code>。
+              </div>
+              <h3 class="sub-heading">Exp13 256 题均匀测试集实测汇总</h3>
             """
 
         table_html = (
