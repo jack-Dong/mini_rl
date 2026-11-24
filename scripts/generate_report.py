@@ -106,6 +106,24 @@ EXPERIMENTS = [
             "exp12_ctx1024_calc_tool_process",
         ],
     },
+    {
+        "id": "exp13",
+        "title": "实验十三 · 纯 RL（0 SFT）解除工具次数上限（calls=32）± 缺数/去重环境反馈对照",
+        "subtitle": (
+            "针对 Exp12-1024 错题尸检暴露的两大根因（70%–90% 错题因 max_tool_calls=12 静默断供而自编假 <out>；"
+            "25% 错题因 2 数凑出目标未提示缺数而提前交卷），严格对齐 1024ctx + 零长度惩罚 + 0 SFT + 100 步不可变基准，"
+            "对照 Exp13-A（仅放开 calls=32）与 Exp13-B（calls=32 + (dup)/(missing numbers) 反馈 + 过程奖）。"
+        ),
+        "json_path": ROOT_DIR / "experiments" / "exp13_tir_calls32" / "results.json",
+        "png_path": ROOT_DIR / "experiments" / "exp13_tir_calls32" / "plot.png",
+        "log_path": ROOT_DIR / "experiments" / "exp13_tir_calls32" / "train_b.log",
+        "script_name": "experiments/exp13_tir_calls32/run.py",
+        "bash_name": "experiments/exp13_tir_calls32/run.py",
+        "methods": [
+            "exp13_tir_calls32_b1",
+            "exp13_tir_calls32_feedback_process",
+        ],
+    },
 ]
 
 METHOD_ORDER = [
@@ -125,6 +143,8 @@ METHOD_ORDER = [
     "exp12_calc_tool_process",
     "exp12_ctx1024_calc_tool_b1",
     "exp12_ctx1024_calc_tool_process",
+    "exp13_tir_calls32_b1",
+    "exp13_tir_calls32_feedback_process",
 ]
 
 METHOD_META = {
@@ -207,6 +227,16 @@ METHOD_META = {
         "label": "Exp12-1024-B: B1 + 单步计算器 TIR + 过程奖 (ctx=1024, 4×G16, 0 SFT)",
         "color": "#e11d48",
         "badge": "TIR+过程奖 1024ctx",
+    },
+    "exp13_tir_calls32_b1": {
+        "label": "Exp13-A: 单步计算器 TIR (ctx=1024, calls=32, 无长度惩罚, 0 SFT)",
+        "color": "#0ea5e9",
+        "badge": "TIR calls=32",
+    },
+    "exp13_tir_calls32_feedback_process": {
+        "label": "Exp13-B: 计算器 TIR (calls=32 + 缺数/去重提示 + 过程奖, ctx=1024, 0 SFT)",
+        "color": "#d946ef",
+        "badge": "TIR+反馈+过程奖",
     },
 }
 

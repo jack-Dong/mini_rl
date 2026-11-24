@@ -101,6 +101,7 @@ class VariantConfig:
     val_per_skill: int | None = None  # Legacy override when uniform-per-skill val is explicitly requested
     calc_tool: bool = False  # Enable single-step <calc>expr</calc> -> <out>val</out> TIR tool
     max_tool_calls: int = 6  # Max calculator tool invocations per rollout
+    calc_feedback: bool = False  # Append (dup) / (missing numbers) hints to <out> without leaking solution
 from src.engine import (
     build_prompt_ids_list,
     make_fixed_noise,
@@ -262,6 +263,8 @@ def _vllm_generate_with_calc(
     stop_strings: tuple[str, ...] | list[str] | None,
     logprobs_k: int | None,
     max_tool_calls: int = 6,
+    problems: list[CountdownProblem] | None = None,
+    calc_feedback: bool = False,
 ) -> tuple[list[list[int]], list[list[Any]], list[list[bool]], list[str]]:
     """Run multi-turn batched vLLM generation with single-step <calc>...</calc> -> <out>...</out>.
 
@@ -276,6 +279,7 @@ def _vllm_generate_with_calc(
     acc_masks: list[list[bool]] = [[] for _ in range(n)]
     calls_used = [0] * n
     done = [False] * n
+    seen_exprs: list[set[str]] = [set() for _ in range(n)]
     calc_pat = re.compile(r"<calc>(.*?)</calc>", re.DOTALL)
 
     for turn in range(max(1, int(max_tool_calls)) + 1):
@@ -328,6 +332,20 @@ def _vllm_generate_with_calc(
                 matches = list(calc_pat.finditer(full_txt))
                 expr = matches[-1].group(1) if matches else ""
                 res_str = evaluate_calc_expr(expr)
+                if calc_feedback and problems is not None:
+                    norm_expr = re.sub(r"\s+", "", expr)
+                    tags: list[str] = []
+                    if norm_expr and norm_expr in seen_exprs[i]:
+                        tags.append("dup")
+                    elif norm_expr:
+                        seen_exprs[i].add(norm_expr)
+                    prob = problems[i]
+                    if res_str == str(prob.target):
+                        used_nums = sorted(int(x) for x in re.findall(r"\d+", expr))
+                        if used_nums != sorted(prob.numbers):
+                            tags.append("missing numbers")
+                    if tags:
+                        res_str = f"{res_str} ({', '.join(tags)})"
                 # Qwen3 BPE can merge `><` into one token so the stop chunk ends with `</calc><`.
                 inject_str = f"out>{res_str}</out>" if chunk_r.endswith("</calc><") else f"<out>{res_str}</out>"
                 out_ids = tokenizer.encode(inject_str, add_special_tokens=False)
@@ -363,6 +381,7 @@ def vllm_sample_rollouts(
     defer_unpack: bool = False,
     calc_tool: bool = False,
     max_tool_calls: int = 6,
+    calc_feedback: bool = False,
 ) -> dict[str, Any]:
     """Generate rollouts through real vLLM PagedAttention/FlashInfer and optionally unpack logprobs.
 
@@ -383,6 +402,8 @@ def vllm_sample_rollouts(
             stop_strings=stop_strings,
             logprobs_k=topk if need_topk else 1,
             max_tool_calls=max_tool_calls,
+            problems=problems,
+            calc_feedback=calc_feedback,
         )
     else:
         # One SamplingParams per request with a distinct seed: a single shared seed makes
@@ -493,6 +514,7 @@ def _evaluate_val_buckets(
     already_loaded_clean: bool = False,
     calc_tool: bool = False,
     max_tool_calls: int = 6,
+    calc_feedback: bool = False,
 ) -> dict[str, float]:
     """Run deterministic greedy eval on independent val_problems to measure per-bucket accuracy."""
     if not already_loaded_clean:
@@ -510,6 +532,8 @@ def _evaluate_val_buckets(
             stop_strings=stop_strings,
             logprobs_k=None,
             max_tool_calls=max_tool_calls,
+            problems=val_problems,
+            calc_feedback=calc_feedback,
         )
     else:
         sp_kwargs: dict[str, Any] = {
@@ -548,6 +572,7 @@ def vllm_evaluate_policy(
     alt_eval_problems: list[CountdownProblem] | None = None,
     calc_tool: bool = False,
     max_tool_calls: int = 6,
+    calc_feedback: bool = False,
 ) -> float | tuple[float, dict[str, list[dict[str, object]]]]:
     """Evaluate clean trainer weights via vLLM and optionally collect 10 success + 10 failure samples."""
     clean_weights = build_sampler_weights(trainer_model, vllm_dtype, fixed_noise=None, fp8_quant=False)
@@ -580,6 +605,8 @@ def vllm_evaluate_policy(
                 stop_strings=stop_strings,
                 logprobs_k=None,
                 max_tool_calls=max_tool_calls,
+                problems=probs,
+                calc_feedback=calc_feedback,
             )
         else:
             outputs = llm.generate(
@@ -995,6 +1022,7 @@ def _sample_rl_batch(
             defer_unpack=True,
             calc_tool=vcfg.calc_tool,
             max_tool_calls=vcfg.max_tool_calls,
+            calc_feedback=vcfg.calc_feedback,
         )
         tok_lens = raw_roll["tok_lens"]
         pairs = [
@@ -1309,6 +1337,7 @@ def run_single_vllm_method(
                     alt_eval_problems=alt_eval_problems,
                     calc_tool=vcfg.calc_tool,
                     max_tool_calls=vcfg.max_tool_calls,
+                    calc_feedback=vcfg.calc_feedback,
                 )
                 if capture:
                     eval_reward, samp_buckets = res_eval  # type: ignore[misc]
@@ -1340,6 +1369,7 @@ def run_single_vllm_method(
                 already_loaded_clean=clean_already_loaded,
                 calc_tool=vcfg.calc_tool,
                 max_tool_calls=vcfg.max_tool_calls,
+                calc_feedback=vcfg.calc_feedback,
             )
             new_w = curriculum.update(val_bucket_accs)
             trainer.train()
@@ -1617,6 +1647,7 @@ def run_single_vllm_method(
             stop_strings=vcfg.stop_strings or None, metrics_out=final_metrics,
             alt_eval_problems=alt_eval_problems,
             calc_tool=vcfg.calc_tool, max_tool_calls=vcfg.max_tool_calls,
+            calc_feedback=vcfg.calc_feedback,
         )
         if "eval_reward" in history[-1]:
             history[-1]["eval_pre_final_reward"] = history[-1]["eval_reward"]
@@ -1701,6 +1732,8 @@ METHOD_COLORS: dict[str, str] = {
     "exp12_calc_tool_process": "#f43f5e",
     "exp12_ctx1024_calc_tool_b1": "#6366f1",
     "exp12_ctx1024_calc_tool_process": "#e11d48",
+    "exp13_tir_calls32_b1": "#0ea5e9",
+    "exp13_tir_calls32_feedback_process": "#d946ef",
 }
 
 
