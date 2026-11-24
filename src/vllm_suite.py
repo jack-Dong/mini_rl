@@ -11,6 +11,7 @@ import gc
 import json
 import math
 import random
+import re
 import sys
 import time
 from dataclasses import asdict, dataclass
@@ -40,6 +41,7 @@ from src.countdown import (
     classify_problem_skill,
     compute_reward,
     compute_shaped_reward,
+    evaluate_calc_expr,
     evaluate_countdown_process_trace,
     extract_answer,
     format_messages,
@@ -97,6 +99,8 @@ class VariantConfig:
     curriculum_acc_ema: float = 0.0
     val_ratio: float | None = 1.0  # Default: validation set has exact same size & distribution as test set
     val_per_skill: int | None = None  # Legacy override when uniform-per-skill val is explicitly requested
+    calc_tool: bool = False  # Enable single-step <calc>expr</calc> -> <out>val</out> TIR tool
+    max_tool_calls: int = 6  # Max calculator tool invocations per rollout
 from src.engine import (
     build_prompt_ids_list,
     make_fixed_noise,
@@ -181,6 +185,7 @@ def _unpack_vllm_outputs(
     topk: int,
     need_topk: bool,
     device: torch.device,
+    mask_seqs: list[list[bool]] | None = None,
 ) -> dict[str, Tensor | list[str]]:
     """Unpack selected vLLM token sequences and top-k logprobs into padded device tensors."""
     p_ids, p_mask = _pad_prompt_ids(prompt_id_lists, pad_id, device)
@@ -200,9 +205,12 @@ def _unpack_vllm_outputs(
         if row_len == 0:
             continue
         gen_tokens_np[i, :row_len] = toks
-        loss_mask_np[i, :row_len] = True
+        if mask_seqs is not None:
+            loss_mask_np[i, :row_len] = mask_seqs[i][:row_len]
+        else:
+            loss_mask_np[i, :row_len] = True
         for t, tid in enumerate(toks):
-            if t >= len(lp_list) or not lp_list[t]:
+            if not loss_mask_np[i, t] or t >= len(lp_list) or not lp_list[t]:
                 continue
             step_dict = lp_list[t]
             tok_entry = step_dict.get(tid)
@@ -244,6 +252,103 @@ def _unpack_vllm_outputs(
     }
 
 
+def _vllm_generate_with_calc(
+    llm: LLM,
+    prompt_id_lists: list[list[int]],
+    tokenizer: AutoTokenizer,
+    max_new_tokens: int,
+    temperature: float,
+    seed: int | None,
+    stop_strings: tuple[str, ...] | list[str] | None,
+    logprobs_k: int | None,
+    max_tool_calls: int = 6,
+) -> tuple[list[list[int]], list[list[Any]], list[list[bool]], list[str]]:
+    """Run multi-turn batched vLLM generation with single-step <calc>...</calc> -> <out>...</out>.
+
+    Model-generated tokens receive ``mask=True``; environment-injected ``<out>...</out>`` tokens
+    receive ``mask=False`` (loss_mask=0) so RL gradients never train on tool output tokens.
+    """
+    n = len(prompt_id_lists)
+    base_stops = list(stop_strings) if stop_strings else []
+    turn_stops = list(dict.fromkeys(base_stops + ["</calc>"]))
+    acc_toks: list[list[int]] = [[] for _ in range(n)]
+    acc_lps: list[list[Any]] = [[] for _ in range(n)]
+    acc_masks: list[list[bool]] = [[] for _ in range(n)]
+    calls_used = [0] * n
+    done = [False] * n
+    calc_pat = re.compile(r"<calc>(.*?)</calc>", re.DOTALL)
+
+    for turn in range(max(1, int(max_tool_calls)) + 1):
+        active = [i for i in range(n) if (not done[i] and len(acc_toks[i]) < max_new_tokens)]
+        if not active:
+            break
+        req_prompts = [{"prompt_token_ids": prompt_id_lists[i] + acc_toks[i]} for i in active]
+        sp_list = []
+        for i in active:
+            rem_toks = max(1, max_new_tokens - len(acc_toks[i]))
+            sp_kwargs: dict[str, Any] = {
+                "temperature": temperature,
+                "max_tokens": rem_toks,
+                "stop": turn_stops if calls_used[i] < max_tool_calls else (base_stops or None),
+                "include_stop_str_in_output": True,
+            }
+            if temperature > 0.0:
+                sp_kwargs["top_p"] = 1.0
+                sp_kwargs["top_k"] = -1
+            if logprobs_k is not None:
+                sp_kwargs["logprobs"] = logprobs_k
+            if seed is not None:
+                sp_kwargs["seed"] = seed * 1000 + i + turn * 100003
+            sp_list.append(SamplingParams(**sp_kwargs))
+
+        outputs = llm.generate(req_prompts, sampling_params=sp_list, use_tqdm=False)
+        for i, req in zip(active, outputs):
+            out0 = req.outputs[0]
+            new_toks = list(out0.token_ids)
+            new_lps = list(out0.logprobs) if out0.logprobs else [None] * len(new_toks)
+            if len(new_lps) < len(new_toks):
+                new_lps.extend([None] * (len(new_toks) - len(new_lps)))
+            acc_toks[i].extend(new_toks)
+            acc_lps[i].extend(new_lps[: len(new_toks)])
+            acc_masks[i].extend([True] * len(new_toks))
+
+            if not new_toks or len(acc_toks[i]) >= max_new_tokens:
+                done[i] = True
+                continue
+            chunk_txt = tokenizer.decode(new_toks, skip_special_tokens=True)
+            stop_reason = getattr(out0, "stop_reason", None)
+            chunk_r = chunk_txt.rstrip()
+            hit_calc_stop = (
+                stop_reason == "</calc>"
+                or chunk_r.endswith("</calc>")
+                or chunk_r.endswith("</calc><")
+            )
+            if hit_calc_stop and calls_used[i] < max_tool_calls:
+                full_txt = tokenizer.decode(acc_toks[i], skip_special_tokens=True)
+                matches = list(calc_pat.finditer(full_txt))
+                expr = matches[-1].group(1) if matches else ""
+                res_str = evaluate_calc_expr(expr)
+                # Qwen3 BPE can merge `><` into one token so the stop chunk ends with `</calc><`.
+                inject_str = f"out>{res_str}</out>" if chunk_r.endswith("</calc><") else f"<out>{res_str}</out>"
+                out_ids = tokenizer.encode(inject_str, add_special_tokens=False)
+                room = max_new_tokens - len(acc_toks[i])
+                if room <= 0:
+                    done[i] = True
+                    continue
+                out_ids = out_ids[:room]
+                acc_toks[i].extend(out_ids)
+                acc_lps[i].extend([None] * len(out_ids))
+                acc_masks[i].extend([False] * len(out_ids))
+                calls_used[i] += 1
+                if len(acc_toks[i]) >= max_new_tokens:
+                    done[i] = True
+            else:
+                done[i] = True
+
+    texts = [tokenizer.decode(toks, skip_special_tokens=True) for toks in acc_toks]
+    return acc_toks, acc_lps, acc_masks, texts
+
+
 def vllm_sample_rollouts(
     llm: LLM,
     problems: list[CountdownProblem],
@@ -256,47 +361,64 @@ def vllm_sample_rollouts(
     need_topk: bool = True,
     stop_strings: tuple[str, ...] | list[str] | None = None,
     defer_unpack: bool = False,
+    calc_tool: bool = False,
+    max_tool_calls: int = 6,
 ) -> dict[str, Any]:
     """Generate rollouts through real vLLM PagedAttention/FlashInfer and optionally unpack logprobs.
 
     When ``defer_unpack=True``, skips CPU top-k logprob unpacking until dynamic sampling selects
     non-zero-variance groups, avoiding wasted CPU work on discarded candidate rounds.
     """
-    prompt_id_lists = build_prompt_ids_list(problems, tokenizer)
+    prompt_id_lists = build_prompt_ids_list(problems, tokenizer, calc_tool=calc_tool)
     pad_id = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id
 
-    # One SamplingParams per request with a distinct seed: a single shared seed makes
-    # vLLM return identical completions for the group_size copies of each prompt,
-    # which collapses every group to all-correct/all-wrong and zeroes the advantages.
-    stop_list = list(stop_strings) if stop_strings else None
-    sp_list = []
-    for i in range(len(prompt_id_lists)):
-        sp_kwargs: dict[str, Any] = {
-            "temperature": temperature,
-            "top_p": 1.0,
-            "top_k": -1,
-            "max_tokens": max_new_tokens,
-            "logprobs": topk if need_topk else 1,
-            "seed": None if seed is None else seed * 1000 + i,
-        }
-        if stop_list:
-            sp_kwargs["stop"] = stop_list
-            sp_kwargs["include_stop_str_in_output"] = True
-        sp_list.append(SamplingParams(**sp_kwargs))
-    outputs = llm.generate(
-        [{"prompt_token_ids": seq} for seq in prompt_id_lists],
-        sampling_params=sp_list,
-        use_tqdm=False,
-    )
+    if calc_tool:
+        tok_seqs, lp_seqs, mask_seqs, texts = _vllm_generate_with_calc(
+            llm=llm,
+            prompt_id_lists=prompt_id_lists,
+            tokenizer=tokenizer,
+            max_new_tokens=max_new_tokens,
+            temperature=temperature,
+            seed=seed,
+            stop_strings=stop_strings,
+            logprobs_k=topk if need_topk else 1,
+            max_tool_calls=max_tool_calls,
+        )
+    else:
+        # One SamplingParams per request with a distinct seed: a single shared seed makes
+        # vLLM return identical completions for the group_size copies of each prompt,
+        # which collapses every group to all-correct/all-wrong and zeroes the advantages.
+        stop_list = list(stop_strings) if stop_strings else None
+        sp_list = []
+        for i in range(len(prompt_id_lists)):
+            sp_kwargs: dict[str, Any] = {
+                "temperature": temperature,
+                "top_p": 1.0,
+                "top_k": -1,
+                "max_tokens": max_new_tokens,
+                "logprobs": topk if need_topk else 1,
+                "seed": None if seed is None else seed * 1000 + i,
+            }
+            if stop_list:
+                sp_kwargs["stop"] = stop_list
+                sp_kwargs["include_stop_str_in_output"] = True
+            sp_list.append(SamplingParams(**sp_kwargs))
+        outputs = llm.generate(
+            [{"prompt_token_ids": seq} for seq in prompt_id_lists],
+            sampling_params=sp_list,
+            use_tqdm=False,
+        )
+        tok_seqs = [list(req.outputs[0].token_ids) for req in outputs]
+        lp_seqs = [req.outputs[0].logprobs or [] for req in outputs]
+        mask_seqs = [[True] * len(s) for s in tok_seqs]
+        texts = [tokenizer.decode(toks, skip_special_tokens=True) for toks in tok_seqs]
 
-    tok_seqs = [list(req.outputs[0].token_ids) for req in outputs]
-    lp_seqs = [req.outputs[0].logprobs or [] for req in outputs]
-    texts = [tokenizer.decode(toks, skip_special_tokens=True) for toks in tok_seqs]
     if defer_unpack:
         return {
             "prompt_id_lists": prompt_id_lists,
             "tok_seqs": tok_seqs,
             "lp_seqs": lp_seqs,
+            "mask_seqs": mask_seqs,
             "texts": texts,
             "tok_lens": [len(s) for s in tok_seqs],
         }
@@ -309,6 +431,7 @@ def vllm_sample_rollouts(
         topk=topk,
         need_topk=need_topk,
         device=device,
+        mask_seqs=mask_seqs if calc_tool else None,
     )
 
 
@@ -351,6 +474,10 @@ def _summarize_eval_metrics(
     for skill, vals in by_skill.items():
         if vals:
             metrics[f"eval_skill_{skill}"] = float(np.mean(vals))
+    calc_counts = [len(re.findall(r"<calc>.*?</calc>", t, re.DOTALL)) for t in texts]
+    if any(c > 0 for c in calc_counts):
+        metrics["eval_calc_call_rate"] = float(np.mean([1.0 if c > 0 else 0.0 for c in calc_counts]))
+        metrics["eval_avg_calc_calls"] = float(np.mean(calc_counts))
     return metrics
 
 
@@ -364,26 +491,41 @@ def _evaluate_val_buckets(
     max_new_tokens: int,
     stop_strings: tuple[str, ...] | list[str] | None = None,
     already_loaded_clean: bool = False,
+    calc_tool: bool = False,
+    max_tool_calls: int = 6,
 ) -> dict[str, float]:
     """Run deterministic greedy eval on independent val_problems to measure per-bucket accuracy."""
     if not already_loaded_clean:
         clean_weights = build_sampler_weights(trainer_model, vllm_dtype, fixed_noise=None, fp8_quant=False)
         load_weights_into_vllm(llm, clean_weights)
-    sp_kwargs: dict[str, Any] = {
-        "temperature": 0.0,
-        "max_tokens": max_new_tokens,
-    }
-    if stop_strings:
-        sp_kwargs["stop"] = list(stop_strings)
-        sp_kwargs["include_stop_str_in_output"] = True
-    sp = SamplingParams(**sp_kwargs)
-    prompt_id_lists = build_prompt_ids_list(val_problems, tokenizer)
-    outputs = llm.generate(
-        [{"prompt_token_ids": seq} for seq in prompt_id_lists],
-        sampling_params=sp,
-        use_tqdm=False,
-    )
-    texts = [tokenizer.decode(list(req.outputs[0].token_ids), skip_special_tokens=True) for req in outputs]
+    prompt_id_lists = build_prompt_ids_list(val_problems, tokenizer, calc_tool=calc_tool)
+    if calc_tool:
+        _, _, _, texts = _vllm_generate_with_calc(
+            llm=llm,
+            prompt_id_lists=prompt_id_lists,
+            tokenizer=tokenizer,
+            max_new_tokens=max_new_tokens,
+            temperature=0.0,
+            seed=None,
+            stop_strings=stop_strings,
+            logprobs_k=None,
+            max_tool_calls=max_tool_calls,
+        )
+    else:
+        sp_kwargs: dict[str, Any] = {
+            "temperature": 0.0,
+            "max_tokens": max_new_tokens,
+        }
+        if stop_strings:
+            sp_kwargs["stop"] = list(stop_strings)
+            sp_kwargs["include_stop_str_in_output"] = True
+        sp = SamplingParams(**sp_kwargs)
+        outputs = llm.generate(
+            [{"prompt_token_ids": seq} for seq in prompt_id_lists],
+            sampling_params=sp,
+            use_tqdm=False,
+        )
+        texts = [tokenizer.decode(list(req.outputs[0].token_ids), skip_special_tokens=True) for req in outputs]
     by_skill: dict[str, list[float]] = {s: [] for s in SKILL_STRATA}
     for prob, txt in zip(val_problems, texts):
         by_skill[classify_problem_skill(prob)].append(compute_reward(txt, prob))
@@ -404,6 +546,8 @@ def vllm_evaluate_policy(
     stop_strings: tuple[str, ...] | list[str] | None = None,
     metrics_out: dict[str, float] | None = None,
     alt_eval_problems: list[CountdownProblem] | None = None,
+    calc_tool: bool = False,
+    max_tool_calls: int = 6,
 ) -> float | tuple[float, dict[str, list[dict[str, object]]]]:
     """Evaluate clean trainer weights via vLLM and optionally collect 10 success + 10 failure samples."""
     clean_weights = build_sampler_weights(trainer_model, vllm_dtype, fixed_noise=None, fp8_quant=False)
@@ -424,13 +568,26 @@ def vllm_evaluate_policy(
     def _run_problems(probs: list[CountdownProblem]) -> tuple[list[float], list[str]]:
         if not probs:
             return [], []
-        prompt_id_lists = build_prompt_ids_list(probs, tokenizer)
-        outputs = llm.generate(
-            [{"prompt_token_ids": seq} for seq in prompt_id_lists],
-            sampling_params=sp,
-            use_tqdm=False,
-        )
-        texts = [tokenizer.decode(list(req.outputs[0].token_ids), skip_special_tokens=True) for req in outputs]
+        prompt_id_lists = build_prompt_ids_list(probs, tokenizer, calc_tool=calc_tool)
+        if calc_tool:
+            _, _, _, texts = _vllm_generate_with_calc(
+                llm=llm,
+                prompt_id_lists=prompt_id_lists,
+                tokenizer=tokenizer,
+                max_new_tokens=max_new_tokens,
+                temperature=1.0,
+                seed=9999,
+                stop_strings=stop_strings,
+                logprobs_k=None,
+                max_tool_calls=max_tool_calls,
+            )
+        else:
+            outputs = llm.generate(
+                [{"prompt_token_ids": seq} for seq in prompt_id_lists],
+                sampling_params=sp,
+                use_tqdm=False,
+            )
+            texts = [tokenizer.decode(list(req.outputs[0].token_ids), skip_special_tokens=True) for req in outputs]
         rewards = [compute_reward(txt, prob) for txt, prob in zip(texts, probs)]
         return rewards, texts
 
@@ -802,6 +959,7 @@ def _sample_rl_batch(
     use_fail_process = vcfg.reward_shaping in (
         "strict_fmt_overlong_fail_process",
         "strict_fmt_overlong_fail_process_faith",
+        "strict_fmt_fail_process_faith",
     )
     collected_raw_slices: list[tuple[dict[str, Any], int, int]] = []
     collected_raw: list[float] = []
@@ -835,6 +993,8 @@ def _sample_rl_batch(
             need_topk=spec_use_sc,
             stop_strings=stop_arg,
             defer_unpack=True,
+            calc_tool=vcfg.calc_tool,
+            max_tool_calls=vcfg.max_tool_calls,
         )
         tok_lens = raw_roll["tok_lens"]
         pairs = [
@@ -872,6 +1032,7 @@ def _sample_rl_batch(
                 topk=args.topk,
                 need_topk=spec_use_sc,
                 device=device,
+                mask_seqs=raw_roll.get("mask_seqs") if vcfg.calc_tool else None,
             )
             return unpacked, raw_list, shaped_list, init_raw_mean, 1
 
@@ -901,11 +1062,14 @@ def _sample_rl_batch(
         sel_pids: list[list[int]] = []
         sel_toks: list[list[int]] = []
         sel_lps: list[list[Any]] = []
+        sel_masks: list[list[bool]] = []
         sel_texts: list[str] = []
         for rr, s, e in collected_raw_slices:
             sel_pids.extend(rr["prompt_id_lists"][s:e])
             sel_toks.extend(rr["tok_seqs"][s:e])
             sel_lps.extend(rr["lp_seqs"][s:e])
+            if vcfg.calc_tool:
+                sel_masks.extend(rr["mask_seqs"][s:e])
             sel_texts.extend(rr["texts"][s:e])
         merged_roll = _unpack_vllm_outputs(
             prompt_id_lists=sel_pids,
@@ -916,6 +1080,7 @@ def _sample_rl_batch(
             topk=args.topk,
             need_topk=spec_use_sc,
             device=device,
+            mask_seqs=sel_masks if vcfg.calc_tool else None,
         )
         return merged_roll, collected_raw, collected_shaped, init_raw_mean, rounds_used
     assert fallback is not None
@@ -929,6 +1094,7 @@ def _sample_rl_batch(
         topk=args.topk,
         need_topk=spec_use_sc,
         device=device,
+        mask_seqs=fb_roll.get("mask_seqs") if vcfg.calc_tool else None,
     )
     return unpacked_fb, fb_raw, fb_shaped, init_raw_mean, rounds_used
 
@@ -1116,6 +1282,7 @@ def run_single_vllm_method(
                 step == 0
                 and init_eval is not None
                 and not vcfg.stop_strings
+                and not vcfg.calc_tool
                 and vcfg.sft_steps == 0
             )
             if can_reuse_init:
@@ -1140,6 +1307,8 @@ def run_single_vllm_method(
                     stop_strings=vcfg.stop_strings or None,
                     metrics_out=step_eval_metrics,
                     alt_eval_problems=alt_eval_problems,
+                    calc_tool=vcfg.calc_tool,
+                    max_tool_calls=vcfg.max_tool_calls,
                 )
                 if capture:
                     eval_reward, samp_buckets = res_eval  # type: ignore[misc]
@@ -1169,6 +1338,8 @@ def run_single_vllm_method(
                 max_new_tokens=args.max_new_tokens,
                 stop_strings=vcfg.stop_strings or None,
                 already_loaded_clean=clean_already_loaded,
+                calc_tool=vcfg.calc_tool,
+                max_tool_calls=vcfg.max_tool_calls,
             )
             new_w = curriculum.update(val_bucket_accs)
             trainer.train()
@@ -1445,6 +1616,7 @@ def run_single_vllm_method(
             args.max_new_tokens, return_samples=True, target_per_bucket=10,
             stop_strings=vcfg.stop_strings or None, metrics_out=final_metrics,
             alt_eval_problems=alt_eval_problems,
+            calc_tool=vcfg.calc_tool, max_tool_calls=vcfg.max_tool_calls,
         )
         if "eval_reward" in history[-1]:
             history[-1]["eval_pre_final_reward"] = history[-1]["eval_reward"]
@@ -1525,6 +1697,10 @@ METHOD_COLORS: dict[str, str] = {
     "exp10_r3b_fwdv3_sft65_adamw35_lr35": "#f97316",
     "exp11_b1_fail_process": "#38bdf8",
     "exp11_b1_fail_process_faith_b8": "#eab308",
+    "exp12_calc_tool_b1": "#818cf8",
+    "exp12_calc_tool_process": "#f43f5e",
+    "exp12_ctx1024_calc_tool_b1": "#6366f1",
+    "exp12_ctx1024_calc_tool_process": "#e11d48",
 }
 
 

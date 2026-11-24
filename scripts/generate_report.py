@@ -72,6 +72,40 @@ EXPERIMENTS = [
             "exp11_b1_fail_process_faith_b8",
         ],
     },
+    {
+        "id": "exp12",
+        "title": "实验十二 · 纯 RL（0 SFT）单步计算器工具 TIR（<calc>→<out>）± 状态覆盖/去重过程奖励对照",
+        "subtitle": (
+            "严格对齐 Exp9 B1 与 Exp11（0 SFT、100 RL 步、4×G16、256 题不可变均匀测试 / 128 题验证），"
+            "在推理中接入安全 AST 单步计算器工具（无循环、环境注入 <out> token 严格做 loss_mask=0 屏蔽），对比纯工具 TIR（Exp12-A）与叠加状态覆盖/去重过程奖励（Exp12-B）。"
+        ),
+        "json_path": ROOT_DIR / "experiments" / "exp12_calc_tool_rl" / "results.json",
+        "png_path": ROOT_DIR / "experiments" / "exp12_calc_tool_rl" / "plot.png",
+        "log_path": ROOT_DIR / "experiments" / "exp12_calc_tool_rl" / "train_b.log",
+        "script_name": "experiments/exp12_calc_tool_rl/run.py",
+        "bash_name": "experiments/exp12_calc_tool_rl/run.py",
+        "methods": [
+            "exp12_calc_tool_b1",
+            "exp12_calc_tool_process",
+        ],
+    },
+    {
+        "id": "exp12_ctx1024",
+        "title": "实验十二（1024 上下文重跑）· 纯 RL（0 SFT）单步计算器工具 TIR（ctx=1024, max_calls=12）± 过程奖励",
+        "subtitle": (
+            "针对 Exp12（512 token）中 70%–90% 失败样本因多轮工具调用被截断的瓶颈，将生成长度翻倍至 max_new_tokens=1024"
+            "（max_model_len=1536, max_tool_calls=12），其余全部超参与不可变 256 测试 / 128 验证基准严格对齐。"
+        ),
+        "json_path": ROOT_DIR / "experiments" / "exp12_ctx1024_calc_tool_rl" / "results.json",
+        "png_path": ROOT_DIR / "experiments" / "exp12_ctx1024_calc_tool_rl" / "plot.png",
+        "log_path": ROOT_DIR / "experiments" / "exp12_ctx1024_calc_tool_rl" / "train_b.log",
+        "script_name": "experiments/exp12_ctx1024_calc_tool_rl/run.py",
+        "bash_name": "experiments/exp12_ctx1024_calc_tool_rl/run.py",
+        "methods": [
+            "exp12_ctx1024_calc_tool_b1",
+            "exp12_ctx1024_calc_tool_process",
+        ],
+    },
 ]
 
 METHOD_ORDER = [
@@ -87,6 +121,10 @@ METHOD_ORDER = [
     "exp10_r3b_fwdv3_sft65_adamw35_lr35",
     "exp11_b1_fail_process",
     "exp11_b1_fail_process_faith_b8",
+    "exp12_calc_tool_b1",
+    "exp12_calc_tool_process",
+    "exp12_ctx1024_calc_tool_b1",
+    "exp12_ctx1024_calc_tool_process",
 ]
 
 METHOD_META = {
@@ -149,6 +187,26 @@ METHOD_META = {
         "label": "Exp11-B: B1 + 门控过程奖 + 算术忠实惩罚 (8×G16, 0 SFT)",
         "color": "#eab308",
         "badge": "纯RL忠实+8×G16",
+    },
+    "exp12_calc_tool_b1": {
+        "label": "Exp12-A: B1 + 单步计算器工具 TIR (4×G16, 0 SFT)",
+        "color": "#818cf8",
+        "badge": "纯RL计算器TIR",
+    },
+    "exp12_calc_tool_process": {
+        "label": "Exp12-B: B1 + 单步计算器 TIR + 状态覆盖/去重过程奖 (4×G16, 0 SFT)",
+        "color": "#f43f5e",
+        "badge": "计算器TIR+过程奖",
+    },
+    "exp12_ctx1024_calc_tool_b1": {
+        "label": "Exp12-1024-A: B1 + 单步计算器 TIR (ctx=1024, 4×G16, 0 SFT)",
+        "color": "#6366f1",
+        "badge": "TIR 1024ctx",
+    },
+    "exp12_ctx1024_calc_tool_process": {
+        "label": "Exp12-1024-B: B1 + 单步计算器 TIR + 过程奖 (ctx=1024, 4×G16, 0 SFT)",
+        "color": "#e11d48",
+        "badge": "TIR+过程奖 1024ctx",
     },
 }
 
@@ -388,6 +446,28 @@ def build_dynamic_findings(payloads: list[dict[str, Any]]) -> str:
             "<code>Exp11-A</code>（<code>4×G16</code>，仅加全组失败门控规则状态覆盖奖）在前期冷启动大幅提速（第 20 步 <strong>52.3%</strong> vs B1 22.3%，<code>+30.0 pp</code>；第 60 步 <strong>65.6%</strong> vs B1 56.6%），终评 <strong>66.02% (169/256)</strong>；"
             "<code>Exp11-B</code>（<code>8×G16</code> + 全组失败门控过程奖 + 成功轨迹算术忠实惩罚）直接打破纯 RL <code>66.8%</code> 天花板，终评飙至 <strong>76.56% (196/256，较 Exp9 B1 暴涨 +10.15 pp / 较 B0 +9.76 pp)</strong>！"
             "其中 <code>div_flat</code> 由 B1 的 <code>37.3%</code> 跃升至 <strong>78.4% (+41.1 pp)</strong>、<code>hard4</code> 均分达 <strong>75.0%</strong>、<code>strict_fmt</code> 达 <strong>82.0%</strong>，且成功样本算术幻觉率降至 <strong>0.00</strong>、失败样本算术错误率下降 <strong>64%</strong>（<code>1.10 → 0.40</code>）。</li>"
+        )
+
+    exp12_pay = next((p for p in payloads if p.get("id") == "exp12"), None)
+    if exp12_pay and exp12_pay.get("results"):
+        items.append(
+            "<li><strong>实验十二（纯 RL · 0 SFT 单步计算器工具 TIR ± 过程奖励，Colab A100-40GB）</strong>："
+            "修复 Qwen3 BPE 合并 <code>&lt;/calc&gt;&lt;</code> 导致工具不触发的 Bug 后，0 SFT 纯 RL 仅用 100 步即 <strong>100% 学会零语法错误调用 <code>&lt;calc&gt;→&lt;out&gt;</code></strong>（<code>ERR=0/10</code>，并能根据 <code>&lt;out&gt;</code> 实时纠错）。"
+            "严格 1-Factor 对照显示：叠加状态覆盖/去重过程奖与算术忠实惩罚的 <code>Exp12-B</code> 终评 <strong>62.50% (160/256)</strong>，稳定领先纯工具 TIR <code>Exp12-A</code>（<strong>57.42%</strong>，峰值 61.33%）<strong>+5.08 pp</strong>，"
+            "其中 <code>div_flat</code> 飙升至 <strong>62.7%</strong>（领先 Exp12-A <code>+21.5 pp</code>、领先同配置 Exp9 B1 <code>+25.4 pp</code>），<code>mul_flat</code> 达 <strong>70.6% (+17.7 pp)</strong>。"
+            "同时错题尸检揭示了 512 token 预算下 0-SFT 工具 RL 的瓶颈：失败样本平均调用/输出 <code>10.9–12.0</code> 次且伴随冗长英文反思，导致 <strong>70%–90% 失败样本在写出 <code>&lt;/answer&gt;</code> 前被 512 token 截断</strong>（<code>strict_fmt</code> 降至 <code>69%–70%</code> vs B1 的 <code>79%–82%</code>），印证了「单步计算器外包精确算术（手脚），但仍需搜索结构或更长上下文预算（大脑+空间）」的机制判断。</li>"
+        )
+
+    exp12_1024_pay = next((p for p in payloads if p.get("id") == "exp12_ctx1024"), None)
+    if exp12_1024_pay and exp12_1024_pay.get("results"):
+        items.append(
+            "<li><strong>实验十二 · 1024 上下文 + 零长度惩罚重跑（纯 RL 0 SFT 历史性突破 83.59%！已合入 <code>develop</code>）</strong>："
+            "按错题尸检将生成上限翻倍至 <code>max_new_tokens=1024</code>（<code>max_tool_calls=12</code>）并<strong>彻底去掉超长长度惩罚</strong>后，双臂在 Colab <code>G4</code> 上均发生相变、全线击穿 <code>80%+</code>："
+            "<code>Exp12-1024-A</code>（纯计算器 TIR，<code>4×G16</code>）全程单调爬坡（<code>13.3% → 65.2% → 69.9% → 77.3% → 81.2% → 83.59%</code>），终评 <strong>83.59% (214/256)</strong>，"
+            "较 512ctx <code>Exp12-A</code>（<code>57.42%</code>）暴涨 <strong>+26.17 pp</strong>、较 Exp9 B1（<code>66.41%</code>）暴涨 <strong>+17.18 pp</strong>、仅用一半批量即超越 <code>Exp11-B</code>（<code>76.56%</code>）<strong>+7.03 pp</strong>！"
+            "其中 <code>addsub=96.2% / mul_parens=92.2% / div_parens=80.4%</code>，<code>strict_fmt</code> 由 <code>70.3%</code> 跃升至 <strong>87.5%</strong>；"
+            "<code>Exp12-1024-B</code>（TIR + 过程奖，<code>4×G16</code>）终评 <strong>81.64% (209/256，+19.14 pp vs 512ctx)</strong>，且<strong>难 4 桶均分高达 81.9%</strong>（<code>div_flat=88.2% / mul_flat=86.3% / mul_parens=82.4%</code>，反超 12-1024-A 的 <code>80.4%</code>）。"
+            "这直接印证：放开上下文空间并取消长度惩罚后，0.6B 小模型在纯 RL（0 SFT）下可稳定完成 <code>6.5–9.0</code> 轮工具试探与即时纠错，将纯 RL 天花板推升至 <strong>83.59%</strong> 新纪录！</li>"
         )
 
     return f"""
@@ -654,6 +734,8 @@ def build_html(payloads: list[dict[str, Any]]) -> str:
                     "exp9_b1_smooth_err_uniform_sc_pp",
                     "exp10_r3b_fwdv3_sft65_adamw35_lr35",
                     "exp11_b1_fail_process_faith_b8",
+                    "exp12_ctx1024_calc_tool_b1",
+                    "exp12_ctx1024_calc_tool_process",
                 )
                 else ""
             )
@@ -906,6 +988,78 @@ def build_html(payloads: list[dict[str, Any]]) -> str:
                 纯规则 Python AST 验证器（零 LLM 裁判开销）完全可以指导纯 RL 突破 66.8% 纯文本瓶颈：<strong>① 全组失败门控状态覆盖奖</strong>将冷启动速度提升 3 倍（第 20 步 22.3% → 52.3%）；<strong>② 对成功轨迹同样施加算术忠实度惩罚 + 8×G16</strong>把全程约束延续到 100 步，将 0 SFT 纯 RL 推上 <strong>76.56%（196/256）</strong> 新纪录。残余错题剖析显示模型仍会在无工具条件下消耗大量 token 心算小数和重复试错（<code>dup=4.10</code>），自然引出下一轮 <strong>Exp12（单步计算器工具 TIR）</strong>！
               </div>
               <h3 class="sub-heading">Exp11 256 题均匀测试集实测汇总</h3>
+            """
+        elif eid == "exp12":
+            feature_matrix_html = """
+              <div class="sub-section">
+                <h3 class="sub-heading">Exp12 实验设计（纯 RL · 0 SFT 单步计算器工具 TIR ± 状态覆盖/去重过程奖励，Colab A100-40GB）</h3>
+                <div class="table-wrap"><table class="design-table">
+                  <thead>
+                    <tr>
+                      <th>实验臂</th>
+                      <th>分支与运行环境</th>
+                      <th>核心变化（固定 0 SFT / 100 RL 步 / 4×G16 / Exp9 不可变 256 测试集）</th>
+                      <th>256 题实测结论</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Exp12-A</strong></td>
+                      <td><code>exp/exp12-calc-tool-rl</code><br/>Colab A100-40GB</td>
+                      <td>在 Exp9 B1 基础上接入安全 AST 单步计算器工具（<code>&lt;calc&gt;expr&lt;/calc&gt; → &lt;out&gt;val&lt;/out&gt;</code>，禁止循环，单题最多 6 次环境调用，对 <code>&lt;out&gt;</code> token 严格做 <code>loss_mask=0</code> 屏蔽；已修复 Qwen3 BPE <code>&lt;/calc&gt;&lt;</code> 合并停词 Bug）</td>
+                      <td>零 SFT 从零学会 100% 合法调用计算器（终评样本 <code>&lt;out&gt;=10/10, ERR=0/10</code>）；第 20 步 <strong>39.1%</strong>（+16.8 pp vs B1）、第 80 步峰值 <strong>61.33%</strong>、终评 <strong>57.42% (147/256)</strong>，<code>div_flat=41.2%</code>、<code>strict_fmt=70.3%</code>。</td>
+                    </tr>
+                    <tr class="highlight-row">
+                      <td><strong>Exp12-B</strong></td>
+                      <td><code>exp/exp12-calc-tool-rl</code><br/>Colab A100-40GB</td>
+                      <td>严格 1-Factor 升级：在 <code>Exp12-A</code> 基础上叠加<strong>全组失败门控的状态覆盖/去重过程奖励 + 成功轨迹算术忠实惩罚</strong>（自动解析 <code>&lt;calc&gt;...&lt;/calc&gt;&lt;out&gt;...&lt;/out&gt;</code> 与草稿等式，抑制重复调用与算错蒙对）</td>
+                      <td><strong>全面击败纯工具 TIR（+5.08 pp）</strong>：第 20 步 <strong>48.05%</strong>（+8.9 pp vs 12-A / +25.8 pp vs B1）、第 60 步 <strong>61.72%</strong>、终评 <strong>62.50% (160/256)</strong>！<code>div_flat</code> 跃升至 <strong>62.7%</strong>（+21.5 pp vs 12-A / <strong>+25.4 pp vs B1</strong>），<code>mul_flat</code> 达 <strong>70.6% (+17.7 pp)</strong>，且成功样本平均工具调用次数更少（<code>3.6–4.3</code> vs <code>4.1–5.3</code>）。</td>
+                    </tr>
+                  </tbody>
+                </table></div>
+              </div>
+              <div class="conclusion-callout">
+                <strong>Exp12 核心洞察与错题尸检：</strong>
+                ① <strong>工具涌现完全成立</strong>：修复 Qwen3 BPE <code>&lt;/calc&gt;&lt;</code> 合并停词 Bug 后，0.6B 小模型在 0 SFT 纯 RL 下 100% 学会零报错调用计算器并根据 <code>&lt;out&gt;</code> 实时纠错，且 <code>Exp12-B</code> 验证了状态覆盖/去重过程奖在工具 RL 中同样有效（<strong>+5.08 pp</strong> 总分、<strong>+21.5 pp</strong> <code>div_flat</code>）。<br/>
+                ② <strong>为何 512 token 预算下终评（62.5%）仍低于无工具 Exp9 B1（66.4%）与 Exp11-B（76.6%）？</strong> 尸检显示：失败样本平均包含 <code>10.9–12.0</code> 个工具交互片段加冗长英文反思，<strong>70%–90% 的失败样本在耗尽 512 token 前都来不及输出 <code>&lt;/answer&gt;</code></strong>（<code>strict_fmt</code> 由 B1/Exp11 的 <code>79%–82%</code> 跌至 <code>69%–70%</code>），且偶发重复试探等价表达式。这直接证实：<strong>单步计算器外包的是精确算术（手脚），但若要在严格 512 token 预算内冲破高分，仍需更简洁的系统搜索骨架（如 Forward-v3）或更大的上下文预算（1024–2048 tokens）。</strong>
+              </div>
+              <h3 class="sub-heading">Exp12 256 题均匀测试集实测汇总</h3>
+            """
+        elif eid == "exp12_ctx1024":
+            feature_matrix_html = """
+              <div class="sub-section">
+                <h3 class="sub-heading">Exp12-1024 实验设计（ctx=1024 + 零长度惩罚 vs Exp12-512，Colab G4）</h3>
+                <div class="table-wrap"><table class="design-table">
+                  <thead>
+                    <tr>
+                      <th>实验臂</th>
+                      <th>分支与运行环境</th>
+                      <th>核心变化（严格 0 SFT / 100 RL 步 / 4×G16 / Exp9 不可变 256 测试集）</th>
+                      <th>256 题实测结论</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="highlight-row">
+                      <td><strong>Exp12-1024-A</strong></td>
+                      <td><code>exp/exp12-ctx1024-calc-tool-rl</code>（<strong>已合入 develop</strong>）<br/>Colab G4</td>
+                      <td>在 <code>Exp12-A</code> 基础上仅改两项：① 生成预算 <code>512 → 1024</code>（<code>max_model_len=1536, max_tool_calls=12</code>）；② <strong>彻底移除超长长度惩罚</strong>（<code>strict_fmt</code>，保留单 <code>&lt;answer&gt;</code> 校验，零长度扣分）</td>
+                      <td><strong>纯 RL（0 SFT）全新最高纪录：83.59% (214/256)！</strong>全程单调上升（<code>13.3→65.2→69.9→77.3→81.2→83.59%</code>），较 512ctx <code>Exp12-A</code>（<code>57.42%</code>）暴涨 <strong>+26.17 pp</strong>，较 <code>Exp11-B</code>（<code>8×G16, 76.56%</code>）再涨 <strong>+7.03 pp</strong>！<code>addsub=96.2% / mul_parens=92.2% / div_parens=80.4%</code>，<code>strict_fmt=87.5% (+17.2 pp)</code>。</td>
+                    </tr>
+                    <tr class="highlight-row">
+                      <td><strong>Exp12-1024-B</strong></td>
+                      <td><code>exp/exp12-ctx1024-calc-tool-rl</code>（<strong>已合入 develop</strong>）<br/>Colab G4</td>
+                      <td>在 <code>Exp12-B</code> 基础上同样升级 <code>ctx=1024, max_tool_calls=12</code> + <strong>零长度惩罚</strong>（新增 <code>strict_fmt_fail_process_faith</code>：保留门控过程奖与算术忠实惩罚，零长度扣分）</td>
+                      <td><strong>81.64% (209/256，+19.14 pp vs 512ctx)</strong>，其中<strong>难 4 桶均分高达 81.9%</strong>（<code>div_flat=88.2% / mul_flat=86.3% / mul_parens=82.4% / div_parens=70.6%</code>，反超 12-1024-A 的 <code>80.4%</code>！），成功样本工具调用更高效（<code>7.0–7.1</code> vs <code>6.5–9.0</code> 次），<code>strict_fmt=85.9% (+16.8 pp)</code>。</td>
+                    </tr>
+                  </tbody>
+                </table></div>
+              </div>
+              <div class="conclusion-callout">
+                <strong>Exp12-1024 核心洞察（512ctx + 长度惩罚 → 1024ctx + 零长度惩罚的相变机制）：</strong>
+                ① <strong>解除长度枷锁释放 +19~26 pp 工具红利</strong>：512ctx 下多轮 <code>&lt;calc&gt;→&lt;out&gt;</code> 因长度截断与超长惩罚被压制在 <code>57.4%–62.5%</code>；放开至 <code>1024 tokens</code> 并去掉长度惩罚后，<code>strict_fmt</code> 由 <code>69%–70%</code> 飙升至 <strong>85.9%–87.5%</strong>，成功样本稳定利用 <code>6.5–9.0</code> 次零报错计算器调用完成自主探索与纠错，仅用 <code>4×G16 · 100 步 · 0 SFT</code> 就将纯 RL 成绩推至 <strong>83.59% (214/256)</strong>！<br/>
+                ② <strong>双臂互补特征</strong>：<code>Exp12-1024-A</code> 综合与括号题最高（<code>83.59%</code>, <code>mul_parens=92.2%</code>, <code>div_parens=80.4%</code>），<code>Exp12-1024-B</code> 难 4 桶均分与单步乘除最高（<code>hard4=81.9%</code>, <code>div_flat=88.2%</code>, <code>mul_flat=86.3%</code>），共同验证了「长上下文 + 零长度惩罚 + 外部计算器 TIR」是纯 RL 突破 80%+ 的核心杠杆！
+              </div>
+              <h3 class="sub-heading">Exp12-1024 256 题均匀测试集实测汇总</h3>
             """
 
         table_html = (
