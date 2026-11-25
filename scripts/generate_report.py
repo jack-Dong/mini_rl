@@ -157,6 +157,23 @@ EXPERIMENTS = [
             "exp15_4x32_500s",
         ],
     },
+    {
+        "id": "exp16",
+        "title": "实验十六 · 10 条人类金标轨迹杠杆实验：多轮校验反馈 ICL 自举 + 轻 SFT + 去 Hint 蒸馏 RL（模式 A vs 模式 B）",
+        "subtitle": (
+            "仅用 10 条零泄漏人工高质量思维轨迹（覆盖逆推、*1 恒等性、(a/b)*c 分数中间值、c/(a-b) 括号除法），通过 3-shot 多轮零泄漏校验反馈自举（命中率 79.7%, 204/256, avg_calc=1.72）"
+            "+ 20 步极轻 SFT + 100 步去 Hint 蒸馏 RL + 效率分级奖，对照模式 A（蒸馏最终正确轮）与模式 B（缝合首轮失败+校验+换枝合成单轮自纠错），验证小模型能否真正学会并保留人类逆推策略。"
+        ),
+        "json_path": ROOT_DIR / "experiments" / "exp16_10gold_icl_hint_rl" / "results.json",
+        "png_path": ROOT_DIR / "experiments" / "exp16_10gold_icl_hint_rl" / "plot_mode_b.png",
+        "log_path": ROOT_DIR / "experiments" / "exp16_10gold_icl_hint_rl" / "train_mode_b.log",
+        "script_name": "experiments/exp16_10gold_icl_hint_rl/run.py",
+        "bash_name": "experiments/exp16_10gold_icl_hint_rl/run.py",
+        "methods": [
+            "exp16_mt_verifier_mode_a",
+            "exp16_mt_verifier_mode_b",
+        ],
+    },
 ]
 
 METHOD_ORDER = [
@@ -181,6 +198,8 @@ METHOD_ORDER = [
     "exp14_tir_calls32_feedback_duppen",
     "exp15_8x16_500s",
     "exp15_4x32_500s",
+    "exp16_mt_verifier_mode_a",
+    "exp16_mt_verifier_mode_b",
 ]
 
 METHOD_META = {
@@ -288,6 +307,16 @@ METHOD_META = {
         "label": "Exp15-B: 4×G32 (500步, Exp14配方 + lr_min=0.05, 0 SFT)",
         "color": "#f59e0b",
         "badge": "500步 4×G32 · 96.1%峰",
+    },
+    "exp16_mt_verifier_mode_a": {
+        "label": "Exp16-ModeA: 10金标 多轮校验自举 [蒸馏最终解] + Hint-RL (100步)",
+        "color": "#8b5cf6",
+        "badge": "10金标·模式A (2.5 calls)",
+    },
+    "exp16_mt_verifier_mode_b": {
+        "label": "Exp16-ModeB: 10金标 多轮校验自举 [合成单轮自纠错] + Hint-RL (100步)",
+        "color": "#ec4899",
+        "badge": "10金标·模式B (82.8%峰)",
     },
 }
 
@@ -580,6 +609,16 @@ def build_dynamic_findings(payloads: list[dict[str, Any]]) -> str:
             "① <strong><code>Exp15-A (8×G16)</code> 创纯 RL 终评新纪录 96.09% (246/256)</strong>：末步权重同步后 <code>hard4=95.10%</code>、<code>strict_fmt=96.9%</code>，其中 <code>addsub=100.0% (52/52)</code> 与 <code>div_flat=100.0% (51/51)</code> <strong>双双满分</strong>、<code>mul_flat=96.1%</code>、<code>mul_parens=96.1%</code>、<code>div_parens=88.2%</code>，成功样本 <code>avg_dup=0.00 (0/10)</code>、<code>fake_out=0/10</code>；"
             "② <strong><code>Exp15-B (4×G32)</code> 两度触顶 96.09% (<code>s375</code> &amp; <code>s475</code>) 且中后期方差减半</strong>：<code>s350–s500</code> 末段 7 次评测均值高达 <strong>94.75% ± 1.03%</strong>（对比 <code>8×G16</code> 的 <code>93.92% ± 2.03%</code>，标准差收窄 <strong>2.0×</strong>、均值高 <strong>+0.83 pp</strong>），终评 <code>pre_final=94.92%</code> / 同步后 <strong>93.36% (239/256)</strong>（<code>addsub=100.0%</code>、<code>mul_parens=98.0%</code>、<code>div_parens=92.2%</code>），且成功推理更精炼（<code>avg_calc=5.2 vs 9.4</code>、<code>last20 mean_len=360.0 vs 414.3</code>）；"
             "③ <strong>选型结论</strong>：<code>8×G16</code> 具备更宽的跨题型梯度覆盖与更高终评上限（<code>96.09%</code> 终评），<code>4×G32</code> 则在进入高解题率区后凭更大组内基线提供更低方差（<code>±1.03%</code>）与更短推理链（<code>-13%</code> tokens），两者共同证明纯 RL + 计算器 TIR + <code>(dup)</code> 惩罚在 0.6B 小模型上已可自主涌现 <code>96%+</code> 精确搜索能力。</li>"
+        )
+
+    exp16_pay = next((p for p in payloads if p.get("id") == "exp16"), None)
+    if exp16_pay and exp16_pay.get("results"):
+        items.append(
+            "<li><strong>实验十六（10 条人类金标轨迹杠杆验证：多轮校验反馈自举 + 轻 SFT + 去 Hint 蒸馏 RL，模式 A vs 模式 B）</strong>："
+            "仅用 <strong>10 条零泄漏人类高质量轨迹</strong>，在未改动基座权重（裸测 <code>12.5%</code>）下经 3-shot 多轮零泄漏校验自举即以 <strong>79.7% (204/256, avg_calc=1.72, 0 dup)</strong> 扩增出高质量轨迹池，随后仅 <strong>20 步轻 SFT</strong> 就将裸测拉升至 <strong>42.2%–45.3% (+30~33 pp)</strong>："
+            "① <strong>模式 B（合成单轮自纠错）全面胜出模式 A（蒸馏最终解）</strong>：终评 <strong>81.64% (209/256, pre_final=82.81% / 212/256)</strong> 对比模式 A <code>78.52% (201/256)</code>（<strong>+3.12 pp</strong>），四难桶均分 <strong>80.39% vs 76.47% (+3.92 pp)</strong>（<code>mul_parens 88.2% vs 80.4%</code>、<code>div_flat 82.4% vs 78.4%</code>）；"
+            "② <strong>真正学会并留存人类逆推思维（未被 RL 洗回暴力试错）</strong>：到第 100 步终评时，双臂仍有 <strong>40%–50%</strong> 成功轨迹显式运用整除逆推（如 <code>84/14=6 → Need 3 and 18 to make 6 → (18/3)*14=84</code>）、<code>*1</code> 恒等性、<code>(a/b)*c</code> 分数中间值，成功样本平均工具调用从 Exp15 的 <code>9.4</code> 次暴降至 <strong>2.5 次（模式 A）/ 4.8 次（模式 B）</strong>；"
+            "③ <strong>机制洞察</strong>：模式 A 极度精炼但遇难题过早放弃（失败题均仅试 <code>9.8</code> 次），模式 B 通过缝合「首轮失败+校验+换枝」赋予了更强的单轮内回溯韧性（失败题试探 <code>16.7</code> 次），兼顾了人类思维与兜底覆盖。</li>"
         )
 
     return f"""

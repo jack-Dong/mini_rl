@@ -103,6 +103,19 @@ class VariantConfig:
     calc_tool: bool = False  # Enable single-step <calc>expr</calc> -> <out>val</out> TIR tool
     max_tool_calls: int = 6  # Max calculator tool invocations per rollout
     calc_feedback: bool = False  # Append (dup) / (missing numbers) hints to <out> without leaking solution
+    # Exp16: 10-Gold-Seed ICL Bootstrapping + Light SFT + Context-Distilled Hint-RL
+    gold_icl_bootstrap: bool = False
+    gold_bootstrap_prompts: int = 256
+    gold_bootstrap_group: int = 8
+    gold_bootstrap_max_calls: int = 6
+    gold_sft_steps: int = 20
+    gold_sft_lr: float = 1.5e-5
+    hint_rl_enabled: bool = False
+    hint_rl_group_size: int = 8
+    hint_nll_coef: float = 0.0
+    hint_nll_batch_size: int = 2
+    gold_mt_turns: int = 1
+    gold_distill_mode: str = "final_turn"  # "final_turn" (Mode A) | "stitch_self_correct" (Mode B)
 from src.engine import (
     build_prompt_ids_list,
     make_fixed_noise,
@@ -976,6 +989,7 @@ def _sample_rl_batch(
     curriculum: GradientBucketCurriculum | None = None,
     skill_pools: dict[str, list[CountdownProblem]] | None = None,
     curr_rng: random.Random | None = None,
+    all_fail_probs_out: list[CountdownProblem] | None = None,
 ) -> tuple[dict[str, Any], list[float], list[float], float, int]:
     """Sample one RL batch, optionally resampling via DAPO dynamic sampling for non-zero variance."""
     pad_id = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id
@@ -990,6 +1004,7 @@ def _sample_rl_batch(
         "strict_fmt_overlong_fail_process_faith",
         "strict_fmt_fail_process_faith",
         "strict_fmt_fail_process_faith_duppen",
+        "strict_fmt_fail_process_faith_duppen_eff",
     )
     collected_raw_slices: list[tuple[dict[str, Any], int, int]] = []
     collected_raw: list[float] = []
@@ -1047,10 +1062,15 @@ def _sample_rl_batch(
                 s = g_idx * eff_group_size
                 e = s + eff_group_size
                 if max(raw_list[s:e]) <= 0.5:
+                    if all_fail_probs_out is not None and rnd == 0:
+                        all_fail_probs_out.append(batch_probs[g_idx])
                     for idx in range(s, e):
                         pstats = evaluate_countdown_process_trace(raw_roll["texts"][idx], grouped_probs[idx])
                         pscore = float(pstats["process_score"])
-                        if vcfg.reward_shaping == "strict_fmt_fail_process_faith_duppen":
+                        if vcfg.reward_shaping in (
+                            "strict_fmt_fail_process_faith_duppen",
+                            "strict_fmt_fail_process_faith_duppen_eff",
+                        ):
                             n_dup = raw_roll["texts"][idx].count("(dup)</out>")
                             pscore = max(0.0, pscore - 0.03 * float(min(n_dup, 5)))
                         shaped_list[idx] = pscore
@@ -1179,6 +1199,41 @@ def run_single_vllm_method(
         (tuple(sorted(p.numbers)), p.target)
         for p in (eval_problems + eval_extra_problems + (alt_eval_problems or []) + (val_problems or []))
     }
+    hint_anchor_buffer: list[tuple[list[int], list[bool]]] = []
+    hint_distill_buffer: list[tuple[list[int], list[bool]]] = []
+    hint_rng = random.Random(args.seed + 1699)
+    if vcfg.gold_icl_bootstrap:
+        from src.gold_hint_rl import build_gold_seed_sft_records, run_icl_bootstrap_and_light_sft
+
+        if resume_training and training_state_path is not None and training_state_path.exists():
+            hint_anchor_buffer = build_gold_seed_sft_records(tokenizer)
+        else:
+            hint_anchor_buffer, _gold_stats = run_icl_bootstrap_and_light_sft(
+                trainer=trainer,
+                llm=llm,
+                vllm_dtype=vllm_dtype,
+                tokenizer=tokenizer,
+                train_problems=train_problems,
+                exclude_sigs=eval_sigs,
+                device=device,
+                load_weights_fn=load_weights_into_vllm,
+                vllm_generate_calc_fn=_vllm_generate_with_calc,
+                bootstrap_prompts=vcfg.gold_bootstrap_prompts,
+                bootstrap_group=vcfg.gold_bootstrap_group,
+                bootstrap_max_calls=vcfg.gold_bootstrap_max_calls,
+                sft_steps=vcfg.gold_sft_steps,
+                sft_batch_size=vcfg.sft_batch_size,
+                sft_micro_batch_size=vcfg.sft_micro_batch_size,
+                sft_lr=vcfg.gold_sft_lr,
+                max_new_tokens=min(512, args.max_new_tokens),
+                max_grad_norm=args.max_grad_norm,
+                seed=args.seed,
+                log_prefix=log_prefix,
+                label=vcfg.label,
+                mt_turns=vcfg.gold_mt_turns,
+                distill_mode=vcfg.gold_distill_mode,
+            )
+
     if vcfg.sft_steps > 0:
         _run_sft_warmstart(
             trainer=trainer,
@@ -1204,7 +1259,11 @@ def run_single_vllm_method(
             dtype=torch.bfloat16,
             attn_implementation=attn_impl,
         ).to(device)
-        ref_src = trainer.state_dict() if (vcfg.sft_steps > 0 and vcfg.sft_anchor_ref) else base_state
+        ref_src = (
+            trainer.state_dict()
+            if ((vcfg.sft_steps > 0 or vcfg.gold_icl_bootstrap) and vcfg.sft_anchor_ref)
+            else base_state
+        )
         ref_model.load_state_dict({k: v.detach().to(torch.bfloat16) for k, v in ref_src.items()})
         ref_model.eval()
         for p in ref_model.parameters():
@@ -1319,6 +1378,7 @@ def run_single_vllm_method(
                 and not vcfg.stop_strings
                 and not vcfg.calc_tool
                 and vcfg.sft_steps == 0
+                and not vcfg.gold_icl_bootstrap
             )
             if can_reuse_init:
                 assert init_eval is not None
@@ -1407,6 +1467,7 @@ def run_single_vllm_method(
             load_weights_into_vllm(llm, cached_sampler_weights)
             vllm_has_sampler_weights = True
 
+        step_failed_probs: list[CountdownProblem] = []
         roll, _raw_list, shaped_list, init_raw_mean, dyn_rounds = _sample_rl_batch(
             llm=llm,
             tokenizer=tokenizer,
@@ -1421,7 +1482,27 @@ def run_single_vllm_method(
             curriculum=curriculum,
             skill_pools=skill_pools,
             curr_rng=curr_rng,
+            all_fail_probs_out=step_failed_probs if vcfg.hint_rl_enabled else None,
         )
+        if vcfg.hint_rl_enabled and step_failed_probs:
+            from src.gold_hint_rl import hint_explore_failed_problems
+
+            newly_found = hint_explore_failed_problems(
+                llm=llm,
+                failed_problems=step_failed_probs[:2],
+                tokenizer=tokenizer,
+                vllm_generate_calc_fn=_vllm_generate_with_calc,
+                hint_group_size=vcfg.hint_rl_group_size,
+                max_new_tokens=args.max_new_tokens,
+                max_tool_calls=min(16, vcfg.max_tool_calls),
+                seed=args.seed + step * 97 + 5555,
+                mt_turns=vcfg.gold_mt_turns,
+                distill_mode=vcfg.gold_distill_mode,
+            )
+            if newly_found:
+                hint_distill_buffer.extend(newly_found)
+                if len(hint_distill_buffer) > 128:
+                    hint_distill_buffer = hint_distill_buffer[-128:]
         shaped_rewards = torch.tensor(shaped_list, dtype=torch.float32, device=device)
         method_reward_mode = vcfg.reward_mode_override or spec.reward_mode_override or args.reward_mode
         advantages = compute_advantages(shaped_rewards, eff_group_size, method_reward_mode).unsqueeze(-1)
@@ -1529,6 +1610,24 @@ def run_single_vllm_method(
                     total_masked_val += float((mb_masked & mb_bool).sum().item())
                     max_ratio_val = max(max_ratio_val, mb_max_r)
                 del out, gen_logits, train_logp, mb_loss, mb_masked, scaled_loss, mb_train_tok_logp, mb_kl, mb_ratios
+
+            if vcfg.hint_nll_coef > 0.0 and (hint_anchor_buffer or hint_distill_buffer):
+                from src.gold_hint_rl import compute_anchor_nll_loss
+
+                pad_id_nll = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id
+                nll_batch: list[tuple[list[int], list[bool]]] = []
+                if hint_distill_buffer:
+                    nll_batch.append(hint_rng.choice(hint_distill_buffer))
+                if hint_anchor_buffer:
+                    while len(nll_batch) < max(1, vcfg.hint_nll_batch_size):
+                        nll_batch.append(hint_rng.choice(hint_anchor_buffer))
+                elif hint_distill_buffer:
+                    while len(nll_batch) < max(1, vcfg.hint_nll_batch_size):
+                        nll_batch.append(hint_rng.choice(hint_distill_buffer))
+                anchor_nll = compute_anchor_nll_loss(trainer, nll_batch, pad_id_nll, device)
+                (vcfg.hint_nll_coef * anchor_nll).backward()
+                total_loss_val += float((vcfg.hint_nll_coef * anchor_nll).item())
+                del anchor_nll
 
             grad_norm = float(
                 torch.nn.utils.clip_grad_norm_(trainer.parameters(), max_norm=args.max_grad_norm).item()
