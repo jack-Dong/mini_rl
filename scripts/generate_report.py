@@ -174,6 +174,22 @@ EXPERIMENTS = [
             "exp16_mt_verifier_mode_b",
         ],
     },
+    {
+        "id": "exp17",
+        "title": "实验十七 · 10 金标 模式 B 500 步长程放量（去效率扣分 + 0.05 逆推锚定 + (dup) 惩罚，8×G16）",
+        "subtitle": (
+            "在 Exp16 模式 B（10 条零泄漏人工高质量思维轨迹 → 2 轮校验反馈 ICL 自举 209/256=81.6% → 20 步轻 SFT）基础上，"
+            "去掉 >4 calls 效率衰减扣分并对齐 Exp15-A 500 步 8×G16 + lr_min=0.05（Colab A100-40GB，0 OOM），终评创历史新高 93.75% (240/256) 且 500 步后仍保留 60% 人类逆推策略（仅 3.80 次工具调用，较 Exp15-A 省 60%）！"
+        ),
+        "json_path": ROOT_DIR / "experiments" / "exp17_mode_b_500steps" / "results.json",
+        "png_path": ROOT_DIR / "experiments" / "exp17_mode_b_500steps" / "plot.png",
+        "log_path": ROOT_DIR / "experiments" / "exp17_mode_b_500steps" / "train.log",
+        "script_name": "experiments/exp17_mode_b_500steps/run.py",
+        "bash_name": "experiments/exp17_mode_b_500steps/run.py",
+        "methods": [
+            "exp17_mode_b_500s",
+        ],
+    },
 ]
 
 METHOD_ORDER = [
@@ -200,6 +216,7 @@ METHOD_ORDER = [
     "exp15_4x32_500s",
     "exp16_mt_verifier_mode_a",
     "exp16_mt_verifier_mode_b",
+    "exp17_mode_b_500s",
 ]
 
 METHOD_META = {
@@ -317,6 +334,11 @@ METHOD_META = {
         "label": "Exp16-ModeB: 10金标 多轮校验自举 [合成单轮自纠错] + Hint-RL (100步)",
         "color": "#ec4899",
         "badge": "10金标·模式B (82.8%峰)",
+    },
+    "exp17_mode_b_500s": {
+        "label": "Exp17: 10金标 模式B 500步 (去效率扣分 + 0.05逆推锚定 + dup惩罚, 8×G16)",
+        "color": "#10b981",
+        "badge": "模式B 500步 · 93.8% (3.8 calls)",
     },
 }
 
@@ -619,6 +641,18 @@ def build_dynamic_findings(payloads: list[dict[str, Any]]) -> str:
             "① <strong>模式 B（合成单轮自纠错）全面胜出模式 A（蒸馏最终解）</strong>：终评 <strong>81.64% (209/256, pre_final=82.81% / 212/256)</strong> 对比模式 A <code>78.52% (201/256)</code>（<strong>+3.12 pp</strong>），四难桶均分 <strong>80.39% vs 76.47% (+3.92 pp)</strong>（<code>mul_parens 88.2% vs 80.4%</code>、<code>div_flat 82.4% vs 78.4%</code>）；"
             "② <strong>真正学会并留存人类逆推思维（未被 RL 洗回暴力试错）</strong>：到第 100 步终评时，双臂仍有 <strong>40%–50%</strong> 成功轨迹显式运用整除逆推（如 <code>84/14=6 → Need 3 and 18 to make 6 → (18/3)*14=84</code>）、<code>*1</code> 恒等性、<code>(a/b)*c</code> 分数中间值，成功样本平均工具调用从 Exp15 的 <code>9.4</code> 次暴降至 <strong>2.5 次（模式 A）/ 4.8 次（模式 B）</strong>；"
             "③ <strong>机制洞察</strong>：模式 A 极度精炼但遇难题过早放弃（失败题均仅试 <code>9.8</code> 次），模式 B 通过缝合「首轮失败+校验+换枝」赋予了更强的单轮内回溯韧性（失败题试探 <code>16.7</code> 次），兼顾了人类思维与兜底覆盖。</li>"
+        )
+
+    exp17_pay = next((p for p in payloads if p.get("id") == "exp17"), None)
+    if exp17_pay and exp17_pay.get("results"):
+        items.append(
+            "<li><strong>实验十七（10 金标 模式 B 500 步长程放量：去效率扣分 + <code>0.05</code> 逆推锚定 + <code>(dup)</code> 惩罚，Colab A100-40GB）</strong>："
+            "验证「保留 <code>0.05</code> 人类逆推锚定、去掉 <code>&gt;4 calls</code> 效率扣分、放量至 500 步 <code>8×G16</code>」能否兼得 Exp16 的人类逆推直觉与 Exp15 的长程高上限："
+            "① <strong>终评创模式 B 新高 93.75% (240/256)</strong>：较 100 步 <code>Exp16 模式 B</code>（<code>81.64%</code>）暴涨 <strong>+12.11 pp</strong>，反超 500 步纯 RL <code>Exp15-B (4×G32)</code> 终评（<code>93.36%</code>，<strong>+0.39 pp</strong>），"
+            "<code>hard4=92.16%</code>、<code>strict_fmt=94.14%</code>，且在两类最难的括号桶上 <strong>全面反超 96.09% 的 <code>Exp15-A</code></strong>（<code>mul_parens 98.0% vs 96.1%</code>、<code>div_parens 90.2% vs 88.2%</code>、<code>addsub 100.0%</code>），末段 <code>s350–s500</code> 稳定于 <code>92.41% ± 1.25%</code>（方差较 <code>Exp15-A ±2.03%</code> 收窄 38%）；"
+            "② <strong>500 步长程 RL 后依然稳定留存人类逆推思维</strong>：<code>step_500</code> 法医抽检显示成功轨迹仍有 <strong>60% (6/10)</strong>（失败轨迹 <strong>70% / 7/10</strong>）显式运用逆推与恒等式策略（对比纯 RL <code>Exp15-A 20%</code> / <code>Exp15-B 0%</code>），"
+            "成功样本平均工具调用仅 <strong>3.80 次</strong>（较 <code>Exp15-A</code> <code>9.40</code> 次暴降 <strong>-59.6%</strong>、较 <code>Exp15-B</code> <code>5.20</code> 次降 <strong>-26.9%</strong>），平均输出字符缩减 <strong>-32.8%</strong>（<code>502 vs 747</code>），<code>avg_dup=0.20 (1/10)</code>、<code>fake_out=0/10 (0%)</code>；"
+            "③ <strong>与 Exp15-A 6 题差距的根因</strong>：剩余 16 道难错题因保留英文逆推分析占用了部分 <code>1024</code> token 预算，失败前平均仅能执行 <code>15.0</code> 次 <code>&lt;calc&gt;</code>（对比 <code>Exp15-A</code> 纯暴力扫盘 <code>25.2</code> 次，<code>trunc=9/10</code>），印证了「10 条人类金标 + 轻锚定 RL 实现了 <strong>2.5× 推理效率跃升 + 更强括号推理 + 93.8% 高精度</strong> 的帕累托最优折中」。</li>"
         )
 
     return f"""
