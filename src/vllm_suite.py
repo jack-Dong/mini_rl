@@ -14,6 +14,7 @@ import random
 import re
 import sys
 import time
+from collections import Counter
 from dataclasses import asdict, dataclass
 from importlib.metadata import version
 from pathlib import Path
@@ -103,16 +104,20 @@ class VariantConfig:
     calc_tool: bool = False  # Enable single-step <calc>expr</calc> -> <out>val</out> TIR tool
     max_tool_calls: int = 6  # Max calculator tool invocations per rollout
     calc_feedback: bool = False  # Append (dup) / (missing numbers) hints to <out> without leaking solution
-    # Exp16: 10-Gold-Seed ICL Bootstrapping + Light SFT + Context-Distilled Hint-RL
+    calc_invalid_feedback: bool = False  # Append (invalid numbers) when <calc> uses out-of-set or over-used numbers
+    # Exp16-18: 10-Gold-Seed ICL Bootstrapping + Light SFT + Context-Distilled Hint-RL
     gold_icl_bootstrap: bool = False
+    gold_seed_set: str = "human"  # "human" (Exp16/17) | "algo_enum" (Exp18)
     gold_bootstrap_prompts: int = 256
     gold_bootstrap_group: int = 8
     gold_bootstrap_max_calls: int = 6
+    gold_bootstrap_max_tool_calls: int = 12
     gold_sft_steps: int = 20
     gold_sft_lr: float = 1.5e-5
     hint_rl_enabled: bool = False
     hint_rl_group_size: int = 8
     hint_nll_coef: float = 0.0
+    hint_nll_coef_min: float | None = None  # Optional cosine annealing floor for hint_nll_coef
     hint_nll_batch_size: int = 2
     gold_mt_turns: int = 1
     gold_distill_mode: str = "final_turn"  # "final_turn" (Mode A) | "stitch_self_correct" (Mode B)
@@ -279,6 +284,7 @@ def _vllm_generate_with_calc(
     max_tool_calls: int = 6,
     problems: list[CountdownProblem] | None = None,
     calc_feedback: bool = False,
+    calc_invalid_feedback: bool = False,
 ) -> tuple[list[list[int]], list[list[Any]], list[list[bool]], list[str]]:
     """Run multi-turn batched vLLM generation with single-step <calc>...</calc> -> <out>...</out>.
 
@@ -354,9 +360,14 @@ def _vllm_generate_with_calc(
                     elif norm_expr:
                         seen_exprs[i].add(norm_expr)
                     prob = problems[i]
-                    if res_str == str(prob.target):
-                        used_nums = sorted(int(x) for x in re.findall(r"\d+", expr))
-                        if used_nums != sorted(prob.numbers):
+                    used_list = [int(x) for x in re.findall(r"\b\d+\b", expr)]
+                    if calc_invalid_feedback and used_list:
+                        used_cnt = Counter(used_list)
+                        allow_cnt = Counter(prob.numbers)
+                        if used_cnt - allow_cnt:
+                            tags.append("invalid numbers")
+                    if res_str == str(prob.target) and "invalid numbers" not in tags:
+                        if sorted(used_list) != sorted(prob.numbers):
                             tags.append("missing numbers")
                     if tags:
                         res_str = f"{res_str} ({', '.join(tags)})"
@@ -396,6 +407,7 @@ def vllm_sample_rollouts(
     calc_tool: bool = False,
     max_tool_calls: int = 6,
     calc_feedback: bool = False,
+    calc_invalid_feedback: bool = False,
 ) -> dict[str, Any]:
     """Generate rollouts through real vLLM PagedAttention/FlashInfer and optionally unpack logprobs.
 
@@ -418,6 +430,7 @@ def vllm_sample_rollouts(
             max_tool_calls=max_tool_calls,
             problems=problems,
             calc_feedback=calc_feedback,
+            calc_invalid_feedback=calc_invalid_feedback,
         )
     else:
         # One SamplingParams per request with a distinct seed: a single shared seed makes
@@ -529,6 +542,7 @@ def _evaluate_val_buckets(
     calc_tool: bool = False,
     max_tool_calls: int = 6,
     calc_feedback: bool = False,
+    calc_invalid_feedback: bool = False,
 ) -> dict[str, float]:
     """Run deterministic greedy eval on independent val_problems to measure per-bucket accuracy."""
     if not already_loaded_clean:
@@ -548,6 +562,7 @@ def _evaluate_val_buckets(
             max_tool_calls=max_tool_calls,
             problems=val_problems,
             calc_feedback=calc_feedback,
+            calc_invalid_feedback=calc_invalid_feedback,
         )
     else:
         sp_kwargs: dict[str, Any] = {
@@ -587,6 +602,7 @@ def vllm_evaluate_policy(
     calc_tool: bool = False,
     max_tool_calls: int = 6,
     calc_feedback: bool = False,
+    calc_invalid_feedback: bool = False,
 ) -> float | tuple[float, dict[str, list[dict[str, object]]]]:
     """Evaluate clean trainer weights via vLLM and optionally collect 10 success + 10 failure samples."""
     clean_weights = build_sampler_weights(trainer_model, vllm_dtype, fixed_noise=None, fp8_quant=False)
@@ -621,6 +637,7 @@ def vllm_evaluate_policy(
                 max_tool_calls=max_tool_calls,
                 problems=probs,
                 calc_feedback=calc_feedback,
+                calc_invalid_feedback=calc_invalid_feedback,
             )
         else:
             outputs = llm.generate(
@@ -1041,6 +1058,7 @@ def _sample_rl_batch(
             calc_tool=vcfg.calc_tool,
             max_tool_calls=vcfg.max_tool_calls,
             calc_feedback=vcfg.calc_feedback,
+            calc_invalid_feedback=vcfg.calc_invalid_feedback,
         )
         tok_lens = raw_roll["tok_lens"]
         pairs = [
@@ -1206,7 +1224,7 @@ def run_single_vllm_method(
         from src.gold_hint_rl import build_gold_seed_sft_records, run_icl_bootstrap_and_light_sft
 
         if resume_training and training_state_path is not None and training_state_path.exists():
-            hint_anchor_buffer = build_gold_seed_sft_records(tokenizer)
+            hint_anchor_buffer = build_gold_seed_sft_records(tokenizer, seed_set=vcfg.gold_seed_set)
         else:
             hint_anchor_buffer, _gold_stats = run_icl_bootstrap_and_light_sft(
                 trainer=trainer,
@@ -1221,6 +1239,7 @@ def run_single_vllm_method(
                 bootstrap_prompts=vcfg.gold_bootstrap_prompts,
                 bootstrap_group=vcfg.gold_bootstrap_group,
                 bootstrap_max_calls=vcfg.gold_bootstrap_max_calls,
+                bootstrap_max_tool_calls=vcfg.gold_bootstrap_max_tool_calls,
                 sft_steps=vcfg.gold_sft_steps,
                 sft_batch_size=vcfg.sft_batch_size,
                 sft_micro_batch_size=vcfg.sft_micro_batch_size,
@@ -1232,6 +1251,8 @@ def run_single_vllm_method(
                 label=vcfg.label,
                 mt_turns=vcfg.gold_mt_turns,
                 distill_mode=vcfg.gold_distill_mode,
+                seed_set=vcfg.gold_seed_set,
+                calc_invalid_feedback=vcfg.calc_invalid_feedback,
             )
 
     if vcfg.sft_steps > 0:
@@ -1405,6 +1426,7 @@ def run_single_vllm_method(
                     calc_tool=vcfg.calc_tool,
                     max_tool_calls=vcfg.max_tool_calls,
                     calc_feedback=vcfg.calc_feedback,
+                    calc_invalid_feedback=vcfg.calc_invalid_feedback,
                 )
                 if capture:
                     eval_reward, samp_buckets = res_eval  # type: ignore[misc]
@@ -1437,6 +1459,7 @@ def run_single_vllm_method(
                 calc_tool=vcfg.calc_tool,
                 max_tool_calls=vcfg.max_tool_calls,
                 calc_feedback=vcfg.calc_feedback,
+                calc_invalid_feedback=vcfg.calc_invalid_feedback,
             )
             new_w = curriculum.update(val_bucket_accs)
             trainer.train()
@@ -1498,6 +1521,8 @@ def run_single_vllm_method(
                 seed=args.seed + step * 97 + 5555,
                 mt_turns=vcfg.gold_mt_turns,
                 distill_mode=vcfg.gold_distill_mode,
+                seed_set=vcfg.gold_seed_set,
+                calc_invalid_feedback=vcfg.calc_invalid_feedback,
             )
             if newly_found:
                 hint_distill_buffer.extend(newly_found)
@@ -1614,6 +1639,12 @@ def run_single_vllm_method(
             if vcfg.hint_nll_coef > 0.0 and (hint_anchor_buffer or hint_distill_buffer):
                 from src.gold_hint_rl import compute_anchor_nll_loss
 
+                eff_hint_nll_coef = float(vcfg.hint_nll_coef)
+                if vcfg.hint_nll_coef_min is not None:
+                    prog = min(1.0, float(step) / float(max(1, args.steps - 1)))
+                    eff_hint_nll_coef = float(vcfg.hint_nll_coef_min) + (
+                        float(vcfg.hint_nll_coef) - float(vcfg.hint_nll_coef_min)
+                    ) * 0.5 * (1.0 + math.cos(math.pi * prog))
                 pad_id_nll = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id
                 nll_batch: list[tuple[list[int], list[bool]]] = []
                 if hint_distill_buffer:
@@ -1625,8 +1656,8 @@ def run_single_vllm_method(
                     while len(nll_batch) < max(1, vcfg.hint_nll_batch_size):
                         nll_batch.append(hint_rng.choice(hint_distill_buffer))
                 anchor_nll = compute_anchor_nll_loss(trainer, nll_batch, pad_id_nll, device)
-                (vcfg.hint_nll_coef * anchor_nll).backward()
-                total_loss_val += float((vcfg.hint_nll_coef * anchor_nll).item())
+                (eff_hint_nll_coef * anchor_nll).backward()
+                total_loss_val += float((eff_hint_nll_coef * anchor_nll).item())
                 del anchor_nll
 
             grad_norm = float(
@@ -1754,6 +1785,7 @@ def run_single_vllm_method(
             alt_eval_problems=alt_eval_problems,
             calc_tool=vcfg.calc_tool, max_tool_calls=vcfg.max_tool_calls,
             calc_feedback=vcfg.calc_feedback,
+            calc_invalid_feedback=vcfg.calc_invalid_feedback,
         )
         if "eval_reward" in history[-1]:
             history[-1]["eval_pre_final_reward"] = history[-1]["eval_reward"]
