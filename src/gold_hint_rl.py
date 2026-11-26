@@ -195,33 +195,192 @@ HUMAN_GOLD_SEEDS: tuple[GoldSeed, ...] = (
     ),
 )
 
+# Exp18: Exactly 10 zero-leakage systematic canonical enumeration TIR trajectories (Algo-TIR).
+# Descending Sort [a, b, c], T=... followed by zero-chatter staged canonical search:
+#   S1: add/sub | S2: a*b*c & (u*v)/w (covers *1 identity & fraction-first (a/b)*c) |
+#   S3: u*v±w   | S4: u/v±w | S5: (u±v)*w | S6: (u±v)/w & w/(u±v).
+ALGO_ENUM_GOLD_SEEDS: tuple[GoldSeed, ...] = (
+    GoldSeed(
+        numbers=(7, 15, 4),
+        target=18,
+        solution="15 + 7 - 4",
+        skill="addsub",
+        strategy="algo_s1_addsub_1",
+        completion=(
+            "Sort [15, 7, 4], T=18.\n"
+            "S1: <calc>15 + 7 + 4</calc><out>26</out> <calc>15 + 7 - 4</calc><out>18</out>\n"
+            "<answer> 15 + 7 - 4 </answer>"
+        ),
+    ),
+    GoldSeed(
+        numbers=(5, 16, 9),
+        target=12,
+        solution="16 + 5 - 9",
+        skill="addsub",
+        strategy="algo_s1_addsub_2",
+        completion=(
+            "Sort [16, 9, 5], T=12.\n"
+            "S1: <calc>16 + 9 + 5</calc><out>30</out> <calc>16 + 9 - 5</calc><out>20</out> <calc>16 + 5 - 9</calc><out>12</out>\n"
+            "<answer> 16 + 5 - 9 </answer>"
+        ),
+    ),
+    GoldSeed(
+        numbers=(1, 3, 13),
+        target=39,
+        solution="13 * 3 * 1",
+        skill="mul_flat",
+        strategy="algo_s2_identity_one",
+        completion=(
+            "Sort [13, 3, 1], T=39.\n"
+            "S1: <calc>13 + 3 + 1</calc><out>17</out> <calc>13 + 3 - 1</calc><out>15</out>\n"
+            "S2: <calc>13 * 3 * 1</calc><out>39</out>\n"
+            "<answer> 13 * 3 * 1 </answer>"
+        ),
+    ),
+    GoldSeed(
+        numbers=(4, 8, 18),
+        target=9,
+        solution="(18 * 4) / 8",
+        skill="div_flat",
+        strategy="algo_s2_mul_div_frac",
+        completion=(
+            "Sort [18, 8, 4], T=9.\n"
+            "S1: <calc>18 + 8 - 4</calc><out>22</out> <calc>18 + 4 - 8</calc><out>14</out>\n"
+            "S2: <calc>(18 * 8) / 4</calc><out>36</out> <calc>(18 * 4) / 8</calc><out>9</out>\n"
+            "<answer> (18 * 4) / 8 </answer>"
+        ),
+    ),
+    GoldSeed(
+        numbers=(6, 9, 11),
+        target=43,
+        solution="9 * 6 - 11",
+        skill="mul_flat",
+        strategy="algo_s3_mul_sub",
+        completion=(
+            "Sort [11, 9, 6], T=43.\n"
+            "S1: <calc>11 + 9 + 6</calc><out>26</out> <calc>11 + 9 - 6</calc><out>14</out>\n"
+            "S2: <calc>(11 * 9) / 6</calc><out>33/2</out>\n"
+            "S3: <calc>11 * 9 - 6</calc><out>93</out> <calc>11 * 6 - 9</calc><out>57</out> <calc>9 * 6 - 11</calc><out>43</out>\n"
+            "<answer> 9 * 6 - 11 </answer>"
+        ),
+    ),
+    GoldSeed(
+        numbers=(18, 3, 14),
+        target=8,
+        solution="14 - 18 / 3",
+        skill="div_flat",
+        strategy="algo_s4_div_sub",
+        completion=(
+            "Sort [18, 14, 3], T=8.\n"
+            "S1: <calc>18 + 14 - 3</calc><out>29</out> <calc>18 + 3 - 14</calc><out>7</out>\n"
+            "S2: <calc>(18 * 3) / 14</calc><out>27/7</out>\n"
+            "S4: <calc>18 / 3 + 14</calc><out>20</out> <calc>14 - 18 / 3</calc><out>8</out>\n"
+            "<answer> 14 - 18 / 3 </answer>"
+        ),
+    ),
+    GoldSeed(
+        numbers=(5, 7, 8),
+        target=96,
+        solution="(7 + 5) * 8",
+        skill="mul_parens",
+        strategy="algo_s5_mul_parens_sum",
+        completion=(
+            "Sort [8, 7, 5], T=96.\n"
+            "S1: <calc>8 + 7 + 5</calc><out>20</out>\n"
+            "S2: <calc>8 * 7 * 5</calc><out>280</out>\n"
+            "S3: <calc>8 * 7 + 5</calc><out>61</out> <calc>8 * 5 + 7</calc><out>47</out>\n"
+            "S5: <calc>(8 + 7) * 5</calc><out>75</out> <calc>(8 + 5) * 7</calc><out>91</out> <calc>(7 + 5) * 8</calc><out>96</out>\n"
+            "<answer> (7 + 5) * 8 </answer>"
+        ),
+    ),
+    GoldSeed(
+        numbers=(19, 6, 7),
+        target=91,
+        solution="(19 - 6) * 7",
+        skill="mul_parens",
+        strategy="algo_s5_mul_parens_sub",
+        completion=(
+            "Sort [19, 7, 6], T=91.\n"
+            "S1: <calc>19 + 7 + 6</calc><out>32</out>\n"
+            "S3: <calc>19 * 7 - 6</calc><out>127</out> <calc>19 * 6 - 7</calc><out>107</out>\n"
+            "S5: <calc>(19 - 7) * 6</calc><out>72</out> <calc>(19 - 6) * 7</calc><out>91</out>\n"
+            "<answer> (19 - 6) * 7 </answer>"
+        ),
+    ),
+    GoldSeed(
+        numbers=(13, 15, 7),
+        target=4,
+        solution="(15 + 13) / 7",
+        skill="div_parens",
+        strategy="algo_s6_div_parens_sum",
+        completion=(
+            "Sort [15, 13, 7], T=4.\n"
+            "S1: <calc>15 + 13 - 7</calc><out>21</out> <calc>15 + 7 - 13</calc><out>9</out> <calc>13 + 7 - 15</calc><out>5</out>\n"
+            "S2: <calc>(15 * 7) / 13</calc><out>105/13</out> <calc>(13 * 7) / 15</calc><out>91/15</out>\n"
+            "S6: <calc>(15 + 13) / 7</calc><out>4</out>\n"
+            "<answer> (15 + 13) / 7 </answer>"
+        ),
+    ),
+    GoldSeed(
+        numbers=(22, 19, 15),
+        target=5,
+        solution="15 / (22 - 19)",
+        skill="div_parens",
+        strategy="algo_s6_full_prog_divisor_diff",
+        completion=(
+            "Sort [22, 19, 15], T=5.\n"
+            "S1: <calc>22 + 19 - 15</calc><out>26</out> <calc>22 + 15 - 19</calc><out>18</out> <calc>19 + 15 - 22</calc><out>12</out>\n"
+            "S2: <calc>(22 * 15) / 19</calc><out>330/19</out> <calc>(19 * 15) / 22</calc><out>285/22</out>\n"
+            "S6: <calc>(22 + 19) / 15</calc><out>41/15</out> <calc>(22 - 19) / 15</calc><out>1/5</out> <calc>15 / (22 - 19)</calc><out>5</out>\n"
+            "<answer> 15 / (22 - 19) </answer>"
+        ),
+    ),
+)
 
-def verify_gold_seeds_no_leakage(exclude_sigs: set[tuple[tuple[int, ...], int]]) -> None:
-    """Assert zero overlap between the 10 human gold seeds and held-out eval/val sets."""
-    for seed in HUMAN_GOLD_SEEDS:
+GOLD_SEED_SETS: dict[str, tuple[GoldSeed, ...]] = {
+    "human": HUMAN_GOLD_SEEDS,
+    "algo_enum": ALGO_ENUM_GOLD_SEEDS,
+}
+
+
+def get_gold_seeds(seed_set: str = "human") -> tuple[GoldSeed, ...]:
+    """Return the selected 10-seed gold trajectory bank."""
+    if seed_set not in GOLD_SEED_SETS:
+        raise ValueError(f"Unknown gold_seed_set={seed_set!r}; expected one of {list(GOLD_SEED_SETS)}")
+    return GOLD_SEED_SETS[seed_set]
+
+
+def verify_gold_seeds_no_leakage(
+    exclude_sigs: set[tuple[tuple[int, ...], int]],
+    seed_set: str = "human",
+) -> None:
+    """Assert zero overlap between the 10 gold seeds and held-out eval/val sets."""
+    for seed in get_gold_seeds(seed_set):
         sig = (tuple(sorted(seed.numbers)), seed.target)
-        assert sig not in exclude_sigs, f"GoldSeed leakage detected: {sig}"
+        assert sig not in exclude_sigs, f"GoldSeed leakage detected ({seed_set}): {sig}"
         prob = seed.to_problem()
-        assert compute_reward(seed.completion, prob) > 0.99, f"GoldSeed invalid reward: {sig}"
-        assert has_strict_single_answer_format(seed.completion), f"GoldSeed bad format: {sig}"
+        assert compute_reward(seed.completion, prob) > 0.99, f"GoldSeed invalid reward ({seed_set}): {sig}"
+        assert has_strict_single_answer_format(seed.completion), f"GoldSeed bad format ({seed_set}): {sig}"
 
 
 def select_exemplars_for_problem(
     problem: CountdownProblem,
     k: int = 3,
     rng: random.Random | None = None,
+    seed_set: str = "human",
 ) -> list[GoldSeed]:
     """Pick k exemplars prioritizing matching skill + blind-spot coverage (e.g. contains 1)."""
     rng = rng or random.Random(0)
+    seeds = get_gold_seeds(seed_set)
     skill = classify_problem_skill(problem)
     chosen: list[GoldSeed] = []
     if 1 in problem.numbers:
-        one_seeds = [s for s in HUMAN_GOLD_SEEDS if s.strategy == "identity_mul_one"]
+        one_seeds = [s for s in seeds if s.strategy in ("identity_mul_one", "algo_s2_identity_one")]
         chosen.extend(one_seeds[:1])
-    same_skill = [s for s in HUMAN_GOLD_SEEDS if s.skill == skill and s not in chosen]
+    same_skill = [s for s in seeds if s.skill == skill and s not in chosen]
     rng.shuffle(same_skill)
     chosen.extend(same_skill[: max(1, k - len(chosen) - 1)])
-    others = [s for s in HUMAN_GOLD_SEEDS if s not in chosen]
+    others = [s for s in seeds if s not in chosen]
     rng.shuffle(others)
     for s in others:
         if len(chosen) >= k:
@@ -235,12 +394,13 @@ def build_icl_hint_prompt_ids(
     tokenizer: Any,
     exemplars_per_prompt: int = 3,
     rng: random.Random | None = None,
+    seed_set: str = "human",
 ) -> list[list[int]]:
-    """Build chat-templated Few-Shot ICL prompts using 2-3 exemplars from HUMAN_GOLD_SEEDS."""
+    """Build chat-templated Few-Shot ICL prompts using 2-3 exemplars from the selected 10-seed bank."""
     rng = rng or random.Random(0)
     out: list[list[int]] = []
     for prob in problems:
-        exemplars = select_exemplars_for_problem(prob, k=exemplars_per_prompt, rng=rng)
+        exemplars = select_exemplars_for_problem(prob, k=exemplars_per_prompt, rng=rng, seed_set=seed_set)
         target_msgs = format_messages(prob, calc_tool=True)
         msgs: list[dict[str, str]] = [target_msgs[0]]  # system prompt
         for ex in exemplars:
@@ -290,13 +450,17 @@ def tokenize_completion_with_out_mask(
     return list(prompt_ids) + comp_ids, [False] * len(prompt_ids) + comp_mask
 
 
-def build_gold_seed_sft_records(tokenizer: Any) -> list[tuple[list[int], list[bool]]]:
-    """Convert the 10 human gold seeds into masked `(full_ids, loss_mask)` training records."""
-    probs = [s.to_problem() for s in HUMAN_GOLD_SEEDS]
+def build_gold_seed_sft_records(
+    tokenizer: Any,
+    seed_set: str = "human",
+) -> list[tuple[list[int], list[bool]]]:
+    """Convert the 10 gold seeds into masked `(full_ids, loss_mask)` training records."""
+    seeds = get_gold_seeds(seed_set)
+    probs = [s.to_problem() for s in seeds]
     p_ids_list = build_prompt_ids_list(probs, tokenizer, calc_tool=True)
     return [
         tokenize_completion_with_out_mask(p_ids, seed.completion, tokenizer)
-        for p_ids, seed in zip(p_ids_list, HUMAN_GOLD_SEEDS)
+        for p_ids, seed in zip(p_ids_list, seeds)
     ]
 
 
@@ -362,12 +526,13 @@ def build_multiturn_retry_prompt_ids(
     tokenizer: Any,
     exemplars_per_prompt: int = 3,
     rng: random.Random | None = None,
+    seed_set: str = "human",
 ) -> list[list[int]]:
-    """Build Turn-2/3 chat prompts: 3-shot human exemplars + target user + Turn-1 assistant + verifier feedback."""
+    """Build Turn-2/3 chat prompts: 3-shot exemplars + target user + Turn-1 assistant + verifier feedback."""
     rng = rng or random.Random(0)
     out: list[list[int]] = []
     for prob, prev_comp, fb in zip(problems, prev_completions, feedbacks):
-        exemplars = select_exemplars_for_problem(prob, k=exemplars_per_prompt, rng=rng)
+        exemplars = select_exemplars_for_problem(prob, k=exemplars_per_prompt, rng=rng, seed_set=seed_set)
         target_msgs = format_messages(prob, calc_tool=True)
         msgs: list[dict[str, str]] = [target_msgs[0]]
         for ex in exemplars:
@@ -409,6 +574,7 @@ def run_icl_bootstrap_and_light_sft(
     bootstrap_prompts: int = 256,
     bootstrap_group: int = 8,
     bootstrap_max_calls: int = 6,
+    bootstrap_max_tool_calls: int = 12,
     sft_steps: int = 20,
     sft_batch_size: int = 8,
     sft_micro_batch_size: int = 4,
@@ -420,6 +586,8 @@ def run_icl_bootstrap_and_light_sft(
     label: str = "",
     mt_turns: int = 1,
     distill_mode: str = "final_turn",
+    seed_set: str = "human",
+    calc_invalid_feedback: bool = False,
 ) -> tuple[list[tuple[list[int], list[bool]]], dict[str, Any]]:
     """Stage 0 (1-Turn or Multi-Turn Verifier-Feedback ICL Bootstrapping) + Stage 1 (Light Cold-Start SFT).
 
@@ -428,9 +596,9 @@ def run_icl_bootstrap_and_light_sft(
       - `"stitch_self_correct"` (Mode B): when solved on Turn >= 2, stitch Turn-1 attempt + verifier check
         + Turn-2 pivot into one single-turn `<think>...</think><answer>...</answer>` trajectory.
     """
-    verify_gold_seeds_no_leakage(exclude_sigs)
+    verify_gold_seeds_no_leakage(exclude_sigs, seed_set=seed_set)
     rng = random.Random(seed + 1600)
-    gold_records = build_gold_seed_sft_records(tokenizer)
+    gold_records = build_gold_seed_sft_records(tokenizer, seed_set=seed_set)
 
     # Stage 0: ICL Self-Bootstrapping on strictly-disjoint training problems (untouched base weights)
     load_weights_fn(llm, [(k, v.detach().to(vllm_dtype)) for k, v in trainer.state_dict().items()])
@@ -442,7 +610,9 @@ def run_icl_bootstrap_and_light_sft(
     naked_prompt_ids_map: dict[int, list[int]] = {idx: p_ids for idx, p_ids in enumerate(naked_all)}
 
     grouped_probs = [p for p in cand_probs for _ in range(bootstrap_group)]
-    icl_prompt_ids = build_icl_hint_prompt_ids(grouped_probs, tokenizer, exemplars_per_prompt=3, rng=rng)
+    icl_prompt_ids = build_icl_hint_prompt_ids(
+        grouped_probs, tokenizer, exemplars_per_prompt=3, rng=rng, seed_set=seed_set
+    )
     tok_seqs, _lp_seqs, mask_seqs, texts = vllm_generate_calc_fn(
         llm=llm,
         prompt_id_lists=icl_prompt_ids,
@@ -452,9 +622,10 @@ def run_icl_bootstrap_and_light_sft(
         seed=seed + 7777,
         stop_strings=("</answer>",),
         logprobs_k=1,
-        max_tool_calls=12,
+        max_tool_calls=max(int(bootstrap_max_tool_calls), int(bootstrap_max_calls)),
         problems=grouped_probs,
         calc_feedback=True,
+        calc_invalid_feedback=calc_invalid_feedback,
     )
 
     bootstrapped_records: list[tuple[list[int], list[bool]]] = []
@@ -476,7 +647,7 @@ def run_icl_bootstrap_and_light_sft(
                 continue
             if not has_strict_single_answer_format(txt):
                 continue
-            if txt.count("(dup)</out>") > 0:
+            if txt.count("(dup)</out>") > 0 or txt.count("invalid numbers") > 0:
                 continue
             n_calc = len(re.findall(r"<calc>", txt))
             if n_calc > bootstrap_max_calls:
@@ -504,7 +675,7 @@ def run_icl_bootstrap_and_light_sft(
         g_prevs = [t for t in unsolved_prev_texts for _ in range(mt_group)]
         g_fbs = [fb for fb in mt_fbs for _ in range(mt_group)]
         mt_prompt_ids = build_multiturn_retry_prompt_ids(
-            g_probs, g_prevs, g_fbs, tokenizer, exemplars_per_prompt=3, rng=rng
+            g_probs, g_prevs, g_fbs, tokenizer, exemplars_per_prompt=3, rng=rng, seed_set=seed_set
         )
         m_tok_seqs, _m_lp, m_mask_seqs, m_texts = vllm_generate_calc_fn(
             llm=llm,
@@ -515,9 +686,10 @@ def run_icl_bootstrap_and_light_sft(
             seed=seed + 7777 + turn * 333,
             stop_strings=("</answer>",),
             logprobs_k=1,
-            max_tool_calls=12,
+            max_tool_calls=max(int(bootstrap_max_tool_calls), int(bootstrap_max_calls)),
             problems=g_probs,
             calc_feedback=True,
+            calc_invalid_feedback=calc_invalid_feedback,
         )
         next_unsolved_idx: list[int] = []
         next_unsolved_prev: list[str] = []
@@ -534,7 +706,7 @@ def run_icl_bootstrap_and_light_sft(
                     continue
                 if not has_strict_single_answer_format(txt):
                     continue
-                if txt.count("(dup)</out>") > 0:
+                if txt.count("(dup)</out>") > 0 or txt.count("invalid numbers") > 0:
                     continue
                 n_calc = len(re.findall(r"<calc>", txt))
                 if n_calc > bootstrap_max_calls:
@@ -563,7 +735,7 @@ def run_icl_bootstrap_and_light_sft(
     solved_problems = solved_turn1 + solved_mt
     avg_b_calls = (sum(bootstrapped_calls) / len(bootstrapped_calls)) if bootstrapped_calls else 0.0
     print(
-        f"[{log_prefix} {label:<24}] Stage-0 ICL Bootstrap (turns={mt_turns}, mode={distill_mode}): "
+        f"[{log_prefix} {label:<24}] Stage-0 ICL Bootstrap (seed_set={seed_set}, turns={mt_turns}, mode={distill_mode}): "
         f"{solved_problems}/{len(cand_probs)} ({solved_problems * 100.0 / max(1, len(cand_probs)):.1f}%) "
         f"[T1={solved_turn1}, MT=+{solved_mt}] concise solutions (<= {bootstrap_max_calls} calls, 0 dup, avg_calc={avg_b_calls:.2f})",
         flush=True,
@@ -652,14 +824,18 @@ def hint_explore_failed_problems(
     seed: int = 0,
     mt_turns: int = 1,
     distill_mode: str = "final_turn",
+    seed_set: str = "human",
+    calc_invalid_feedback: bool = False,
 ) -> list[tuple[list[int], list[bool]]]:
-    """Stage 2 (Context-Distilled Hint-RL): retry all-fail prompts with 3-shot human hints
+    """Stage 2 (Context-Distilled Hint-RL): retry all-fail prompts with 3-shot hints
     (and optional Turn-2 verifier feedback), then strip hints for naked-prompt distillation."""
     if not failed_problems:
         return []
     rng = random.Random(seed)
     grouped_probs = [p for p in failed_problems for _ in range(hint_group_size)]
-    hint_prompt_ids = build_icl_hint_prompt_ids(grouped_probs, tokenizer, exemplars_per_prompt=3, rng=rng)
+    hint_prompt_ids = build_icl_hint_prompt_ids(
+        grouped_probs, tokenizer, exemplars_per_prompt=3, rng=rng, seed_set=seed_set
+    )
     tok_seqs, _lp_seqs, mask_seqs, texts = vllm_generate_calc_fn(
         llm=llm,
         prompt_id_lists=hint_prompt_ids,
@@ -672,6 +848,7 @@ def hint_explore_failed_problems(
         max_tool_calls=max_tool_calls,
         problems=grouped_probs,
         calc_feedback=True,
+        calc_invalid_feedback=calc_invalid_feedback,
     )
     naked_prompts = build_prompt_ids_list(failed_problems, tokenizer, calc_tool=True)
     discovered: list[tuple[list[int], list[bool]]] = []
@@ -706,7 +883,9 @@ def hint_explore_failed_problems(
         g_probs = [p for p in mt_probs for _ in range(mt_g)]
         g_prevs = [t for t in mt_prevs for _ in range(mt_g)]
         g_fbs = [fb for fb in mt_fbs for _ in range(mt_g)]
-        mt_pids = build_multiturn_retry_prompt_ids(g_probs, g_prevs, g_fbs, tokenizer, exemplars_per_prompt=3, rng=rng)
+        mt_pids = build_multiturn_retry_prompt_ids(
+            g_probs, g_prevs, g_fbs, tokenizer, exemplars_per_prompt=3, rng=rng, seed_set=seed_set
+        )
         m_toks, _m_lp, m_masks, m_texts = vllm_generate_calc_fn(
             llm=llm,
             prompt_id_lists=mt_pids,
@@ -719,6 +898,7 @@ def hint_explore_failed_problems(
             max_tool_calls=max_tool_calls,
             problems=g_probs,
             calc_feedback=True,
+            calc_invalid_feedback=calc_invalid_feedback,
         )
         for loc_i, (orig_i, prev_t) in enumerate(still_failed):
             prob = failed_problems[orig_i]

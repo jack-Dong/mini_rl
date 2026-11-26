@@ -190,6 +190,23 @@ EXPERIMENTS = [
             "exp17_mode_b_500s",
         ],
     },
+    {
+        "id": "exp18",
+        "title": "实验十八 · 10 金标 Algo-TIR 系统枚举（选项 B 三项法医修复，100 步先导验证，8×G16）",
+        "subtitle": (
+            "将 Exp17 的 10 条人工逆推金标替换为 10 条零泄漏系统化规范枚举 TIR 金标（S1–S6 全覆盖 + <calc>→<out>），叠加选项 B 三项法医修复："
+            "① 放宽 Stage-0 自举上限（calls=16/tool=20）；② <out> 实时 (invalid numbers) 环境反馈；③ hint_nll_coef Cosine 退火（0.05→0.01）。"
+            "在 Colab G4 Blackwell 96GB 上仅 100 步（1.47h）即创 100 步内全部 TIR 实验峰值新纪录 89.06% (228/256 @ step 80)、终评 87.50% (224/256)，彻底根除纯文本退化（0/10）并将非法用数暴降 5×！"
+        ),
+        "json_path": ROOT_DIR / "experiments" / "exp18_algo_enum_10gold" / "results.json",
+        "png_path": ROOT_DIR / "experiments" / "exp18_algo_enum_10gold" / "plot.png",
+        "log_path": ROOT_DIR / "experiments" / "exp18_algo_enum_10gold" / "train.log",
+        "script_name": "experiments/exp18_algo_enum_10gold/run.py",
+        "bash_name": "experiments/exp18_algo_enum_10gold/run.py",
+        "methods": [
+            "exp18_algo_enum_10gold",
+        ],
+    },
 ]
 
 METHOD_ORDER = [
@@ -217,6 +234,7 @@ METHOD_ORDER = [
     "exp16_mt_verifier_mode_a",
     "exp16_mt_verifier_mode_b",
     "exp17_mode_b_500s",
+    "exp18_algo_enum_10gold",
 ]
 
 METHOD_META = {
@@ -339,6 +357,11 @@ METHOD_META = {
         "label": "Exp17: 10金标 模式B 500步 (去效率扣分 + 0.05逆推锚定 + dup惩罚, 8×G16)",
         "color": "#10b981",
         "badge": "模式B 500步 · 93.8% (3.8 calls)",
+    },
+    "exp18_algo_enum_10gold": {
+        "label": "Exp18: 10金标 Algo-TIR 系统枚举 (选项B修复 + 退火锚定0.05→0.01, 100步 8×G16)",
+        "color": "#06b6d4",
+        "badge": "Algo-TIR 100步 · 89.1%峰",
     },
 }
 
@@ -653,6 +676,20 @@ def build_dynamic_findings(payloads: list[dict[str, Any]]) -> str:
             "② <strong>500 步长程 RL 后依然稳定留存人类逆推思维</strong>：<code>step_500</code> 法医抽检显示成功轨迹仍有 <strong>60% (6/10)</strong>（失败轨迹 <strong>70% / 7/10</strong>）显式运用逆推与恒等式策略（对比纯 RL <code>Exp15-A 20%</code> / <code>Exp15-B 0%</code>），"
             "成功样本平均工具调用仅 <strong>3.80 次</strong>（较 <code>Exp15-A</code> <code>9.40</code> 次暴降 <strong>-59.6%</strong>、较 <code>Exp15-B</code> <code>5.20</code> 次降 <strong>-26.9%</strong>），平均输出字符缩减 <strong>-32.8%</strong>（<code>502 vs 747</code>），<code>avg_dup=0.20 (1/10)</code>、<code>fake_out=0/10 (0%)</code>；"
             "③ <strong>与 Exp15-A 6 题差距的根因</strong>：剩余 16 道难错题因保留英文逆推分析占用了部分 <code>1024</code> token 预算，失败前平均仅能执行 <code>15.0</code> 次 <code>&lt;calc&gt;</code>（对比 <code>Exp15-A</code> 纯暴力扫盘 <code>25.2</code> 次，<code>trunc=9/10</code>），印证了「10 条人类金标 + 轻锚定 RL 实现了 <strong>2.5× 推理效率跃升 + 更强括号推理 + 93.8% 高精度</strong> 的帕累托最优折中」。</li>"
+        )
+
+    exp18_pay = next((p for p in payloads if p.get("id") == "exp18"), None)
+    if exp18_pay and exp18_pay.get("results"):
+        items.append(
+            "<li><strong>实验十八（10 金标 Algo-TIR 系统枚举 + 选项 B 三项法医修复，100 步先导验证，Colab G4 Blackwell 96GB）</strong>："
+            "仅替换 10 条零泄漏 <code>ALGO_ENUM_GOLD_SEEDS</code>（<code>Sort [a,b,c], T=...</code> + <code>S1–S6</code> 规范枚举 TIR）并引入 <code>calls=16/tool=20</code> 自举放宽、<code>(invalid numbers)</code> 实时反馈与 <code>hint_nll_coef 0.05→0.01</code> Cosine 退火（1.47h, 0 OOM）："
+            "① <strong>创 ≤100 步全部 TIR 实验峰值新纪录 89.06% (228/256 @ step 80)</strong>，终评 <strong>87.50% (224/256)</strong>（<code>hard4=86.27%</code>、<code>strict_fmt=89.84%</code>）："
+            "较同为 100 步 10 金标人类逆推的 <code>Exp17 @100s</code>（<code>81.64%</code>，峰值 <code>84.77%</code>）暴涨 <strong>+5.86 pp（峰值 +4.29 pp）</strong>、较 <code>Exp16 模式 B</code>（<code>81.64%</code>）暴涨 <strong>+5.86 pp</strong>，"
+            "甚至在第 80 步即以 <strong>89.06%</strong> 反超 <code>Exp15-A @100s</code>（<code>88.67%</code>）与 <code>Exp15-B @100s</code>（<code>88.28%</code>），且在 <code>addsub (92.3%)</code>、<code>mul_parens (96.1%)</code>、<code>div_parens (86.3%)</code> 三桶均领先 <code>Exp15-A @100s</code>；"
+            "② <strong>SFT 吸收率与推理紧致度全面相变</strong>：20 步轻 SFT 末步 loss 仅 <strong>0.1671</strong>（较 Exp17 的 <code>0.5734</code> 暴降 <strong>3.4×</strong>），<code>step=0</code> 零步裸测即达 <strong>54.69% (+10.55 pp vs Exp17)</strong>、输出长度减半（<code>184.9 vs 391.8 tok</code>）；"
+            "第 100 步均值长度仅 <strong>299.6 tok</strong>（较 <code>Exp15-A @100s 403.9</code> 省 <strong>-26%</strong>、较 <code>Exp15-B @100s 516.7</code> 省 <strong>-42%</strong>），成功样本字符数仅 <code>400</code>（较 <code>Exp15-A 772</code> 缩减 <strong>-48%</strong>）、<code>avg_calc=7.80</code>、<code>avg_dup=0.40</code>；"
+            "③ <strong>法医级根除旧病灶 &amp; 暴露 2 个可修复余项</strong>：<code>step_100</code> 抽检实现 <strong>100% Algo-TIR 格式遵循（10/10 成功 + 10/10 失败）</strong>、<strong>纯文本心算退化彻底归零（<code>low_calc_trunc=0/10</code> vs Exp17 <code>4/10</code>）</strong>、"
+            "失败样本非法用数 <code>extra_num</code> 由 Exp17 的 <code>26.0%</code> 暴降 <strong>5× 至 5.3% (16/302)</strong>；仅余 2 个清晰瓶颈待 500 步放量前顺手修复：<code>S1–S6</code> 未命中时捏造 <code>S7..S14</code> 阶段伴随重复循环（失败 <code>avg_dup=9.90 / 32.8%</code>），以及 <code>2/10</code> 失败样本跳过 <code>&lt;calc&gt;</code> 伪造 <code>&lt;out&gt;</code>。</li>"
         )
 
     return f"""
