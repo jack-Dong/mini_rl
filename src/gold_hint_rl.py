@@ -21,6 +21,7 @@ from src.countdown import (
     CountdownProblem,
     classify_problem_skill,
     compute_reward,
+    count_unpaired_out_tags,
     evaluate_calc_expr,
     extract_answer,
     format_messages,
@@ -337,9 +338,298 @@ ALGO_ENUM_GOLD_SEEDS: tuple[GoldSeed, ...] = (
     ),
 )
 
+# Exp18-v2: Upgraded 10 zero-leakage Algo-TIR trajectories with semantic stage headers
+# (AddSub / MulDiv / MulAdd / DivAdd / ParMul / ParDiv) instead of numbered S1..S6,
+# eliminating S7..S15 auto-increment drift while explicitly covering a-b-c, a*b*c, all (u*v)/w,
+# complete DivAdd (u/v+w, u/v-w, w-u/v), and ParDiv ((u±v)/w & c/(a-b)).
+ALGO_ENUM_V2_GOLD_SEEDS: tuple[GoldSeed, ...] = (
+    GoldSeed(
+        numbers=(7, 15, 4),
+        target=18,
+        solution="15 + 7 - 4",
+        skill="addsub",
+        strategy="algo_s1_addsub_1",
+        completion=(
+            "Sort [15, 7, 4], T=18.\n"
+            "AddSub: <calc>15 + 7 + 4</calc><out>26</out> <calc>15 + 7 - 4</calc><out>18</out>\n"
+            "<answer> 15 + 7 - 4 </answer>"
+        ),
+    ),
+    GoldSeed(
+        numbers=(5, 16, 9),
+        target=12,
+        solution="16 + 5 - 9",
+        skill="addsub",
+        strategy="algo_s1_addsub_2",
+        completion=(
+            "Sort [16, 9, 5], T=12.\n"
+            "AddSub: <calc>16 + 9 + 5</calc><out>30</out> <calc>16 + 9 - 5</calc><out>20</out> <calc>16 - 9 - 5</calc><out>2</out> <calc>16 + 5 - 9</calc><out>12</out>\n"
+            "<answer> 16 + 5 - 9 </answer>"
+        ),
+    ),
+    GoldSeed(
+        numbers=(1, 3, 13),
+        target=39,
+        solution="13 * 3 * 1",
+        skill="mul_flat",
+        strategy="algo_s2_identity_one",
+        completion=(
+            "Sort [13, 3, 1], T=39.\n"
+            "AddSub: <calc>13 + 3 + 1</calc><out>17</out> <calc>13 + 3 - 1</calc><out>15</out> <calc>13 - 3 - 1</calc><out>9</out>\n"
+            "MulDiv: <calc>13 * 3 * 1</calc><out>39</out>\n"
+            "<answer> 13 * 3 * 1 </answer>"
+        ),
+    ),
+    GoldSeed(
+        numbers=(4, 8, 18),
+        target=9,
+        solution="(18 * 4) / 8",
+        skill="div_flat",
+        strategy="algo_s2_mul_div_frac",
+        completion=(
+            "Sort [18, 8, 4], T=9.\n"
+            "AddSub: <calc>18 + 8 - 4</calc><out>22</out> <calc>18 + 4 - 8</calc><out>14</out> <calc>18 - 8 - 4</calc><out>6</out>\n"
+            "MulDiv: <calc>(18 * 8) / 4</calc><out>36</out> <calc>(18 * 4) / 8</calc><out>9</out>\n"
+            "<answer> (18 * 4) / 8 </answer>"
+        ),
+    ),
+    GoldSeed(
+        numbers=(6, 9, 11),
+        target=43,
+        solution="9 * 6 - 11",
+        skill="mul_flat",
+        strategy="algo_s3_mul_sub",
+        completion=(
+            "Sort [11, 9, 6], T=43.\n"
+            "AddSub: <calc>11 + 9 + 6</calc><out>26</out> <calc>11 + 9 - 6</calc><out>14</out>\n"
+            "MulDiv: <calc>(11 * 9) / 6</calc><out>33/2</out> <calc>(9 * 6) / 11</calc><out>54/11</out>\n"
+            "MulAdd: <calc>11 * 9 - 6</calc><out>93</out> <calc>11 * 6 - 9</calc><out>57</out> <calc>9 * 6 - 11</calc><out>43</out>\n"
+            "<answer> 9 * 6 - 11 </answer>"
+        ),
+    ),
+    GoldSeed(
+        numbers=(18, 3, 14),
+        target=8,
+        solution="14 - 18 / 3",
+        skill="div_flat",
+        strategy="algo_s4_div_sub",
+        completion=(
+            "Sort [18, 14, 3], T=8.\n"
+            "AddSub: <calc>18 + 14 - 3</calc><out>29</out> <calc>18 + 3 - 14</calc><out>7</out> <calc>18 - 14 - 3</calc><out>1</out>\n"
+            "MulDiv: <calc>(18 * 3) / 14</calc><out>27/7</out> <calc>(14 * 3) / 18</calc><out>7/3</out>\n"
+            "DivAdd: <calc>18 / 3 + 14</calc><out>20</out> <calc>18 / 3 - 14</calc><out>-8</out> <calc>14 - 18 / 3</calc><out>8</out>\n"
+            "<answer> 14 - 18 / 3 </answer>"
+        ),
+    ),
+    GoldSeed(
+        numbers=(5, 7, 8),
+        target=96,
+        solution="(7 + 5) * 8",
+        skill="mul_parens",
+        strategy="algo_s5_mul_parens_sum",
+        completion=(
+            "Sort [8, 7, 5], T=96.\n"
+            "AddSub: <calc>8 + 7 + 5</calc><out>20</out>\n"
+            "MulDiv: <calc>8 * 7 * 5</calc><out>280</out>\n"
+            "MulAdd: <calc>8 * 7 + 5</calc><out>61</out> <calc>8 * 5 + 7</calc><out>47</out>\n"
+            "ParMul: <calc>(8 + 7) * 5</calc><out>75</out> <calc>(8 + 5) * 7</calc><out>91</out> <calc>(7 + 5) * 8</calc><out>96</out>\n"
+            "<answer> (7 + 5) * 8 </answer>"
+        ),
+    ),
+    GoldSeed(
+        numbers=(19, 6, 7),
+        target=91,
+        solution="(19 - 6) * 7",
+        skill="mul_parens",
+        strategy="algo_s5_mul_parens_sub",
+        completion=(
+            "Sort [19, 7, 6], T=91.\n"
+            "AddSub: <calc>19 + 7 + 6</calc><out>32</out>\n"
+            "MulAdd: <calc>19 * 7 - 6</calc><out>127</out> <calc>19 * 6 - 7</calc><out>107</out>\n"
+            "ParMul: <calc>(19 - 7) * 6</calc><out>72</out> <calc>(19 - 6) * 7</calc><out>91</out>\n"
+            "<answer> (19 - 6) * 7 </answer>"
+        ),
+    ),
+    GoldSeed(
+        numbers=(13, 15, 7),
+        target=4,
+        solution="(15 + 13) / 7",
+        skill="div_parens",
+        strategy="algo_s6_div_parens_sum",
+        completion=(
+            "Sort [15, 13, 7], T=4.\n"
+            "AddSub: <calc>15 + 13 - 7</calc><out>21</out> <calc>15 + 7 - 13</calc><out>9</out> <calc>13 + 7 - 15</calc><out>5</out>\n"
+            "MulDiv: <calc>(15 * 7) / 13</calc><out>105/13</out> <calc>(13 * 7) / 15</calc><out>91/15</out>\n"
+            "DivAdd: <calc>15 / 7 + 13</calc><out>106/7</out> <calc>13 - 15 / 7</calc><out>76/7</out>\n"
+            "ParDiv: <calc>(15 + 13) / 7</calc><out>4</out>\n"
+            "<answer> (15 + 13) / 7 </answer>"
+        ),
+    ),
+    GoldSeed(
+        numbers=(22, 19, 15),
+        target=5,
+        solution="15 / (22 - 19)",
+        skill="div_parens",
+        strategy="algo_s6_full_prog_divisor_diff",
+        completion=(
+            "Sort [22, 19, 15], T=5.\n"
+            "AddSub: <calc>22 + 19 - 15</calc><out>26</out> <calc>22 + 15 - 19</calc><out>18</out> <calc>19 + 15 - 22</calc><out>12</out>\n"
+            "MulDiv: <calc>(22 * 15) / 19</calc><out>330/19</out> <calc>(19 * 15) / 22</calc><out>285/22</out>\n"
+            "DivAdd: <calc>22 / 15 + 19</calc><out>307/15</out> <calc>19 - 22 / 15</calc><out>263/15</out>\n"
+            "ParDiv: <calc>(22 + 19) / 15</calc><out>41/15</out> <calc>22 / (19 - 15)</calc><out>11/2</out> <calc>15 / (22 - 19)</calc><out>5</out>\n"
+            "<answer> 15 / (22 - 19) </answer>"
+        ),
+    ),
+)
+
+# Exp18-v3: Keeps Exp18 v1's winning concise `S1..S6` 2-token stage headers (avoiding the -11.7pp
+# CamelCase confusion of v2) while folding in the targeted S1 (`a-b-c`) and S4 (`u/v+w`, `u/v-w`,
+# `w-u/v` across 3 seeds) completeness upgrades.
+ALGO_ENUM_V3_GOLD_SEEDS: tuple[GoldSeed, ...] = (
+    GoldSeed(
+        numbers=(7, 15, 4),
+        target=18,
+        solution="15 + 7 - 4",
+        skill="addsub",
+        strategy="algo_s1_addsub_1",
+        completion=(
+            "Sort [15, 7, 4], T=18.\n"
+            "S1: <calc>15 + 7 + 4</calc><out>26</out> <calc>15 + 7 - 4</calc><out>18</out>\n"
+            "<answer> 15 + 7 - 4 </answer>"
+        ),
+    ),
+    GoldSeed(
+        numbers=(5, 16, 9),
+        target=12,
+        solution="16 + 5 - 9",
+        skill="addsub",
+        strategy="algo_s1_addsub_2",
+        completion=(
+            "Sort [16, 9, 5], T=12.\n"
+            "S1: <calc>16 + 9 + 5</calc><out>30</out> <calc>16 + 9 - 5</calc><out>20</out> <calc>16 - 9 - 5</calc><out>2</out> <calc>16 + 5 - 9</calc><out>12</out>\n"
+            "<answer> 16 + 5 - 9 </answer>"
+        ),
+    ),
+    GoldSeed(
+        numbers=(1, 3, 13),
+        target=39,
+        solution="13 * 3 * 1",
+        skill="mul_flat",
+        strategy="algo_s2_identity_one",
+        completion=(
+            "Sort [13, 3, 1], T=39.\n"
+            "S1: <calc>13 + 3 + 1</calc><out>17</out> <calc>13 + 3 - 1</calc><out>15</out> <calc>13 - 3 - 1</calc><out>9</out>\n"
+            "S2: <calc>13 * 3 * 1</calc><out>39</out>\n"
+            "<answer> 13 * 3 * 1 </answer>"
+        ),
+    ),
+    GoldSeed(
+        numbers=(4, 8, 18),
+        target=9,
+        solution="(18 * 4) / 8",
+        skill="div_flat",
+        strategy="algo_s2_mul_div_frac",
+        completion=(
+            "Sort [18, 8, 4], T=9.\n"
+            "S1: <calc>18 + 8 - 4</calc><out>22</out> <calc>18 + 4 - 8</calc><out>14</out> <calc>18 - 8 - 4</calc><out>6</out>\n"
+            "S2: <calc>(18 * 8) / 4</calc><out>36</out> <calc>(18 * 4) / 8</calc><out>9</out>\n"
+            "<answer> (18 * 4) / 8 </answer>"
+        ),
+    ),
+    GoldSeed(
+        numbers=(6, 9, 11),
+        target=43,
+        solution="9 * 6 - 11",
+        skill="mul_flat",
+        strategy="algo_s3_mul_sub",
+        completion=(
+            "Sort [11, 9, 6], T=43.\n"
+            "S1: <calc>11 + 9 + 6</calc><out>26</out> <calc>11 + 9 - 6</calc><out>14</out>\n"
+            "S2: <calc>(11 * 9) / 6</calc><out>33/2</out>\n"
+            "S3: <calc>11 * 9 - 6</calc><out>93</out> <calc>11 * 6 - 9</calc><out>57</out> <calc>9 * 6 - 11</calc><out>43</out>\n"
+            "<answer> 9 * 6 - 11 </answer>"
+        ),
+    ),
+    GoldSeed(
+        numbers=(18, 3, 14),
+        target=8,
+        solution="14 - 18 / 3",
+        skill="div_flat",
+        strategy="algo_s4_div_sub",
+        completion=(
+            "Sort [18, 14, 3], T=8.\n"
+            "S1: <calc>18 + 14 - 3</calc><out>29</out> <calc>18 + 3 - 14</calc><out>7</out> <calc>18 - 14 - 3</calc><out>1</out>\n"
+            "S2: <calc>(18 * 3) / 14</calc><out>27/7</out>\n"
+            "S4: <calc>18 / 3 + 14</calc><out>20</out> <calc>18 / 3 - 14</calc><out>-8</out> <calc>14 - 18 / 3</calc><out>8</out>\n"
+            "<answer> 14 - 18 / 3 </answer>"
+        ),
+    ),
+    GoldSeed(
+        numbers=(5, 7, 8),
+        target=96,
+        solution="(7 + 5) * 8",
+        skill="mul_parens",
+        strategy="algo_s5_mul_parens_sum",
+        completion=(
+            "Sort [8, 7, 5], T=96.\n"
+            "S1: <calc>8 + 7 + 5</calc><out>20</out>\n"
+            "S2: <calc>8 * 7 * 5</calc><out>280</out>\n"
+            "S3: <calc>8 * 7 + 5</calc><out>61</out> <calc>8 * 5 + 7</calc><out>47</out>\n"
+            "S5: <calc>(8 + 7) * 5</calc><out>75</out> <calc>(8 + 5) * 7</calc><out>91</out> <calc>(7 + 5) * 8</calc><out>96</out>\n"
+            "<answer> (7 + 5) * 8 </answer>"
+        ),
+    ),
+    GoldSeed(
+        numbers=(19, 6, 7),
+        target=91,
+        solution="(19 - 6) * 7",
+        skill="mul_parens",
+        strategy="algo_s5_mul_parens_sub",
+        completion=(
+            "Sort [19, 7, 6], T=91.\n"
+            "S1: <calc>19 + 7 + 6</calc><out>32</out>\n"
+            "S3: <calc>19 * 7 - 6</calc><out>127</out> <calc>19 * 6 - 7</calc><out>107</out>\n"
+            "S5: <calc>(19 - 7) * 6</calc><out>72</out> <calc>(19 - 6) * 7</calc><out>91</out>\n"
+            "<answer> (19 - 6) * 7 </answer>"
+        ),
+    ),
+    GoldSeed(
+        numbers=(13, 15, 7),
+        target=4,
+        solution="(15 + 13) / 7",
+        skill="div_parens",
+        strategy="algo_s6_div_parens_sum",
+        completion=(
+            "Sort [15, 13, 7], T=4.\n"
+            "S1: <calc>15 + 13 - 7</calc><out>21</out> <calc>15 + 7 - 13</calc><out>9</out> <calc>13 + 7 - 15</calc><out>5</out>\n"
+            "S2: <calc>(15 * 7) / 13</calc><out>105/13</out> <calc>(13 * 7) / 15</calc><out>91/15</out>\n"
+            "S4: <calc>15 / 7 + 13</calc><out>106/7</out> <calc>13 - 15 / 7</calc><out>76/7</out>\n"
+            "S6: <calc>(15 + 13) / 7</calc><out>4</out>\n"
+            "<answer> (15 + 13) / 7 </answer>"
+        ),
+    ),
+    GoldSeed(
+        numbers=(22, 19, 15),
+        target=5,
+        solution="15 / (22 - 19)",
+        skill="div_parens",
+        strategy="algo_s6_full_prog_divisor_diff",
+        completion=(
+            "Sort [22, 19, 15], T=5.\n"
+            "S1: <calc>22 + 19 - 15</calc><out>26</out> <calc>22 + 15 - 19</calc><out>18</out> <calc>19 + 15 - 22</calc><out>12</out>\n"
+            "S2: <calc>(22 * 15) / 19</calc><out>330/19</out> <calc>(19 * 15) / 22</calc><out>285/22</out>\n"
+            "S4: <calc>22 / 15 + 19</calc><out>307/15</out> <calc>19 - 22 / 15</calc><out>263/15</out>\n"
+            "S6: <calc>(22 + 19) / 15</calc><out>41/15</out> <calc>22 / (19 - 15)</calc><out>11/2</out> <calc>15 / (22 - 19)</calc><out>5</out>\n"
+            "<answer> 15 / (22 - 19) </answer>"
+        ),
+    ),
+)
+
 GOLD_SEED_SETS: dict[str, tuple[GoldSeed, ...]] = {
     "human": HUMAN_GOLD_SEEDS,
     "algo_enum": ALGO_ENUM_GOLD_SEEDS,
+    "algo_enum_v2": ALGO_ENUM_V2_GOLD_SEEDS,
+    "algo_enum_v3": ALGO_ENUM_V3_GOLD_SEEDS,
 }
 
 
@@ -645,9 +935,14 @@ def run_icl_bootstrap_and_light_sft(
                 if not best_fail_text or (extract_answer(txt) and not extract_answer(best_fail_text)):
                     best_fail_text = txt
                 continue
-            if not has_strict_single_answer_format(txt):
+            if not has_strict_single_answer_format(txt) or count_unpaired_out_tags(txt) > 0:
                 continue
-            if txt.count("(dup)</out>") > 0 or txt.count("invalid numbers") > 0:
+            if (
+                txt.count("(dup)</out>") > 0
+                or txt.count("invalid numbers") > 0
+                or count_unpaired_out_tags(txt) > 0
+                or re.search(r"\bS(?:[7-9]|1\d):", txt)
+            ):
                 continue
             n_calc = len(re.findall(r"<calc>", txt))
             if n_calc > bootstrap_max_calls:
@@ -863,7 +1158,7 @@ def hint_explore_failed_problems(
                 if not best_fail_txt or (extract_answer(txt) and not extract_answer(best_fail_txt)):
                     best_fail_txt = txt
                 continue
-            if not has_strict_single_answer_format(txt):
+            if not has_strict_single_answer_format(txt) or count_unpaired_out_tags(txt) > 0:
                 continue
             n_calc = len(re.findall(r"<calc>", txt))
             if best_choice is None or n_calc < best_choice[0]:
@@ -906,7 +1201,7 @@ def hint_explore_failed_problems(
             for g in range(mt_g):
                 flat = loc_i * mt_g + g
                 txt = m_texts[flat]
-                if compute_reward(txt, prob) <= 0.5 or not has_strict_single_answer_format(txt):
+                if compute_reward(txt, prob) <= 0.5 or not has_strict_single_answer_format(txt) or count_unpaired_out_tags(txt) > 0:
                     continue
                 n_calc = len(re.findall(r"<calc>", txt))
                 if best_mt is None or n_calc < best_mt[0]:

@@ -207,6 +207,38 @@ EXPERIMENTS = [
             "exp18_algo_enum_10gold",
         ],
     },
+    {
+        "id": "exp18_v2",
+        "title": "实验十八 v2 · 10 金标 Algo-TIR 语义阶段消融 [早停 @100 步：验证禁伪造 <out> + chunk 解析，证伪驼峰词阶段头]",
+        "subtitle": (
+            "100 步法医消融（Colab A100-40GB，早停 @step 100 以节约 8h 算力）：① 禁伪造 <out> 惩罚将伪造率从 2/10 彻底压至 0/10；"
+            "② chunk 级 <calc> 解析将失败重复率暴降 5×（9.90 → 2.00）；③ 但用 6 个驼峰英文词（AddSub/MulDiv/MulAdd/DivAdd/ParMul/ParDiv）替换 S1..S6 扰乱了 0.6B 阶段路由（step 100 仅 75.78% vs v1 87.50%，-11.7 pp）。"
+        ),
+        "json_path": ROOT_DIR / "experiments" / "exp18_v2_algo_enum_500s" / "results.json",
+        "png_path": ROOT_DIR / "experiments" / "exp18_v2_algo_enum_500s" / "plot.png",
+        "log_path": ROOT_DIR / "experiments" / "exp18_v2_algo_enum_500s" / "train.log",
+        "script_name": "experiments/exp18_v2_algo_enum_500s/run.py",
+        "bash_name": "experiments/exp18_v2_algo_enum_500s/run.py",
+        "methods": [
+            "exp18_v2_algo_enum_500s",
+        ],
+    },
+    {
+        "id": "exp18_v3",
+        "title": "实验十八 v3 · 10 金标 Algo-TIR S1–S6 500 步正式冲榜（合入 v1 冠军 S1–S6 骨架 + v2 两项有效修复，8×G16）",
+        "subtitle": (
+            "综合 Exp18 v1（S1–S6 100 步峰值 89.06%）与 Exp18 v2 消融结论：保留简洁 2-token S1–S6 阶段头并补全 S1 (a-b-c) 与 S4 (u/v±w, w-u/v 覆盖 3 条金标)、"
+            "在自举阶段过滤 S7+ 漂移，叠加已验证有效的禁伪造 <out> 惩罚与 chunk 级 <calc> 解析修复，在 Colab NVIDIA A100-40GB 上正式冲刺 500 步（8×G16, warmup=5, lr_min=0.05, hint_nll 0.05→0.01）。"
+        ),
+        "json_path": ROOT_DIR / "experiments" / "exp18_v3_s1s6_500s" / "results.json",
+        "png_path": ROOT_DIR / "experiments" / "exp18_v3_s1s6_500s" / "plot.png",
+        "log_path": ROOT_DIR / "experiments" / "exp18_v3_s1s6_500s" / "train.log",
+        "script_name": "experiments/exp18_v3_s1s6_500s/run.py",
+        "bash_name": "experiments/exp18_v3_s1s6_500s/run.py",
+        "methods": [
+            "exp18_v3_s1s6_500s",
+        ],
+    },
 ]
 
 METHOD_ORDER = [
@@ -235,6 +267,8 @@ METHOD_ORDER = [
     "exp16_mt_verifier_mode_b",
     "exp17_mode_b_500s",
     "exp18_algo_enum_10gold",
+    "exp18_v2_algo_enum_500s",
+    "exp18_v3_s1s6_500s",
 ]
 
 METHOD_META = {
@@ -362,6 +396,16 @@ METHOD_META = {
         "label": "Exp18: 10金标 Algo-TIR 系统枚举 (选项B修复 + 退火锚定0.05→0.01, 100步 8×G16)",
         "color": "#06b6d4",
         "badge": "Algo-TIR 100步 · 89.1%峰",
+    },
+    "exp18_v2_algo_enum_500s": {
+        "label": "Exp18-v2: Algo-TIR 语义阶段消融 [早停@100s · 75.8% · 0伪造/dup降5×]",
+        "color": "#94a3b8",
+        "badge": "消融早停@100步",
+    },
+    "exp18_v3_s1s6_500s": {
+        "label": "Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析, 8×G16)",
+        "color": "#14b8a6",
+        "badge": "Algo-TIR v3 · 500步冲榜",
     },
 }
 
@@ -690,6 +734,33 @@ def build_dynamic_findings(payloads: list[dict[str, Any]]) -> str:
             "第 100 步均值长度仅 <strong>299.6 tok</strong>（较 <code>Exp15-A @100s 403.9</code> 省 <strong>-26%</strong>、较 <code>Exp15-B @100s 516.7</code> 省 <strong>-42%</strong>），成功样本字符数仅 <code>400</code>（较 <code>Exp15-A 772</code> 缩减 <strong>-48%</strong>）、<code>avg_calc=7.80</code>、<code>avg_dup=0.40</code>；"
             "③ <strong>法医级根除旧病灶 &amp; 暴露 2 个可修复余项</strong>：<code>step_100</code> 抽检实现 <strong>100% Algo-TIR 格式遵循（10/10 成功 + 10/10 失败）</strong>、<strong>纯文本心算退化彻底归零（<code>low_calc_trunc=0/10</code> vs Exp17 <code>4/10</code>）</strong>、"
             "失败样本非法用数 <code>extra_num</code> 由 Exp17 的 <code>26.0%</code> 暴降 <strong>5× 至 5.3% (16/302)</strong>；仅余 2 个清晰瓶颈待 500 步放量前顺手修复：<code>S1–S6</code> 未命中时捏造 <code>S7..S14</code> 阶段伴随重复循环（失败 <code>avg_dup=9.90 / 32.8%</code>），以及 <code>2/10</code> 失败样本跳过 <code>&lt;calc&gt;</code> 伪造 <code>&lt;out&gt;</code>。</li>"
+        )
+
+    exp18_v2_pay = next((p for p in payloads if p.get("id") == "exp18_v2"), None)
+    if exp18_v2_pay and exp18_v2_pay.get("results"):
+        items.append(
+            "<li><strong>实验十八-v2（工程修复验证 + CamelCase 语义标签消融，<code>step=100</code> 主动早停，Colab A100-40GB）</strong>："
+            "同时引入三项法医修复（<code>nofake</code> 严惩伪造 <code>&lt;out&gt;</code>、<code>chunk_txt</code> 单轮解析消除历史重复死循环、<code>S4</code> 除法补全）并将 <code>S1–S6</code> 替换为语义 CamelCase 标题（<code>AddSub / MulFlat / ...</code>）。"
+            "早停于 <code>step=100</code> 的对比给出极清晰的双向归因："
+            "① <strong>两项底层修复立竿见影</strong>：失败样本伪造 <code>&lt;out&gt;</code> 由 <code>Exp18-v1</code> 的 <code>2/10</code> 降至 <strong>0/10 (0%)</strong>，失败重复调用由 <code>9.90</code> 暴降 <strong>80% 至 2.00</strong>；"
+            "② <strong>CamelCase 冗长标题反而伤害 0.6B 路由（-11.7 pp）</strong>：<code>step=100</code> 仅 <strong>75.78% (194/256)</strong>（对比 <code>Exp18-v1</code> <code>87.50%</code>），证明对 0.6B 小模型而言，<strong>单 token 紧凑锚点 <code>S1..S6</code> 远优于多 token 英文语义标题</strong>，由此定型 <code>Exp18-v3</code>。</li>"
+        )
+
+    exp18_v3_pay = next((p for p in payloads if p.get("id") == "exp18_v3"), None)
+    if exp18_v3_pay and exp18_v3_pay.get("results"):
+        items.append(
+            "<li><strong>实验十八-v3（10 金标 Algo-TIR <code>S1–S6</code> 500 步终极放量：S4 补全 + <code>nofake</code> + <code>chunk</code> 解析 + 退火 <code>0.05→0.01</code>，Colab A100-40GB · 16.51h · 0 OOM）</strong>："
+            "保留全部工程修复并回归紧凑 <code>S1–S6</code> 锚点（10 条零泄漏金标），500 步 <code>8×G16</code> 实现 <strong>10 金标路线历史新高与帕累托全面突破</strong>："
+            "① <strong>终评 95.31% (244/256，两度触顶 @ <code>s425</code> &amp; <code>s500</code>；<code>pre_final=94.92%</code>)</strong>："
+            "较 500 步 10 金标人类逆推 <code>Exp17 (93.75%)</code> 提升 <strong>+1.56 pp (+4 题)</strong>、反超 500 步纯 RL <code>Exp15-B (93.36%)</code> <strong>+1.95 pp (+5 题)</strong>，"
+            "距纯 RL 历史纪录 <code>Exp15-A (96.09%)</code> 仅差 <strong>0.78 pp (2 题)</strong>，且<strong>四难桶均分 95.10% 直接追平 <code>Exp15-A (95.10%)</code></strong>！"
+            "② <strong>括号与扁平乘法刷新全部非全量 SFT 最高纪录</strong>：<code>mul_parens</code> 达 <strong>100.0% (51/51 满分！+3.9 pp vs Exp15-A)</strong>、"
+            "<code>div_parens</code> 飙至 <strong>96.1% (49/51，+7.9 pp vs Exp15-A / +5.9 pp vs Exp17)</strong>、"
+            "<code>mul_flat</code> 达 <strong>98.0% (50/51，+1.9 pp vs Exp15-A)</strong>、<code>addsub=96.2%</code>、<code>div_flat=86.3%</code>、<code>strict_fmt=96.48%</code>；"
+            "③ <strong>推理紧致度与稳态方差双双帕累托占优</strong>：末 20 步均值长度仅 <strong>296.1 tok</strong>（较 <code>Exp15-A 414.3</code> 省 <strong>-28.5%</strong>、较 <code>Exp17 390.6</code> 省 <strong>-24.2%</strong>、较 <code>Exp15-B 360.0</code> 省 <strong>-17.8%</strong>，<code>s425</code> 峰值点仅 <code>206.4 tok</code>），"
+            "末段 <code>s350–s500</code> 均值 <strong>93.75% ± 1.27%</strong>（标准差较 <code>Exp15-A ±1.88%</code> 收窄 <strong>32%</strong>）；"
+            "④ <strong>全周期 7 个检查点（140 条轨迹）法医审计</strong>：伪造 <code>&lt;out&gt;</code> 贯穿全程 <strong>0/140 (0.0%) 彻底归零</strong>，<code>step_499/500</code> 成功样本保持 <strong>100% (10/10) <code>S1–S6</code> 结构遵循、0 截断、0 缺数提交</strong>（失败 <code>avg_dup</code> 较 v1 降 <strong>-55%</strong>：<code>9.90→4.50</code>）；"
+            "剩余 12 道错题中 <strong>7 题集中在 <code>div_flat</code></strong>（如 <code>9 - 16/8</code>、<code>24/4/3</code>、<code>3 + 25/25</code>、<code>(24*19)/6</code>），根因是未在 <code>S4</code> 穷尽 <code>c ± a/b</code> 与 <code>a/b/c</code> 即外溢进入 <code>S7+</code> 无序试探直至撞 <code>1024 tok</code> 上限（如 F5 恰在第 39 次计算算出 <code>(24*19)/6=76</code> 时于 <code>&lt;out&gt;76&lt;/</code> 截断）。</li>"
         )
 
     return f"""

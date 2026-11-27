@@ -957,6 +957,13 @@ def evaluate_countdown_process_trace(
     }
 
 
+def count_unpaired_out_tags(completion: str) -> int:
+    """Count `<out>` tags not immediately preceded by `</calc>` (model-fabricated outputs)."""
+    total_outs = len(re.findall(r"<out>", completion))
+    paired_outs = len(re.findall(r"</calc>\s*<out>", completion))
+    return max(0, total_outs - paired_outs)
+
+
 def compute_shaped_reward(
     completion: str,
     problem: CountdownProblem,
@@ -973,24 +980,40 @@ def compute_shaped_reward(
         "strict_fmt_fail_process_faith",
         "strict_fmt_fail_process_faith_duppen",
         "strict_fmt_fail_process_faith_duppen_eff",
+        "strict_fmt_fail_process_faith_duppen_nofake",
     ):
         n_dup = completion.count("(dup)</out>")
+        n_fake = count_unpaired_out_tags(completion) if reward_shaping == "strict_fmt_fail_process_faith_duppen_nofake" else 0
         if raw <= 0.5 or not has_strict_single_answer_format(completion):
-            if reward_shaping in ("strict_fmt_fail_process_faith_duppen", "strict_fmt_fail_process_faith_duppen_eff") and n_dup > 0:
-                return raw, -0.03 * float(min(n_dup, 5))
-            return raw, 0.0
+            pen = 0.0
+            if reward_shaping in (
+                "strict_fmt_fail_process_faith_duppen",
+                "strict_fmt_fail_process_faith_duppen_eff",
+                "strict_fmt_fail_process_faith_duppen_nofake",
+            ) and n_dup > 0:
+                pen += 0.03 * float(min(n_dup, 5))
+            if n_fake > 0:
+                pen += 0.10 * float(min(n_fake, 2))
+            return raw, -pen if pen > 0.0 else 0.0
         shaped = 1.0
         if reward_shaping in (
             "strict_fmt_fail_process_faith",
             "strict_fmt_fail_process_faith_duppen",
             "strict_fmt_fail_process_faith_duppen_eff",
+            "strict_fmt_fail_process_faith_duppen_nofake",
         ):
             pstats = evaluate_countdown_process_trace(completion, problem)
             wrong_eqs = int(pstats["wrong_eqs"])
             if wrong_eqs > 0:
                 shaped = max(0.55, shaped - 0.08 * min(wrong_eqs, 3))
-        if reward_shaping in ("strict_fmt_fail_process_faith_duppen", "strict_fmt_fail_process_faith_duppen_eff") and n_dup > 0:
+        if reward_shaping in (
+            "strict_fmt_fail_process_faith_duppen",
+            "strict_fmt_fail_process_faith_duppen_eff",
+            "strict_fmt_fail_process_faith_duppen_nofake",
+        ) and n_dup > 0:
             shaped = max(0.55, shaped - 0.05 * float(min(n_dup, 5)))
+        if n_fake > 0:
+            shaped = max(0.55, shaped - 0.15 * float(min(n_fake, 2)))
         if reward_shaping == "strict_fmt_fail_process_faith_duppen_eff":
             # Gently prefer concise human-style reasoning (<=4 calls -> 1.0) over 25-call brute force
             n_calc = len(re.findall(r"<calc>", completion))

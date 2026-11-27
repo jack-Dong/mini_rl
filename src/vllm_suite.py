@@ -301,15 +301,27 @@ def _vllm_generate_with_calc(
     done = [False] * n
     seen_exprs: list[set[str]] = [set() for _ in range(n)]
     calc_pat = re.compile(r"<calc>(.*?)</calc>", re.DOTALL)
+    model_max_len = int(
+        getattr(getattr(getattr(llm, "llm_engine", None), "model_config", None), "max_model_len", 0) or 0
+    )
 
     for turn in range(max(1, int(max_tool_calls)) + 1):
-        active = [i for i in range(n) if (not done[i] and len(acc_toks[i]) < max_new_tokens)]
+        active = [
+            i for i in range(n)
+            if (
+                not done[i]
+                and len(acc_toks[i]) < max_new_tokens
+                and (model_max_len <= 0 or (len(prompt_id_lists[i]) + len(acc_toks[i])) < model_max_len - 4)
+            )
+        ]
         if not active:
             break
         req_prompts = [{"prompt_token_ids": prompt_id_lists[i] + acc_toks[i]} for i in active]
         sp_list = []
         for i in active:
             rem_toks = max(1, max_new_tokens - len(acc_toks[i]))
+            if model_max_len > 0:
+                rem_toks = min(rem_toks, max(1, model_max_len - len(prompt_id_lists[i]) - len(acc_toks[i]) - 1))
             sp_kwargs: dict[str, Any] = {
                 "temperature": temperature,
                 "max_tokens": rem_toks,
@@ -348,8 +360,9 @@ def _vllm_generate_with_calc(
                 or chunk_r.endswith("</calc><")
             )
             if hit_calc_stop and calls_used[i] < max_tool_calls:
-                full_txt = tokenizer.decode(acc_toks[i], skip_special_tokens=True)
-                matches = list(calc_pat.finditer(full_txt))
+                # Match ONLY within the current turn's chunk so a malformed `<calc expr</calc>`
+                # never re-evaluates a stale previous `<calc>` expression as a false `(dup)`.
+                matches = list(calc_pat.finditer(chunk_txt))
                 expr = matches[-1].group(1) if matches else ""
                 res_str = evaluate_calc_expr(expr)
                 if calc_feedback and problems is not None:
@@ -1022,6 +1035,7 @@ def _sample_rl_batch(
         "strict_fmt_fail_process_faith",
         "strict_fmt_fail_process_faith_duppen",
         "strict_fmt_fail_process_faith_duppen_eff",
+        "strict_fmt_fail_process_faith_duppen_nofake",
     )
     collected_raw_slices: list[tuple[dict[str, Any], int, int]] = []
     collected_raw: list[float] = []
@@ -1088,9 +1102,16 @@ def _sample_rl_batch(
                         if vcfg.reward_shaping in (
                             "strict_fmt_fail_process_faith_duppen",
                             "strict_fmt_fail_process_faith_duppen_eff",
+                            "strict_fmt_fail_process_faith_duppen_nofake",
                         ):
                             n_dup = raw_roll["texts"][idx].count("(dup)</out>")
                             pscore = max(0.0, pscore - 0.03 * float(min(n_dup, 5)))
+                            if vcfg.reward_shaping == "strict_fmt_fail_process_faith_duppen_nofake":
+                                from src.countdown import count_unpaired_out_tags
+
+                                n_fake = count_unpaired_out_tags(raw_roll["texts"][idx])
+                                if n_fake > 0:
+                                    pscore = -0.10 * float(min(n_fake, 2))
                         shaped_list[idx] = pscore
         if rnd == 0:
             init_raw_mean = float(np.mean(raw_list))
