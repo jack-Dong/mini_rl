@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 390" width="900" height="390" style="font-family:-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;background:#ffffff;">
+  <rect x="0.5" y="0.5" width="899" height="389" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="30" y="36" font-size="18" font-weight="700" fill="#0f172a">图 3 · 100 步终评总账：F3-B 拿下 98.44%（四类题全部 100% 满分）</text>
+  <text x="30" y="58" font-size="12.5" fill="#64748b">左：6 组实验 100 步终评阶梯（含 F1 高学习率 RL 崩塌反面教材）；右：五技能分桶对比</text>
+  <rect x="28" y="74" width="420" height="296" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="44" y="99" font-size="13" font-weight="700" fill="#0f172a">A · 100 步终评准确率对比（256 题）</text>
+  <text x="44" y="122" font-size="11" font-weight="600" fill="#1e293b">F1 逆向折半（高LR崩塌）</text>
+  <text x="432" y="122" text-anchor="end" font-size="10.8" font-weight="700" fill="#ef4444">33.20% (85/256)</text>
+  <rect x="44" y="128" width="388" height="12" rx="4" fill="#e2e8f0"/>
+  <rect x="44" y="128" width="128.8" height="12" rx="4" fill="#ef4444"/>
+  <text x="44" y="162" font-size="11" font-weight="600" fill="#1e293b">RL-0 纯 RL 基线（0 SFT）</text>
+  <text x="432" y="162" text-anchor="end" font-size="10.8" font-weight="700" fill="#94a3b8">66.80% (171/256)</text>
+  <rect x="44" y="168" width="388" height="12" rx="4" fill="#e2e8f0"/>
+  <rect x="44" y="168" width="259.2" height="12" rx="4" fill="#94a3b8"/>
+  <text x="44" y="202" font-size="11" font-weight="600" fill="#1e293b">F2-SGD（60+40 SGD）</text>
+  <text x="432" y="202" text-anchor="end" font-size="10.8" font-weight="700" fill="#3b82f6">94.53% (242/256)</text>
+  <rect x="44" y="208" width="388" height="12" rx="4" fill="#e2e8f0"/>
+  <rect x="44" y="208" width="366.8" height="12" rx="4" fill="#3b82f6"/>
+  <text x="44" y="242" font-size="11" font-weight="600" fill="#1e293b">F2-Adam（60+40 锚定）</text>
+  <text x="432" y="242" text-anchor="end" font-size="10.8" font-weight="700" fill="#10b981">97.27% (249/256)</text>
+  <rect x="44" y="248" width="388" height="12" rx="4" fill="#e2e8f0"/>
+  <rect x="44" y="248" width="377.4" height="12" rx="4" fill="#10b981"/>
+  <text x="44" y="282" font-size="11" font-weight="600" fill="#1e293b">F3-A（60+40 无跳跃）</text>
+  <text x="432" y="282" text-anchor="end" font-size="10.8" font-weight="700" fill="#7c3aed">98.05% (251/256)</text>
+  <rect x="44" y="288" width="388" height="12" rx="4" fill="#e2e8f0"/>
+  <rect x="44" y="288" width="380.4" height="12" rx="4" fill="#7c3aed"/>
+  <text x="44" y="322" font-size="11" font-weight="600" fill="#1e293b">F3-B（65+35 无跳跃）</text>
+  <text x="432" y="322" text-anchor="end" font-size="10.8" font-weight="700" fill="#0d9488">98.44% (252/256)</text>
+  <rect x="44" y="328" width="388" height="12" rx="4" fill="#e2e8f0"/>
+  <rect x="44" y="328" width="381.9" height="12" rx="4" fill="#0d9488"/>
+  <rect x="468" y="74" width="404" height="296" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="484" y="99" font-size="13" font-weight="700" fill="#0f172a">B · 五技能分桶对比：四桶 100% 满分</text>
+  <rect x="484" y="110" width="9" height="9" rx="2" fill="#94a3b8"/>
+  <text x="498" y="118" font-size="10.5" fill="#475569">RL-0 纯RL (66.8%)</text>
+  <rect x="614" y="110" width="9" height="9" rx="2" fill="#7c3aed"/>
+  <text x="628" y="118" font-size="10.5" fill="#475569">纯SFT 65步 (94.9%)</text>
+  <rect x="750" y="110" width="9" height="9" rx="2" fill="#0d9488"/>
+  <text x="764" y="118" font-size="10.5" font-weight="700" fill="#0f766e">F3-B (98.4%)</text>
+  <text x="484" y="152" font-size="11" fill="#334155">纯加减 addsub</text>
+  <rect x="592" y="136.0" width="209.9" height="7.5" rx="2.5" fill="#cbd5e1"/>
+  <rect x="592" y="145.5" width="209.9" height="7.5" rx="2.5" fill="#7c3aed"/>
+  <rect x="592" y="155.0" width="214.0" height="7.5" rx="2.5" fill="#0d9488"/>
+  <text x="812.0" y="162.0" font-size="10" font-weight="700" fill="#0f766e">100% ★</text>
+  <text x="484" y="196" font-size="11" fill="#334155">扁平乘 mul_flat</text>
+  <rect x="592" y="180.0" width="151.1" height="7.5" rx="2.5" fill="#cbd5e1"/>
+  <rect x="592" y="189.5" width="209.7" height="7.5" rx="2.5" fill="#7c3aed"/>
+  <rect x="592" y="199.0" width="214.0" height="7.5" rx="2.5" fill="#0d9488"/>
+  <text x="812.0" y="206.0" font-size="10" font-weight="700" fill="#0f766e">100% ★</text>
+  <text x="484" y="240" font-size="11" fill="#334155">扁平除 div_flat</text>
+  <rect x="592" y="224.0" width="100.8" height="7.5" rx="2.5" fill="#cbd5e1"/>
+  <rect x="592" y="233.5" width="205.7" height="7.5" rx="2.5" fill="#7c3aed"/>
+  <rect x="592" y="243.0" width="197.3" height="7.5" rx="2.5" fill="#0d9488"/>
+  <text x="795.3" y="250.0" font-size="10" font-weight="700" fill="#0f766e">92.2%</text>
+  <text x="484" y="284" font-size="11" fill="#334155">括号乘 mul_parens</text>
+  <rect x="592" y="268.0" width="138.5" height="7.5" rx="2.5" fill="#cbd5e1"/>
+  <rect x="592" y="277.5" width="205.7" height="7.5" rx="2.5" fill="#7c3aed"/>
+  <rect x="592" y="287.0" width="214.0" height="7.5" rx="2.5" fill="#0d9488"/>
+  <text x="812.0" y="294.0" font-size="10" font-weight="700" fill="#0f766e">100% ★</text>
+  <text x="484" y="328" font-size="11" fill="#334155">括号除 div_parens</text>
+  <rect x="592" y="312.0" width="113.2" height="7.5" rx="2.5" fill="#cbd5e1"/>
+  <rect x="592" y="321.5" width="184.7" height="7.5" rx="2.5" fill="#7c3aed"/>
+  <rect x="592" y="331.0" width="214.0" height="7.5" rx="2.5" fill="#0d9488"/>
+  <text x="812.0" y="338.0" font-size="10" font-weight="700" fill="#0f766e">100% ★</text>
+</svg>

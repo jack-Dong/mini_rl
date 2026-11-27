@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" width="900" height="480" style="font-family:-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;background:#ffffff;">
+  <rect x="0.5" y="0.5" width="899" height="479" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="30" y="36" font-size="18" font-weight="700" fill="#0f172a">图 3 · T5 配方放量到 500 步：双臂触顶 96.09%，也画出纯 RL 的边界</text>
+  <text x="30" y="58" font-size="12.5" fill="#64748b">等预算（128 rollouts/步）：宽批量 8×16 终评 96.09% (246/256)，深分组 4×32 方差砍半、工具调用少 45%</text>
+  <line x1="66" y1="398.0" x2="510" y2="398.0" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="58" y="402.0" text-anchor="end" font-size="11" fill="#64748b">10%</text>
+  <line x1="66" y1="332.2" x2="510" y2="332.2" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="58" y="336.2" text-anchor="end" font-size="11" fill="#64748b">30%</text>
+  <line x1="66" y1="266.4" x2="510" y2="266.4" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="58" y="270.4" text-anchor="end" font-size="11" fill="#64748b">50%</text>
+  <line x1="66" y1="200.7" x2="510" y2="200.7" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="58" y="204.7" text-anchor="end" font-size="11" fill="#64748b">70%</text>
+  <line x1="66" y1="134.9" x2="510" y2="134.9" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="58" y="138.9" text-anchor="end" font-size="11" fill="#64748b">90%</text>
+  <line x1="66" y1="102.0" x2="510" y2="102.0" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="58" y="106.0" text-anchor="end" font-size="11" fill="#64748b">100%</text>
+  <line x1="66.0" y1="102" x2="66.0" y2="398" stroke="#f8fafc" stroke-width="1"/>
+  <text x="66.0" y="418" text-anchor="middle" font-size="11" fill="#64748b">0</text>
+  <line x1="154.8" y1="102" x2="154.8" y2="398" stroke="#f8fafc" stroke-width="1"/>
+  <text x="154.8" y="418" text-anchor="middle" font-size="11" fill="#64748b">100</text>
+  <line x1="243.6" y1="102" x2="243.6" y2="398" stroke="#f8fafc" stroke-width="1"/>
+  <text x="243.6" y="418" text-anchor="middle" font-size="11" fill="#64748b">200</text>
+  <line x1="332.4" y1="102" x2="332.4" y2="398" stroke="#f8fafc" stroke-width="1"/>
+  <text x="332.4" y="418" text-anchor="middle" font-size="11" fill="#64748b">300</text>
+  <line x1="421.2" y1="102" x2="421.2" y2="398" stroke="#f8fafc" stroke-width="1"/>
+  <text x="421.2" y="418" text-anchor="middle" font-size="11" fill="#64748b">400</text>
+  <line x1="510.0" y1="102" x2="510.0" y2="398" stroke="#f8fafc" stroke-width="1"/>
+  <text x="510.0" y="418" text-anchor="middle" font-size="11" fill="#64748b">500</text>
+  <text x="288.0" y="442" text-anchor="middle" font-size="11.5" fill="#475569">RL 训练步数（0 → 500 步）</text>
+  <line x1="66" y1="114.9" x2="510" y2="114.9" stroke="#10b981" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="72" y="109.9" font-size="10.5" font-weight="700" fill="#059669">纯 RL 纪录：96.09% (246/256)</text>
+  <line x1="66" y1="84" x2="88" y2="84" stroke="#2563eb" stroke-width="2.8"/>
+  <text x="94" y="88" font-size="11.2" font-weight="600" fill="#1e293b">T5-500 宽批量 (8×16) · 终评 96.09%</text>
+  <line x1="298" y1="84" x2="320" y2="84" stroke="#0d9488" stroke-width="2.6"/>
+  <text x="326" y="88" font-size="11.2" font-weight="600" fill="#1e293b">T5-500 深分组 (4×32) · 两度 96.09%</text>
+  <rect x="376.8" y="102" width="133.2" height="296" fill="#0d9488" opacity="0.05"/>
+  <text x="443.4" y="388" text-anchor="middle" font-size="10" fill="#0f766e">s350–500 稳态区（4×32 方差减半）</text>
+  <polyline fill="none" stroke="#0d9488" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" points="66.0,383.4 88.2,208.6 110.4,208.6 132.6,148.2 154.8,140.5 177.0,144.4 199.2,147.0 221.4,147.0 243.6,143.1 265.8,141.8 288.0,140.5 310.2,122.6 332.4,122.6 354.6,141.8 376.8,121.3 399.0,114.8 421.2,120.0 443.4,121.3 465.6,118.7 487.8,114.8 510.0,123.8"/>
+  <circle cx="66.0" cy="383.4" r="2.4" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="88.2" cy="208.6" r="2.4" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="110.4" cy="208.6" r="2.4" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="132.6" cy="148.2" r="2.4" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="154.8" cy="140.5" r="2.4" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="177.0" cy="144.4" r="2.4" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="199.2" cy="147.0" r="2.4" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="221.4" cy="147.0" r="2.4" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="243.6" cy="143.1" r="2.4" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="265.8" cy="141.8" r="2.4" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="288.0" cy="140.5" r="2.4" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="310.2" cy="122.6" r="2.4" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="332.4" cy="122.6" r="2.4" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="354.6" cy="141.8" r="2.4" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="376.8" cy="121.3" r="2.4" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="399.0" cy="114.8" r="3.8" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="421.2" cy="120.0" r="2.4" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="443.4" cy="121.3" r="2.4" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="465.6" cy="118.7" r="2.4" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="487.8" cy="114.8" r="3.8" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="510.0" cy="123.8" r="2.4" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <polyline fill="none" stroke="#2563eb" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="66.0,383.4 88.2,199.6 110.4,181.7 132.6,152.1 154.8,139.3 177.0,134.1 199.2,144.4 221.4,154.7 243.6,139.3 265.8,143.1 288.0,136.7 310.2,122.6 332.4,149.5 354.6,123.8 376.8,134.1 399.0,121.3 421.2,120.0 443.4,117.4 465.6,118.7 487.8,127.7 510.0,114.8"/>
+  <circle cx="66.0" cy="383.4" r="2.4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="88.2" cy="199.6" r="2.4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="110.4" cy="181.7" r="2.4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="132.6" cy="152.1" r="2.4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="154.8" cy="139.3" r="2.4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="177.0" cy="134.1" r="2.4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="199.2" cy="144.4" r="2.4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="221.4" cy="154.7" r="2.4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="243.6" cy="139.3" r="2.4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="265.8" cy="143.1" r="2.4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="288.0" cy="136.7" r="2.4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="310.2" cy="122.6" r="2.4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="332.4" cy="149.5" r="2.4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="354.6" cy="123.8" r="2.4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="376.8" cy="134.1" r="2.4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="399.0" cy="121.3" r="2.4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="421.2" cy="120.0" r="2.4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="443.4" cy="117.4" r="2.4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="465.6" cy="118.7" r="2.4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="487.8" cy="127.7" r="2.4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="510.0" cy="114.8" r="3.8" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+  <rect x="536" y="76" width="336" height="236" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="550" y="99" font-size="12.8" font-weight="700" fill="#0f172a">5 技能分桶终评 &amp; 效率对比</text>
+  <text x="550" y="124" font-size="10.8" fill="#334155">纯加减 addsub</text>
+  <rect x="658" y="114" width="152.0" height="8.5" rx="3" fill="#2563eb"/>
+  <text x="815.0" y="122" font-size="9.8" font-weight="700" fill="#1d4ed8">100.0%</text>
+  <rect x="658" y="125" width="152.0" height="8.5" rx="3" fill="#0d9488"/>
+  <text x="815.0" y="133" font-size="9.8" font-weight="600" fill="#0f766e">100.0%</text>
+  <text x="550" y="155" font-size="10.8" fill="#334155">扁平乘 mul_flat</text>
+  <rect x="658" y="145" width="146.0" height="8.5" rx="3" fill="#2563eb"/>
+  <text x="809.0" y="153" font-size="9.8" font-weight="700" fill="#1d4ed8">96.1%</text>
+  <rect x="658" y="156" width="140.1" height="8.5" rx="3" fill="#0d9488"/>
+  <text x="803.1" y="164" font-size="9.8" font-weight="600" fill="#0f766e">92.2%</text>
+  <text x="550" y="186" font-size="10.8" fill="#334155">扁平除 div_flat</text>
+  <rect x="658" y="176" width="152.0" height="8.5" rx="3" fill="#2563eb"/>
+  <text x="815.0" y="184" font-size="9.8" font-weight="700" fill="#1d4ed8">100.0%</text>
+  <rect x="658" y="187" width="128.2" height="8.5" rx="3" fill="#0d9488"/>
+  <text x="791.2" y="195" font-size="9.8" font-weight="600" fill="#0f766e">84.3%</text>
+  <text x="550" y="217" font-size="10.8" fill="#334155">括号乘 mul_parens</text>
+  <rect x="658" y="207" width="146.0" height="8.5" rx="3" fill="#2563eb"/>
+  <text x="809.0" y="215" font-size="9.8" font-weight="700" fill="#1d4ed8">96.1%</text>
+  <rect x="658" y="218" width="149.0" height="8.5" rx="3" fill="#0d9488"/>
+  <text x="812.0" y="226" font-size="9.8" font-weight="600" fill="#0f766e">98.0%</text>
+  <text x="550" y="248" font-size="10.8" fill="#334155">括号除 div_parens</text>
+  <rect x="658" y="238" width="134.1" height="8.5" rx="3" fill="#2563eb"/>
+  <text x="797.1" y="246" font-size="9.8" font-weight="700" fill="#1d4ed8">88.2%</text>
+  <rect x="658" y="249" width="140.1" height="8.5" rx="3" fill="#0d9488"/>
+  <text x="803.1" y="257" font-size="9.8" font-weight="600" fill="#0f766e">92.2%</text>
+  <line x1="550" y1="274" x2="858" y2="274" stroke="#e2e8f0"/>
+  <text x="550" y="291" font-size="10.5" fill="#334155">宽批量 8×16: 均调 <tspan font-weight="700" fill="#2563eb">9.4次</tspan> · 414 tok · 稳态 ±1.88%</text>
+  <text x="550" y="306" font-size="10.5" fill="#334155">深分组 4×32: 均调 <tspan font-weight="700" fill="#0d9488">5.2次</tspan> · 360 tok · 稳态 ±0.95%</text>
+  <rect x="536" y="324" width="336" height="136" rx="10" fill="#fffbeb" stroke="#fde68a"/>
+  <text x="550" y="346" font-size="12" font-weight="700" fill="#92400e">纯 RL 的盲区 · s500 真实错卷 [1, 2, 17] → 34</text>
+  <text x="550" y="366" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.2" fill="#334155">&lt;calc&gt;17 + 2 + 1&lt;/calc&gt;&lt;out&gt;20&lt;/out&gt;</text>
+  <text x="550" y="382" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.2" fill="#334155">&lt;calc&gt;17 * 2 + 1&lt;/calc&gt;&lt;out&gt;35&lt;/out&gt;  # 擦肩</text>
+  <text x="550" y="398" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.2" fill="#334155">&lt;calc&gt;17 * 2 - 1&lt;/calc&gt;&lt;out&gt;33&lt;/out&gt;  # 擦肩</text>
+  <text x="550" y="414" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.2" fill="#334155">&lt;calc&gt;(17 - 1) * 2&lt;/calc&gt;&lt;out&gt;32&lt;/out&gt;</text>
+  <text x="550" y="434" font-size="10.5" font-weight="700" fill="#b45309">连按 29 次计算器直至截断，愣是没想到 17×2×1</text>
+  <text x="550" y="450" font-size="10" fill="#78350f">纯 RL 擅长局部试探，但难凭空悟出“盯目标找因子”</text>
+</svg>

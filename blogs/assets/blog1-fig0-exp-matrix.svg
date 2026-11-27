@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 355" width="900" height="355" style="font-family:-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;background:#ffffff;">
+  <rect x="0.5" y="0.5" width="899" height="354" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="30" y="36" font-size="18" font-weight="700" fill="#0f172a">总览 · 100 步冲击 95%+ 对照实验：控制变量与逐轮唯一改动</text>
+  <rect x="28" y="48" width="844" height="34" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="42" y="69" font-size="11.5" font-weight="700" fill="#334155">全部相同：</text>
+  <text x="108" y="69" font-size="11.2" fill="#475569">基座 Qwen3-0.6B  ·  纯文本（无计算器） ·  总训练预算 ≤100 步  ·  固定 256 题五技能均匀考卷（裸考 12.9%）</text>
+  <rect x="28" y="90" width="844" height="28" rx="6" fill="#0f172a"/>
+  <text x="40.0" y="108" text-anchor="start" font-size="11" font-weight="700" fill="#f8fafc">实验</text>
+  <text x="150.0" y="108" text-anchor="start" font-size="11" font-weight="700" fill="#f8fafc">SFT 草稿框架</text>
+  <text x="380.0" y="108" text-anchor="middle" font-size="11" font-weight="700" fill="#f8fafc">步数切分</text>
+  <text x="440.0" y="108" text-anchor="start" font-size="11" font-weight="700" fill="#f8fafc">后置 RL 配置</text>
+  <text x="662.0" y="108" text-anchor="middle" font-size="11" font-weight="700" fill="#f8fafc">SFT 后裸测</text>
+  <text x="790.0" y="108" text-anchor="middle" font-size="11" font-weight="700" fill="#f8fafc">100 步终评</text>
+  <rect x="28" y="122" width="844" height="32" rx="4" fill="#ffffff"/>
+  <line x1="28" y1="154" x2="872" y2="154" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="40" y="142" font-size="11.2" font-weight="700" fill="#0f172a">RL-0 纯RL基线</text>
+  <text x="150.0" y="142" text-anchor="start" font-size="10.4" fill="#64748b">无（0 SFT）</text>
+  <text x="380.0" y="142" text-anchor="middle" font-size="10.4" fill="#64748b">0 + 100 RL</text>
+  <text x="440.0" y="142" text-anchor="start" font-size="10.4" fill="#64748b">标准 GRPO 稳态栈</text>
+  <text x="662.0" y="142" text-anchor="middle" font-size="10.4" fill="#64748b">12.9%</text>
+  <text x="790.0" y="142" text-anchor="middle" font-size="10.4" fill="#64748b">66.8% (171/256)</text>
+  <rect x="28" y="156" width="844" height="32" rx="4" fill="#f8fafc"/>
+  <line x1="28" y1="188" x2="872" y2="188" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="40" y="176" font-size="11.2" font-weight="700" fill="#0f172a">F1 逆向折半</text>
+  <rect x="148" y="161" width="174" height="22" rx="5" fill="#fef3c7"/>
+  <text x="154.0" y="176" text-anchor="start" font-size="10.4" font-weight="700" fill="#b45309">逆向折半（需心算 T%w）</text>
+  <rect x="328" y="161" width="104" height="22" rx="5" fill="#fef3c7"/>
+  <text x="380.0" y="176" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b45309">25 + 75 RL</text>
+  <rect x="438" y="161" width="172" height="22" rx="5" fill="#fee2e2"/>
+  <text x="444.0" y="176" text-anchor="start" font-size="10.4" font-weight="700" fill="#b91c1c">高 LR AdamW (1.5e-5)</text>
+  <rect x="616" y="161" width="92" height="22" rx="5" fill="#fef3c7"/>
+  <text x="662.0" y="176" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b45309">78.5%</text>
+  <rect x="714" y="161" width="152" height="22" rx="5" fill="#fee2e2"/>
+  <text x="790.0" y="176" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b91c1c">33.2% 崩塌 ↓</text>
+  <rect x="28" y="190" width="844" height="32" rx="4" fill="#ffffff"/>
+  <line x1="28" y1="222" x2="872" y2="222" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="40" y="210" font-size="11.2" font-weight="700" fill="#0f172a">F2-SGD</text>
+  <rect x="148" y="195" width="174" height="22" rx="5" fill="#dbeafe"/>
+  <text x="154.0" y="210" text-anchor="start" font-size="10.4" font-weight="700" fill="#1d4ed8">前向枚举 v1（零除法）</text>
+  <rect x="328" y="195" width="104" height="22" rx="5" fill="#dbeafe"/>
+  <text x="380.0" y="210" text-anchor="middle" font-size="10.4" font-weight="700" fill="#1d4ed8">60 + 40 RL</text>
+  <rect x="438" y="195" width="172" height="22" rx="5" fill="#dbeafe"/>
+  <text x="444.0" y="210" text-anchor="start" font-size="10.4" font-weight="700" fill="#1d4ed8">高锚定 SGD (4e-3)</text>
+  <rect x="616" y="195" width="92" height="22" rx="5" fill="#dbeafe"/>
+  <text x="662.0" y="210" text-anchor="middle" font-size="10.4" font-weight="700" fill="#1d4ed8">92.6%</text>
+  <rect x="714" y="195" width="152" height="22" rx="5" fill="#dbeafe"/>
+  <text x="790.0" y="210" text-anchor="middle" font-size="10.4" font-weight="700" fill="#1d4ed8">94.5% (242/256)</text>
+  <rect x="28" y="224" width="844" height="32" rx="4" fill="#f8fafc"/>
+  <line x1="28" y1="256" x2="872" y2="256" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="40" y="244" font-size="11.2" font-weight="700" fill="#0f172a">F2-Adam</text>
+  <text x="150.0" y="244" text-anchor="start" font-size="10.4" fill="#64748b">前向枚举 v1（零除法）</text>
+  <text x="380.0" y="244" text-anchor="middle" font-size="10.4" fill="#64748b">60 + 40 RL</text>
+  <rect x="438" y="229" width="172" height="22" rx="5" fill="#d1fae5"/>
+  <text x="444.0" y="244" text-anchor="start" font-size="10.4" font-weight="700" fill="#047857">低 LR 锚定 AdamW (2.5e-6)</text>
+  <text x="662.0" y="244" text-anchor="middle" font-size="10.4" fill="#64748b">92.6%</text>
+  <rect x="714" y="229" width="152" height="22" rx="5" fill="#d1fae5"/>
+  <text x="790.0" y="244" text-anchor="middle" font-size="10.4" font-weight="700" fill="#047857">97.3% (249/256)</text>
+  <rect x="28" y="258" width="844" height="32" rx="4" fill="#ffffff"/>
+  <line x1="28" y1="290" x2="872" y2="290" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="40" y="278" font-size="11.2" font-weight="700" fill="#0f172a">F3-A 无跳跃</text>
+  <rect x="148" y="263" width="174" height="22" rx="5" fill="#ede9fe"/>
+  <text x="154.0" y="278" text-anchor="start" font-size="10.4" font-weight="700" fill="#6d28d9">前向枚举 v2（显式 *T==w）</text>
+  <text x="380.0" y="278" text-anchor="middle" font-size="10.4" fill="#64748b">60 + 40 RL</text>
+  <text x="440.0" y="278" text-anchor="start" font-size="10.4" fill="#64748b">低 LR 锚定 AdamW</text>
+  <rect x="616" y="263" width="92" height="22" rx="5" fill="#ede9fe"/>
+  <text x="662.0" y="278" text-anchor="middle" font-size="10.4" font-weight="700" fill="#6d28d9">96.5%</text>
+  <rect x="714" y="263" width="152" height="22" rx="5" fill="#ede9fe"/>
+  <text x="790.0" y="278" text-anchor="middle" font-size="10.4" font-weight="700" fill="#6d28d9">98.05% (251/256)</text>
+  <rect x="28" y="292" width="844" height="32" rx="4" fill="#f8fafc"/>
+  <line x1="28" y1="324" x2="872" y2="324" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="40" y="312" font-size="11.2" font-weight="700" fill="#0f172a">F3-B 终极版</text>
+  <text x="150.0" y="312" text-anchor="start" font-size="10.4" fill="#64748b">前向枚举 v2（显式 *T==w）</text>
+  <rect x="328" y="297" width="104" height="22" rx="5" fill="#ccfbf1"/>
+  <text x="380.0" y="312" text-anchor="middle" font-size="10.4" font-weight="700" fill="#0f766e">65 + 35 RL</text>
+  <rect x="438" y="297" width="172" height="22" rx="5" fill="#ccfbf1"/>
+  <text x="444.0" y="312" text-anchor="start" font-size="10.4" font-weight="700" fill="#0f766e">低 LR 锚定 AdamW (3.5e-6)</text>
+  <rect x="616" y="297" width="92" height="22" rx="5" fill="#ccfbf1"/>
+  <text x="662.0" y="312" text-anchor="middle" font-size="10.4" font-weight="700" fill="#0f766e">97.3%*</text>
+  <rect x="714" y="297" width="152" height="22" rx="5" fill="#ccfbf1"/>
+  <text x="790.0" y="312" text-anchor="middle" font-size="10.4" font-weight="700" fill="#0f766e">98.44% (252/256)!</text>
+  <text x="32" y="343" font-size="10.5" fill="#64748b">注：所有 SFT 轨迹均从独立训练池自动生成，与 256 题测试集严格零重叠；*独立重跑纯 SFT 逐步评测时 65 步稳停 94.92%（243/256），RL 启动点随采样波动在 94.9%–97.3%。</text>
+</svg>

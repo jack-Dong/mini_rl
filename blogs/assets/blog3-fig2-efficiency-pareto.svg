@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 445" width="900" height="445" style="font-family:-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;background:#ffffff;">
+  <rect x="0.5" y="0.5" width="899" height="444" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="30" y="36" font-size="18" font-weight="700" fill="#0f172a">图 2 · 同样跑 500 步：换一套框架与标签，准确率、长度和稳态全变了</text>
+  <text x="30" y="58" font-size="12.5" fill="#64748b">左：500 步爬坡轨迹与 A2 长标题消融暴跌；右：精度 vs 长度/调用次数/方差的帕累托对比</text>
+  <line x1="64" y1="374.0" x2="530" y2="374.0" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="56" y="378.0" text-anchor="end" font-size="11" fill="#64748b">10%</text>
+  <line x1="64" y1="313.6" x2="530" y2="313.6" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="56" y="317.6" text-anchor="end" font-size="11" fill="#64748b">30%</text>
+  <line x1="64" y1="253.1" x2="530" y2="253.1" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="56" y="257.1" text-anchor="end" font-size="11" fill="#64748b">50%</text>
+  <line x1="64" y1="192.7" x2="530" y2="192.7" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="56" y="196.7" text-anchor="end" font-size="11" fill="#64748b">70%</text>
+  <line x1="64" y1="132.2" x2="530" y2="132.2" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="56" y="136.2" text-anchor="end" font-size="11" fill="#64748b">90%</text>
+  <line x1="64" y1="102.0" x2="530" y2="102.0" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="56" y="106.0" text-anchor="end" font-size="11" fill="#64748b">100%</text>
+  <line x1="64.0" y1="102" x2="64.0" y2="374" stroke="#f8fafc" stroke-width="1"/>
+  <text x="64.0" y="394" text-anchor="middle" font-size="11" fill="#64748b">0</text>
+  <line x1="157.2" y1="102" x2="157.2" y2="374" stroke="#f8fafc" stroke-width="1"/>
+  <text x="157.2" y="394" text-anchor="middle" font-size="11" fill="#64748b">100</text>
+  <line x1="250.4" y1="102" x2="250.4" y2="374" stroke="#f8fafc" stroke-width="1"/>
+  <text x="250.4" y="394" text-anchor="middle" font-size="11" fill="#64748b">200</text>
+  <line x1="343.6" y1="102" x2="343.6" y2="374" stroke="#f8fafc" stroke-width="1"/>
+  <text x="343.6" y="394" text-anchor="middle" font-size="11" fill="#64748b">300</text>
+  <line x1="436.8" y1="102" x2="436.8" y2="374" stroke="#f8fafc" stroke-width="1"/>
+  <text x="436.8" y="394" text-anchor="middle" font-size="11" fill="#64748b">400</text>
+  <line x1="530.0" y1="102" x2="530.0" y2="374" stroke="#f8fafc" stroke-width="1"/>
+  <text x="530.0" y="394" text-anchor="middle" font-size="11" fill="#64748b">500</text>
+  <text x="297.0" y="418" text-anchor="middle" font-size="11.5" fill="#475569">RL 训练步数（0 → 500 步）</text>
+  <line x1="64" y1="84" x2="84" y2="84" stroke="#94a3b8" stroke-width="2.2" stroke-dasharray="5,3"/>
+  <text x="89" y="88" font-size="10.8" fill="#475569">P0 纯RL (96.1%)</text>
+  <line x1="194" y1="84" x2="214" y2="84" stroke="#0d9488" stroke-width="2.4"/>
+  <text x="219" y="88" font-size="10.8" fill="#0f766e">H2 逆推 (93.8%)</text>
+  <line x1="322" y1="84" x2="342" y2="84" stroke="#7c3aed" stroke-width="2.8"/>
+  <text x="347" y="88" font-size="10.8" font-weight="700" fill="#5b21b6">A3 S1–S6 (95.3%)</text>
+  <line x1="464" y1="84" x2="484" y2="84" stroke="#ef4444" stroke-width="2.2"/>
+  <text x="489" y="88" font-size="10.8" fill="#b91c1c">A2 长标题</text>
+  <polyline fill="none" stroke="#94a3b8" stroke-width="2.1" stroke-dasharray="5,3" stroke-linejoin="round" stroke-linecap="round" points="64.0,360.5 87.3,191.7 110.6,175.2 133.9,148.0 157.2,136.2 180.5,131.5 203.8,141.0 227.1,150.4 250.4,136.2 273.7,139.8 297.0,133.9 320.3,120.9 343.6,145.7 366.9,122.1 390.2,131.5 413.5,119.7 436.8,118.5 460.1,116.2 483.4,117.3 506.7,125.6 530.0,113.8"/>
+  <circle cx="64.0" cy="360.5" r="3.5" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="87.3" cy="191.7" r="2.2" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="110.6" cy="175.2" r="2.2" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="133.9" cy="148.0" r="2.2" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="157.2" cy="136.2" r="3.5" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="180.5" cy="131.5" r="2.2" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="203.8" cy="141.0" r="2.2" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="227.1" cy="150.4" r="2.2" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="250.4" cy="136.2" r="2.2" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="273.7" cy="139.8" r="2.2" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="297.0" cy="133.9" r="2.2" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="320.3" cy="120.9" r="2.2" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="343.6" cy="145.7" r="2.2" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="366.9" cy="122.1" r="2.2" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="390.2" cy="131.5" r="2.2" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="413.5" cy="119.7" r="2.2" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="436.8" cy="118.5" r="2.2" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="460.1" cy="116.2" r="3.5" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="483.4" cy="117.3" r="2.2" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="506.7" cy="125.6" r="2.2" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="530.0" cy="113.8" r="3.5" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
+  <polyline fill="none" stroke="#0d9488" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" points="64.0,270.8 87.3,188.2 110.6,194.1 133.9,148.0 157.2,157.5 180.5,141.0 203.8,146.9 227.1,151.6 250.4,138.6 273.7,135.1 297.0,131.5 320.3,133.9 343.6,128.0 366.9,122.1 390.2,124.4 413.5,124.4 436.8,132.7 460.1,122.1 483.4,125.6 506.7,124.4 530.0,120.9"/>
+  <circle cx="64.0" cy="270.8" r="3.5" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="87.3" cy="188.2" r="2.2" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="110.6" cy="194.1" r="2.2" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="133.9" cy="148.0" r="2.2" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="157.2" cy="157.5" r="3.5" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="180.5" cy="141.0" r="2.2" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="203.8" cy="146.9" r="2.2" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="227.1" cy="151.6" r="2.2" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="250.4" cy="138.6" r="2.2" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="273.7" cy="135.1" r="2.2" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="297.0" cy="131.5" r="2.2" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="320.3" cy="133.9" r="2.2" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="343.6" cy="128.0" r="2.2" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="366.9" cy="122.1" r="2.2" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="390.2" cy="124.4" r="2.2" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="413.5" cy="124.4" r="2.2" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="436.8" cy="132.7" r="2.2" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="460.1" cy="122.1" r="3.5" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="483.4" cy="125.6" r="2.2" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="506.7" cy="124.4" r="2.2" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="530.0" cy="120.9" r="3.5" fill="#0d9488" stroke="#ffffff" stroke-width="1"/>
+  <polyline fill="none" stroke="#ef4444" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="64.0,264.9 87.3,236.6 110.6,181.1 133.9,181.1 157.2,175.2"/>
+  <circle cx="64.0" cy="264.9" r="3.5" fill="#ef4444" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="87.3" cy="236.6" r="2.2" fill="#ef4444" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="110.6" cy="181.1" r="2.2" fill="#ef4444" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="133.9" cy="181.1" r="2.2" fill="#ef4444" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="157.2" cy="175.2" r="3.5" fill="#ef4444" stroke="#ffffff" stroke-width="1"/>
+  <polyline fill="none" stroke="#7c3aed" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" points="64.0,282.6 87.3,183.5 110.6,177.6 133.9,146.9 157.2,153.9 180.5,138.6 203.8,132.7 227.1,145.7 250.4,124.4 273.7,126.8 297.0,117.3 320.3,137.4 343.6,123.2 366.9,122.1 390.2,123.2 413.5,117.3 436.8,123.2 460.1,116.2 483.4,125.6 506.7,124.4 530.0,116.2"/>
+  <circle cx="64.0" cy="282.6" r="3.5" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="87.3" cy="183.5" r="2.2" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="110.6" cy="177.6" r="2.2" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="133.9" cy="146.9" r="2.2" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="157.2" cy="153.9" r="3.5" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="180.5" cy="138.6" r="2.2" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="203.8" cy="132.7" r="2.2" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="227.1" cy="145.7" r="2.2" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="250.4" cy="124.4" r="2.2" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="273.7" cy="126.8" r="2.2" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="297.0" cy="117.3" r="2.2" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="320.3" cy="137.4" r="2.2" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="343.6" cy="123.2" r="2.2" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="366.9" cy="122.1" r="2.2" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="390.2" cy="123.2" r="2.2" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="413.5" cy="117.3" r="2.2" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="436.8" cy="123.2" r="2.2" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="460.1" cy="116.2" r="3.5" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="483.4" cy="125.6" r="2.2" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="506.7" cy="124.4" r="2.2" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="530.0" cy="116.2" r="3.5" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/>
+  <line x1="157.2" y1="180.2" x2="201.2" y2="217.2" stroke="#ef4444" stroke-width="1.2"/>
+  <rect x="171.2" y="217.2" width="212" height="36" rx="6" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="277.2" y="232.2" text-anchor="middle" font-size="10.2" font-weight="700" fill="#b91c1c">A2 消融早停 @100s：75.8% (-11.7pp)</text>
+  <text x="277.2" y="246.2" text-anchor="middle" font-size="9.8" fill="#dc2626">对 0.6B，单 token S1..S6 完胜英文长标题</text>
+  <line x1="67.7" y1="271.2" x2="106.9" y2="295.4" stroke="#0f766e" stroke-width="1" opacity="0.7"/>
+  <text x="110.6" y="298.4" font-size="10.2" font-weight="700" fill="#0f766e">20步轻SFT起步 40%–44%</text>
+  <text x="78.9" y="364.6" font-size="10" fill="#64748b">纯RL起步 14.5%</text>
+  <rect x="556" y="76" width="316" height="340" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="572" y="102" font-size="13" font-weight="700" fill="#0f172a">500 步综合效率对比（帕累托权衡）</text>
+  <text x="572" y="128" font-size="11" font-weight="700" fill="#1e293b">末 20 步平均输出长度（越短越省算力）</text>
+  <text x="572" y="150" font-size="10.2" fill="#475569">P0 纯 RL</text>
+  <rect x="638" y="140" width="121.5" height="12" rx="3.5" fill="#94a3b8"/>
+  <text x="765.5" y="150" font-size="10" font-weight="700" fill="#94a3b8">414 tok</text>
+  <text x="572" y="172" font-size="10.2" fill="#475569">H2 逆推</text>
+  <rect x="638" y="162" width="114.6" height="12" rx="3.5" fill="#0d9488"/>
+  <text x="758.6" y="172" font-size="10" font-weight="700" fill="#0d9488">391 tok</text>
+  <text x="572" y="194" font-size="10.2" fill="#475569">A3 S1–S6</text>
+  <rect x="638" y="184" width="86.9" height="12" rx="3.5" fill="#7c3aed"/>
+  <text x="730.9" y="194" font-size="10" font-weight="700" fill="#7c3aed">296 tok (-28.5%)</text>
+  <text x="572" y="224" font-size="11" font-weight="700" fill="#1e293b">成功样本平均工具调用（越少越像直觉）</text>
+  <text x="572" y="246" font-size="10.2" fill="#475569">P0 纯 RL</text>
+  <rect x="638" y="236" width="118.2" height="12" rx="3.5" fill="#94a3b8"/>
+  <text x="762.2" y="246" font-size="10" font-weight="700" fill="#94a3b8">9.4 次</text>
+  <text x="572" y="268" font-size="10.2" fill="#475569">H2 逆推</text>
+  <rect x="638" y="258" width="47.8" height="12" rx="3.5" fill="#0d9488"/>
+  <text x="691.8" y="268" font-size="10" font-weight="700" fill="#0d9488">3.8 次 (-60%!)</text>
+  <text x="572" y="290" font-size="10.2" fill="#475569">A3 S1–S6</text>
+  <rect x="638" y="280" width="80.5" height="12" rx="3.5" fill="#7c3aed"/>
+  <text x="724.5" y="290" font-size="10" font-weight="700" fill="#7c3aed">6.4 次 @s499</text>
+  <text x="572" y="320" font-size="11" font-weight="700" fill="#1e293b">后半程稳态方差 s350–500（越小越稳）</text>
+  <text x="572" y="342" font-size="10.2" fill="#475569">P0 纯 RL</text>
+  <rect x="638" y="332" width="112.8" height="12" rx="3.5" fill="#94a3b8"/>
+  <text x="756.8" y="342" font-size="10" font-weight="700" fill="#94a3b8">±1.88%</text>
+  <text x="572" y="364" font-size="10.2" fill="#475569">H2 逆推</text>
+  <rect x="638" y="354" width="69.6" height="12" rx="3.5" fill="#0d9488"/>
+  <text x="713.6" y="364" font-size="10" font-weight="700" fill="#0d9488">±1.16% (-38%)</text>
+  <text x="572" y="386" font-size="10.2" fill="#475569">A3 S1–S6</text>
+  <rect x="638" y="376" width="76.2" height="12" rx="3.5" fill="#7c3aed"/>
+  <text x="720.2" y="386" font-size="10" font-weight="700" fill="#7c3aed">±1.27% (-32%)</text>
+</svg>

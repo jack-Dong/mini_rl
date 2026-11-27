@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 385" width="900" height="385" style="font-family:-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;background:#ffffff;">
+  <rect x="0.5" y="0.5" width="899" height="384" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="30" y="36" font-size="18" font-weight="700" fill="#0f172a">总览 · 10 条示范引导对照实验：控制变量与逐轮唯一改动</text>
+  <rect x="28" y="48" width="844" height="34" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="42" y="69" font-size="11.5" font-weight="700" fill="#334155">全部相同：</text>
+  <text x="108" y="69" font-size="11.2" fill="#475569">基座 Qwen3-0.6B  ·  相同计算器环境  ·  测试时零提示裸考（固定 256 题五技能均匀考卷，基座裸考 12.9%）</text>
+  <rect x="28" y="90" width="844" height="28" rx="6" fill="#0f172a"/>
+  <text x="40.0" y="108" text-anchor="start" font-size="11" font-weight="700" fill="#f8fafc">实验</text>
+  <text x="150.0" y="108" text-anchor="start" font-size="11" font-weight="700" fill="#f8fafc">10 条示范框架</text>
+  <text x="304.0" y="108" text-anchor="start" font-size="11" font-weight="700" fill="#f8fafc">自举与锚定改动</text>
+  <text x="537.0" y="108" text-anchor="middle" font-size="11" font-weight="700" fill="#f8fafc">RL 步数</text>
+  <text x="628.0" y="108" text-anchor="middle" font-size="11" font-weight="700" fill="#f8fafc">终评</text>
+  <text x="686.0" y="108" text-anchor="start" font-size="11" font-weight="700" fill="#f8fafc">工具/长度效率</text>
+  <rect x="28" y="122" width="844" height="32" rx="4" fill="#ffffff"/>
+  <line x1="28" y1="154" x2="872" y2="154" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="40" y="142" font-size="11.2" font-weight="700" fill="#0f172a">P0 纯RL对照</text>
+  <text x="150.0" y="142" text-anchor="start" font-size="10.2" fill="#64748b">无（0 示范）</text>
+  <text x="304.0" y="142" text-anchor="start" font-size="10.2" fill="#64748b">500 步纯 RL 硬搜</text>
+  <text x="537.0" y="142" text-anchor="middle" font-size="10.2" fill="#64748b">500s</text>
+  <text x="628.0" y="142" text-anchor="middle" font-size="10.2" fill="#64748b">96.09%</text>
+  <text x="686.0" y="142" text-anchor="start" font-size="10.2" fill="#64748b">均调 9.4次 · 末20长 414</text>
+  <rect x="28" y="156" width="844" height="32" rx="4" fill="#f8fafc"/>
+  <line x1="28" y1="188" x2="872" y2="188" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="40" y="176" font-size="11.2" font-weight="700" fill="#0f172a">H1-A 逆推纯解</text>
+  <rect x="148" y="161" width="148" height="22" rx="5" fill="#dbeafe"/>
+  <text x="154.0" y="176" text-anchor="start" font-size="10.2" font-weight="700" fill="#1d4ed8">人类逆推（10条）</text>
+  <rect x="302" y="161" width="194" height="22" rx="5" fill="#dbeafe"/>
+  <text x="308.0" y="176" text-anchor="start" font-size="10.2" font-weight="700" fill="#1d4ed8">只留正确解 + 轻SFT20步</text>
+  <text x="537.0" y="176" text-anchor="middle" font-size="10.2" fill="#64748b">100s</text>
+  <text x="628.0" y="176" text-anchor="middle" font-size="10.2" fill="#64748b">78.52%</text>
+  <rect x="684" y="161" width="182" height="22" rx="5" fill="#dbeafe"/>
+  <text x="690.0" y="176" text-anchor="start" font-size="10.2" font-weight="700" fill="#1d4ed8">均调 2.5次 · 遇难早放弃</text>
+  <rect x="28" y="190" width="844" height="32" rx="4" fill="#ffffff"/>
+  <line x1="28" y1="222" x2="872" y2="222" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="40" y="210" font-size="11.2" font-weight="700" fill="#0f172a">H1-B 逆推纠错</text>
+  <text x="150.0" y="210" text-anchor="start" font-size="10.2" fill="#64748b">人类逆推（10条）</text>
+  <rect x="302" y="195" width="194" height="22" rx="5" fill="#dbeafe"/>
+  <text x="308.0" y="210" text-anchor="start" font-size="10.2" font-weight="700" fill="#1d4ed8">+缝合“首轮错→校验→换枝”</text>
+  <text x="537.0" y="210" text-anchor="middle" font-size="10.2" fill="#64748b">100s</text>
+  <rect x="578" y="195" width="100" height="22" rx="5" fill="#dbeafe"/>
+  <text x="628.0" y="210" text-anchor="middle" font-size="10.2" font-weight="700" fill="#1d4ed8">81.64%</text>
+  <rect x="684" y="195" width="182" height="22" rx="5" fill="#dbeafe"/>
+  <text x="690.0" y="210" text-anchor="start" font-size="10.2" font-weight="700" fill="#1d4ed8">均调 4.8次 · +3.1pp</text>
+  <rect x="28" y="224" width="844" height="32" rx="4" fill="#f8fafc"/>
+  <line x1="28" y1="256" x2="872" y2="256" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="40" y="244" font-size="11.2" font-weight="700" fill="#0f172a">H2 逆推500步</text>
+  <text x="150.0" y="244" text-anchor="start" font-size="10.2" fill="#64748b">人类逆推（10条）</text>
+  <rect x="302" y="229" width="194" height="22" rx="5" fill="#ccfbf1"/>
+  <text x="308.0" y="244" text-anchor="start" font-size="10.2" font-weight="700" fill="#0f766e">撤效率扣分 + 0.05 锚定</text>
+  <rect x="502" y="229" width="70" height="22" rx="5" fill="#ccfbf1"/>
+  <text x="537.0" y="244" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0f766e">500s</text>
+  <rect x="578" y="229" width="100" height="22" rx="5" fill="#ccfbf1"/>
+  <text x="628.0" y="244" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0f766e">93.75%</text>
+  <rect x="684" y="229" width="182" height="22" rx="5" fill="#ccfbf1"/>
+  <text x="690.0" y="244" text-anchor="start" font-size="10.2" font-weight="700" fill="#0f766e">均调 3.8次 (-60%) · 391 tok</text>
+  <rect x="28" y="258" width="844" height="32" rx="4" fill="#ffffff"/>
+  <line x1="28" y1="290" x2="872" y2="290" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="40" y="278" font-size="11.2" font-weight="700" fill="#0f172a">A1 枚举先导</text>
+  <rect x="148" y="263" width="148" height="22" rx="5" fill="#ede9fe"/>
+  <text x="154.0" y="278" text-anchor="start" font-size="10.2" font-weight="700" fill="#6d28d9">S1–S6 分阶段枚举</text>
+  <rect x="302" y="263" width="194" height="22" rx="5" fill="#ede9fe"/>
+  <text x="308.0" y="278" text-anchor="start" font-size="10.2" font-weight="700" fill="#6d28d9">退火锚定 0.05→0.01</text>
+  <text x="537.0" y="278" text-anchor="middle" font-size="10.2" fill="#64748b">100s</text>
+  <rect x="578" y="263" width="100" height="22" rx="5" fill="#ede9fe"/>
+  <text x="628.0" y="278" text-anchor="middle" font-size="10.2" font-weight="700" fill="#6d28d9">87.50%*</text>
+  <rect x="684" y="263" width="182" height="22" rx="5" fill="#ede9fe"/>
+  <text x="690.0" y="278" text-anchor="start" font-size="10.2" font-weight="700" fill="#6d28d9">峰值 89.1% · 336 tok</text>
+  <rect x="28" y="292" width="844" height="32" rx="4" fill="#f8fafc"/>
+  <line x1="28" y1="324" x2="872" y2="324" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="40" y="312" font-size="11.2" font-weight="700" fill="#0f172a">A2 标题消融</text>
+  <rect x="148" y="297" width="148" height="22" rx="5" fill="#fee2e2"/>
+  <text x="154.0" y="312" text-anchor="start" font-size="10.2" font-weight="700" fill="#b91c1c">改英文长标题 CamelCase</text>
+  <rect x="302" y="297" width="194" height="22" rx="5" fill="#d1fae5"/>
+  <text x="308.0" y="312" text-anchor="start" font-size="10.2" font-weight="700" fill="#047857">+禁伪造&lt;out&gt; +单轮解析</text>
+  <rect x="502" y="297" width="70" height="22" rx="5" fill="#fee2e2"/>
+  <text x="537.0" y="312" text-anchor="middle" font-size="10.2" font-weight="700" fill="#b91c1c">100s 早停</text>
+  <rect x="578" y="297" width="100" height="22" rx="5" fill="#fee2e2"/>
+  <text x="628.0" y="312" text-anchor="middle" font-size="10.2" font-weight="700" fill="#b91c1c">75.78% ↓</text>
+  <rect x="684" y="297" width="182" height="22" rx="5" fill="#fee2e2"/>
+  <text x="690.0" y="312" text-anchor="start" font-size="10.2" font-weight="700" fill="#b91c1c">0伪造 / 重复-80%，但路由跌</text>
+  <rect x="28" y="326" width="844" height="32" rx="4" fill="#ffffff"/>
+  <line x1="28" y1="358" x2="872" y2="358" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="40" y="346" font-size="11.2" font-weight="700" fill="#0f172a">A3 枚举500步</text>
+  <rect x="148" y="331" width="148" height="22" rx="5" fill="#d1fae5"/>
+  <text x="154.0" y="346" text-anchor="start" font-size="10.2" font-weight="700" fill="#047857">回归紧凑 S1–S6</text>
+  <rect x="302" y="331" width="194" height="22" rx="5" fill="#d1fae5"/>
+  <text x="308.0" y="346" text-anchor="start" font-size="10.2" font-weight="700" fill="#047857">保留全部修复 + 退火锚定</text>
+  <rect x="502" y="331" width="70" height="22" rx="5" fill="#d1fae5"/>
+  <text x="537.0" y="346" text-anchor="middle" font-size="10.2" font-weight="700" fill="#047857">500s</text>
+  <rect x="578" y="331" width="100" height="22" rx="5" fill="#d1fae5"/>
+  <text x="628.0" y="346" text-anchor="middle" font-size="10.2" font-weight="700" fill="#047857">95.31%!</text>
+  <rect x="684" y="331" width="182" height="22" rx="5" fill="#d1fae5"/>
+  <text x="690.0" y="346" text-anchor="start" font-size="10.2" font-weight="700" fill="#047857">296 tok (-28.5%) · 0/140伪造</text>
+  <text x="32" y="373" font-size="10.5" fill="#64748b">注：H 系列与 A 系列仅人工手写 10 条零泄漏示范，经 3-shot 上下文自举扩充训练池、20 步轻 SFT 后进入去提示 RL；*A1 在第 80 步即触顶 89.06%。</text>
+</svg>

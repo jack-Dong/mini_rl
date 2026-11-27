@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 445" width="900" height="445" style="font-family:-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;background:#ffffff;">
+  <rect x="0.5" y="0.5" width="899" height="444" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="30" y="36" font-size="18" font-weight="700" fill="#0f172a">图 1 · Neon 改出的三代 SFT 草稿：把“没命中时下一步试什么”全写死</text>
+  <text x="30" y="58" font-size="12.5" fill="#64748b">好示范不只是每步都对，而是把答案盖住以后，0.6B 小模型照着草稿规矩依然能一步步推出来</text>
+  <rect x="28" y="74" width="414" height="350" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="46" y="99" font-size="13.2" font-weight="700" fill="#0f172a">改版① · 拿 [7, 12, 5] 凑 119（消灭倒推整除）</text>
+  <rect x="44" y="112" width="382" height="110" rx="8" fill="#fff1f2" stroke="#fecdd3"/>
+  <text x="58" y="132" font-size="11.2" font-weight="700" fill="#9f1239">F1 逆向折半（痛点：逼 0.6B 心算 119 % 7 == 0）</text>
+  <text x="58" y="153" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.1" fill="#334155">Sort [12, 7, 5], T = 119.</text>
+  <text x="58" y="171" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.1" fill="#334155">(12,7)|5 need [119-5=114, 119+5=124]  # 跳过除法</text>
+  <text x="58" y="189" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.1" fill="#334155">(12,5)|7 need [..., 119/7=17]: 12+5=17 -> HIT!</text>
+  <text x="58" y="211" font-size="10.2" font-weight="600" fill="#be123c">→ 小模型根本算不准三位数整除，括号乘法仅 43.1%</text>
+  <rect x="44" y="234" width="382" height="176" rx="8" fill="#ecfdf5" stroke="#a7f3d0"/>
+  <text x="58" y="254" font-size="11.2" font-weight="700" fill="#065f46">F2 前向枚举 v1（零除法：全换小数字顺向乘）</text>
+  <text x="58" y="276" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.1" font-weight="400" fill="#334155">(12,7)|5:  12+7=19 -&gt; +5=24, -5=14, *5=95</text>
+  <text x="58" y="296" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.1" font-weight="400" fill="#334155">           12-7=5  -&gt; +5=10, -5=0,  *5=25</text>
+  <text x="58" y="316" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.1" font-weight="400" fill="#334155">           12*7=84 -&gt; +5=89, -5=79, *5=420</text>
+  <text x="58" y="336" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.1" font-weight="700" fill="#047857">(12,5)|7:  12+5=17 -&gt; +7=24, -7=10, *7=119 == T!</text>
+  <text x="58" y="356" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.1" font-weight="700" fill="#047857">&lt;answer&gt; (12 + 5) * 7 &lt;/answer&gt;</text>
+  <text x="58" y="396" font-size="10.2" font-weight="700" fill="#047857">→ 走不通的分支照样留痕；括号乘法直飙 98%–100%！</text>
+  <rect x="458" y="74" width="414" height="350" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="476" y="99" font-size="13.2" font-weight="700" fill="#0f172a">改版② · 拿 [10, 17, 14] 凑 2（补齐最后 6/7 错题）</text>
+  <rect x="474" y="112" width="382" height="110" rx="8" fill="#fffbeb" stroke="#fde68a"/>
+  <text x="488" y="132" font-size="11.2" font-weight="700" fill="#92400e">F2 遗留盲区（只剩 7 错题，6 道都是 w/(u±v)=T）</text>
+  <text x="488" y="155" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.1" fill="#334155">(17,14)|10: 17-14=3 -> +10=13, 10-3=7  # 不写除法</text>
+  <text x="488" y="175" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.1" fill="#334155">(17,10)|14: 17-10=7 -> 14/7=2 == T!    # 凭空跳出</text>
+  <text x="488" y="211" font-size="10.2" font-weight="600" fill="#b45309">→ 平时不写、命中才写，小模型学不会什么时候该除</text>
+  <rect x="474" y="234" width="382" height="176" rx="8" fill="#f5f3ff" stroke="#ddd6fe"/>
+  <text x="488" y="254" font-size="11.2" font-weight="700" fill="#5b21b6">F3 前向枚举 v2（无条件显式写 *T=val*T 查 ==w）</text>
+  <text x="488" y="276" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.1" font-weight="400" fill="#334155">(17,14)|10: 17-14=3 -&gt; +10=13, 10-3=7, *T=6</text>
+  <text x="488" y="296" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.1" font-weight="400" fill="#7c3aed">            # 没命中也照写 *T，形成肌肉记忆！</text>
+  <text x="488" y="316" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.1" font-weight="400" fill="#334155">(17,10)|14: 17-10=7 -&gt; +14=21, 14-7=7,</text>
+  <text x="488" y="336" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.1" font-weight="700" fill="#6d28d9">            *T=14 == w -&gt; 14/(17-10)=2 == T!</text>
+  <text x="488" y="356" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.1" font-weight="700" fill="#6d28d9">&lt;answer&gt; 14 / (17 - 10) &lt;/answer&gt;</text>
+  <text x="488" y="396" font-size="10.2" font-weight="700" fill="#5b21b6">→ 再把 u/v 提前，纯 SFT 就冲到 94.92%，终评 98.44%！</text>
+</svg>

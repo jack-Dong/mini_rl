@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 505" width="900" height="505" style="font-family:-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;background:#ffffff;">
+  <rect x="0.5" y="0.5" width="899" height="504" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="30" y="36" font-size="18" font-weight="700" fill="#0f172a">图 2 · 改一条 Reward，草稿怎么变？——行为数据与真实错卷对比</text>
+  <text x="30" y="58" font-size="12.5" fill="#64748b">左：没反馈/过程奖，工具要么造假要么被弃用；右：把 (dup) 写进 Reward，连没做对的错卷也学会了“不走回头路”</text>
+  <rect x="28" y="74" width="410" height="278" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="46" y="98" font-size="13" font-weight="700" fill="#0f172a">A · 工具保卫战（T2 vs T3 vs T4）</text>
+  <rect x="46" y="110" width="10" height="10" rx="2" fill="#10b981"/>
+  <text x="61" y="119" font-size="10.8" fill="#334155">真实调用 &lt;calc&gt; 占比</text>
+  <rect x="196" y="110" width="10" height="10" rx="2" fill="#ef4444"/>
+  <text x="211" y="119" font-size="10.8" fill="#334155">失败样本伪造 &lt;out&gt; 率</text>
+  <line x1="66" y1="294.0" x2="416" y2="294.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="60" y="298.0" text-anchor="end" font-size="10.2" fill="#64748b">0%</text>
+  <line x1="66" y1="225.0" x2="416" y2="225.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="60" y="229.0" text-anchor="end" font-size="10.2" fill="#64748b">50%</text>
+  <line x1="66" y1="156.0" x2="416" y2="156.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="60" y="160.0" text-anchor="end" font-size="10.2" fill="#64748b">100%</text>
+  <rect x="90" y="156.0" width="32" height="138.0" rx="4" fill="#10b981"/>
+  <text x="106" y="151.0" text-anchor="middle" font-size="10.8" font-weight="700" fill="#047857">100%</text>
+  <rect x="128" y="190.5" width="32" height="103.5" rx="4" fill="#ef4444"/>
+  <text x="144" y="185.5" text-anchor="middle" font-size="10.8" font-weight="700" fill="#b91c1c">75%</text>
+  <text x="125" y="310" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">T2</text>
+  <text x="125" y="324" text-anchor="middle" font-size="9.8" fill="#64748b">限12次 · 无反馈</text>
+  <text x="125" y="339" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">超12次自己编&lt;out&gt;</text>
+  <rect x="200" y="294.0" width="32" height="2.0" rx="4" fill="#10b981"/>
+  <text x="216" y="289.0" text-anchor="middle" font-size="10.8" font-weight="700" fill="#047857">0%</text>
+  <rect x="238" y="294.0" width="32" height="2.0" rx="4" fill="#ef4444"/>
+  <text x="254" y="289.0" text-anchor="middle" font-size="10.8" font-weight="700" fill="#b91c1c">0%</text>
+  <text x="235" y="310" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">T3</text>
+  <text x="235" y="324" text-anchor="middle" font-size="9.8" fill="#64748b">放宽32次 · 无反馈</text>
+  <text x="235" y="339" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">直接弃用计算器!</text>
+  <rect x="310" y="156.0" width="32" height="138.0" rx="4" fill="#10b981"/>
+  <text x="326" y="151.0" text-anchor="middle" font-size="10.8" font-weight="700" fill="#047857">100%</text>
+  <rect x="348" y="294.0" width="32" height="2.0" rx="4" fill="#ef4444"/>
+  <text x="364" y="289.0" text-anchor="middle" font-size="10.8" font-weight="700" fill="#b91c1c">0%</text>
+  <text x="345" y="310" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">T4</text>
+  <text x="345" y="324" text-anchor="middle" font-size="9.8" fill="#64748b">放宽32次 + 反馈/奖</text>
+  <text x="345" y="339" text-anchor="middle" font-size="10" font-weight="700" fill="#047857">真工具 + 0造假</text>
+  <rect x="460" y="74" width="412" height="278" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="478" y="98" font-size="13" font-weight="700" fill="#0f172a">B · 单因子重复惩罚（T4 vs T5）</text>
+  <rect x="478" y="110" width="10" height="10" rx="2" fill="#94a3b8"/>
+  <text x="493" y="119" font-size="10.8" fill="#334155">T4（仅提示不扣分）</text>
+  <rect x="626" y="110" width="10" height="10" rx="2" fill="#7c3aed"/>
+  <text x="641" y="119" font-size="10.8" fill="#334155">T5（(dup) 写进 Reward）</text>
+  <text x="482" y="148" font-size="11.2" font-weight="600" fill="#1e293b">失败轨迹平均重复调用（错卷）</text>
+  <text x="854" y="148" text-anchor="end" font-size="10.5" font-weight="700" fill="#6d28d9">-71%（错卷也会避重!）</text>
+  <rect x="482" y="156" width="218.6" height="14" rx="4" fill="#cbd5e1"/>
+  <text x="706.6" y="167" font-size="10.5" fill="#475569">5.55次</text>
+  <rect x="482" y="174" width="63.0" height="14" rx="4" fill="#7c3aed"/>
+  <text x="551.0" y="185" font-size="10.5" font-weight="700" fill="#6d28d9">1.60次</text>
+  <text x="482" y="214" font-size="11.2" font-weight="600" fill="#1e293b">成功轨迹平均重复调用</text>
+  <text x="854" y="214" text-anchor="end" font-size="10.5" font-weight="700" fill="#6d28d9">-78%（触发率 40%→15%）</text>
+  <rect x="482" y="222" width="153.6" height="14" rx="4" fill="#cbd5e1"/>
+  <text x="641.6" y="233" font-size="10.5" fill="#475569">0.90次</text>
+  <rect x="482" y="240" width="34.1" height="14" rx="4" fill="#7c3aed"/>
+  <text x="522.1" y="251" font-size="10.5" font-weight="700" fill="#6d28d9">0.20次</text>
+  <text x="482" y="280" font-size="11.2" font-weight="600" fill="#1e293b">第 40 步测试集解题率</text>
+  <text x="854" y="280" text-anchor="end" font-size="10.5" font-weight="700" fill="#6d28d9">+9.0 pp（采样效率飙升）</text>
+  <rect x="482" y="288" width="183.0" height="14" rx="4" fill="#cbd5e1"/>
+  <text x="671.0" y="299" font-size="10.5" fill="#475569">71.5%</text>
+  <rect x="482" y="306" width="206.1" height="14" rx="4" fill="#7c3aed"/>
+  <text x="694.1" y="317" font-size="10.5" font-weight="700" fill="#6d28d9">80.5%</text>
+  <rect x="28" y="366" width="410" height="120" rx="10" fill="#fff1f2" stroke="#fecdd3"/>
+  <text x="44" y="388" font-size="11.8" font-weight="700" fill="#9f1239">真实错卷 · T4（仅提示不扣分）：明明写了 (dup) 照样回头</text>
+  <text x="44" y="408" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.2" fill="#334155">&lt;calc&gt; 17 + 2 * 1 &lt;/calc&gt;&lt;out&gt;19&lt;/out&gt;        # 刚算过</text>
+  <text x="44" y="425" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.2" fill="#334155">&lt;calc&gt; 2 * 17 + 1 &lt;/calc&gt;&lt;out&gt;35&lt;/out&gt;</text>
+  <text x="44" y="442" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.2" fill="#be123c" font-weight="700">&lt;calc&gt; 17 + 2 * 1 &lt;/calc&gt;&lt;out&gt;19 (dup)&lt;/out&gt; # 又绕回来！</text>
+  <text x="44" y="460" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.2" fill="#334155">&lt;calc&gt; 1 + (17 * 2) &lt;/calc&gt;&lt;out&gt;35&lt;/out&gt;     # 原地打转 9 次至截断</text>
+  <text x="44" y="476" font-size="10" fill="#9f1239">20 条错卷中 18 条反复踩旧坑（均重复 5.55 次）</text>
+  <rect x="460" y="366" width="412" height="120" rx="10" fill="#f5f3ff" stroke="#ddd6fe"/>
+  <text x="476" y="388" font-size="11.8" font-weight="700" fill="#5b21b6">真实草稿 · T5（(dup) 直接扣分）：没给示范，自己学会换枝</text>
+  <text x="476" y="408" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.2" fill="#334155">&lt;calc&gt; (7 * 23) + 10 &lt;/calc&gt;&lt;out&gt;171&lt;/out&gt;   # 过大 → 换组合</text>
+  <text x="476" y="425" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.2" fill="#334155">&lt;calc&gt; 7 * (23 + 10) &lt;/calc&gt;&lt;out&gt;231&lt;/out&gt;   # 不回头</text>
+  <text x="476" y="442" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.2" fill="#334155">&lt;calc&gt; (7 + 23) * 10 &lt;/calc&gt;&lt;out&gt;300&lt;/out&gt;   # 继续探新分支</text>
+  <text x="476" y="462" font-size="10.5" font-weight="600" fill="#6d28d9">Reward 给“重复”定价（做错也扣 0.03）→ 错卷重复暴降 -71%</text>
+  <text x="476" y="477" font-size="10" fill="#5b21b6">模型自发学会了启发式剪枝：算过行不通的分支，少碰一次</text>
+</svg>

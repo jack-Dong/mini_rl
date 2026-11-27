@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 405" width="900" height="405" style="font-family:-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;background:#ffffff;">
+  <rect x="0.5" y="0.5" width="899" height="404" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="30" y="36" font-size="18" font-weight="700" fill="#0f172a">图 3 · 你教给它的框架，既抬高了上限，也划定了盲区</text>
+  <text x="30" y="58" font-size="12.5" fill="#64748b">左：A3 在最难的双括号桶全面碾压纯 RL（100% / 96.1%），四难桶追平；右：剩下的 12 道错题里 7 道集中在扁平除法</text>
+  <rect x="28" y="74" width="474" height="308" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="44" y="99" font-size="13" font-weight="700" fill="#0f172a">A · 500 步终评五技能对比（%）</text>
+  <rect x="44" y="110" width="9" height="9" rx="2" fill="#94a3b8"/>
+  <text x="58" y="118" font-size="10.5" fill="#475569">P0 纯RL (96.1%)</text>
+  <rect x="172" y="110" width="9" height="9" rx="2" fill="#0d9488"/>
+  <text x="186" y="118" font-size="10.5" fill="#0f766e">H2 逆推 (93.8%)</text>
+  <rect x="296" y="110" width="9" height="9" rx="2" fill="#7c3aed"/>
+  <text x="310" y="118" font-size="10.5" font-weight="700" fill="#5b21b6">A3 S1–S6 (95.3%)</text>
+  <line x1="66" y1="322.0" x2="484" y2="322.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="60" y="326.0" text-anchor="end" font-size="10.2" fill="#64748b">80%</text>
+  <line x1="66" y1="278.0" x2="484" y2="278.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="60" y="282.0" text-anchor="end" font-size="10.2" fill="#64748b">85%</text>
+  <line x1="66" y1="234.0" x2="484" y2="234.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="60" y="238.0" text-anchor="end" font-size="10.2" fill="#64748b">90%</text>
+  <line x1="66" y1="190.0" x2="484" y2="190.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="60" y="194.0" text-anchor="end" font-size="10.2" fill="#64748b">95%</text>
+  <line x1="66" y1="146.0" x2="484" y2="146.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="60" y="150.0" text-anchor="end" font-size="10.2" fill="#64748b">100%</text>
+  <rect x="82" y="146.0" width="17" height="176.0" rx="3.5" fill="#94a3b8"/>
+  <rect x="102" y="146.0" width="17" height="176.0" rx="3.5" fill="#0d9488"/>
+  <rect x="122" y="179.4" width="17" height="142.6" rx="3.5" fill="#7c3aed"/>
+  <text x="130.5" y="174.4" text-anchor="middle" font-size="9.8" font-weight="700" fill="#6d28d9">96.2</text>
+  <text x="110" y="340" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">纯加减</text>
+  <rect x="162" y="180.3" width="17" height="141.7" rx="3.5" fill="#94a3b8"/>
+  <rect x="182" y="214.6" width="17" height="107.4" rx="3.5" fill="#0d9488"/>
+  <rect x="202" y="163.6" width="17" height="158.4" rx="3.5" fill="#7c3aed"/>
+  <text x="210.5" y="158.6" text-anchor="middle" font-size="9.8" font-weight="700" fill="#6d28d9">98.0</text>
+  <text x="190" y="340" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">扁平乘</text>
+  <rect x="242" y="146.0" width="17" height="176.0" rx="3.5" fill="#94a3b8"/>
+  <rect x="262" y="249.8" width="17" height="72.2" rx="3.5" fill="#0d9488"/>
+  <rect x="282" y="266.6" width="17" height="55.4" rx="3.5" fill="#f59e0b"/>
+  <text x="290.5" y="261.6" text-anchor="middle" font-size="9.8" font-weight="700" fill="#b45309">86.3</text>
+  <text x="270" y="340" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">扁平除</text>
+  <rect x="322" y="180.3" width="17" height="141.7" rx="3.5" fill="#94a3b8"/>
+  <rect x="342" y="163.6" width="17" height="158.4" rx="3.5" fill="#0d9488"/>
+  <rect x="362" y="146.0" width="17" height="176.0" rx="3.5" fill="#7c3aed"/>
+  <text x="370.5" y="141.0" text-anchor="middle" font-size="9.8" font-weight="700" fill="#6d28d9">100!</text>
+  <text x="350" y="340" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">括号乘</text>
+  <rect x="402" y="249.8" width="17" height="72.2" rx="3.5" fill="#94a3b8"/>
+  <rect x="422" y="232.2" width="17" height="89.8" rx="3.5" fill="#0d9488"/>
+  <rect x="442" y="180.3" width="17" height="141.7" rx="3.5" fill="#7c3aed"/>
+  <text x="450.5" y="175.3" text-anchor="middle" font-size="9.8" font-weight="700" fill="#6d28d9">96.1!</text>
+  <text x="430" y="340" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">括号除</text>
+  <text x="44" y="366" font-size="10.5" font-weight="600" fill="#5b21b6">★ A3 括号乘 51/51 满分、括号除 +7.9pp 领先纯 RL；四难桶均分 95.10% 追平纯 RL</text>
+  <rect x="520" y="74" width="352" height="308" rx="10" fill="#fffbeb" stroke="#fde68a"/>
+  <text x="536" y="100" font-size="13" font-weight="700" fill="#92400e">B · 框架的代价：A3 剩余 12 道错题里 7 道是扁平除</text>
+  <text x="536" y="119" font-size="10.8" fill="#78350f">凡是 S4 没及时扫到的 c±a/b、a/b/c，会被推到预算边缘</text>
+  <rect x="534" y="129" width="324" height="26" rx="5" fill="#ffffff" stroke="#fef08a"/>
+  <text x="542" y="146" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="9.8" font-weight="700" fill="#1e293b">[16, 8, 9] → 7</text>
+  <text x="648" y="146" font-size="10" font-weight="700" fill="#047857">正解 9 - 16/8</text>
+  <text x="734" y="146" font-size="9.6" fill="#92400e">S1..S50 没试 c-a/b，截断</text>
+  <rect x="534" y="161" width="324" height="26" rx="5" fill="#ffffff" stroke="#fef08a"/>
+  <text x="542" y="178" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="9.8" font-weight="700" fill="#1e293b">[24, 4, 3] → 2</text>
+  <text x="648" y="178" font-size="10" font-weight="700" fill="#047857">正解 24 / 4 / 3</text>
+  <text x="734" y="178" font-size="9.6" fill="#92400e">试完 24/4-3 就停，漏连除</text>
+  <rect x="534" y="193" width="324" height="26" rx="5" fill="#ffffff" stroke="#fef08a"/>
+  <text x="542" y="210" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="9.8" font-weight="700" fill="#1e293b">[25, 3, 25] → 4</text>
+  <text x="648" y="210" font-size="10" font-weight="700" fill="#047857">正解 3 + 25/25</text>
+  <text x="734" y="210" font-size="9.6" fill="#92400e">跑进 S62 无序枚举，截断</text>
+  <rect x="534" y="225" width="324" height="26" rx="5" fill="#ffffff" stroke="#fef08a"/>
+  <text x="542" y="242" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="9.8" font-weight="700" fill="#1e293b">[10, 20, 22] → 24</text>
+  <text x="648" y="242" font-size="10" font-weight="700" fill="#047857">正解 22 + 20/10</text>
+  <text x="734" y="242" font-size="9.6" fill="#92400e">漏 c+a/b，退回无效组合</text>
+  <rect x="534" y="274" width="324" height="94" rx="7" fill="#fff1f2" stroke="#fecdd3"/>
+  <text x="544" y="294" font-size="11" font-weight="700" fill="#9f1239">最戏剧化的一道错卷 · [6, 19, 24] → 76（第 500 步）</text>
+  <text x="544" y="314" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="9.8" fill="#334155">S30: &lt;calc&gt;24 * 6 - 19&lt;/calc&gt;&lt;out&gt;125 (dup)&lt;/out&gt;</text>
+  <text x="544" y="331" font-family="'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="9.8" font-weight="700" fill="#be123c">S32: &lt;calc&gt;(24 * 19) / 6&lt;/calc&gt;&lt;out&gt;76&lt;/  [撞1024截断!]</text>
+  <text x="544" y="355" font-size="10" fill="#881337">恰在第 39 次计算算中 76，却因前面走远路刚好差 2 个 token 截断</text>
+</svg>
