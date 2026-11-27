@@ -1,0 +1,542 @@
+[TRAIN] 2026-11-26 15:02:13 Starting Exp18-v3 S1-S6 500-step run...
+W1126 15:02:19.157000 54863 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1126 15:02:19.157000 54863 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1126 15:02:19.158000 54863 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+[Exp18v3] device=cuda | attn=sdpa | model=Qwen/Qwen3-0.6B | steps=500
+[Exp18v3 UniformFreshSplit] test=256 (addsub:52 mul_flat:51 div_flat:51 mul_parens:51 div_parens:51) | val=128 (addsub:26 mul_flat:26 div_flat:26 mul_parens:25 div_parens:25) | train=2000 (addsub:400 mul_flat:400 div_flat:400 mul_parens:400 div_parens:400) | raw_unbucketed=2000 (addsub:1100 mul_flat:416 div_flat:216 mul_parens:231 div_parens:37) | strict 3-way disjoint=OK
+(MainProcess pid=54863) INFO 11-26 15:02:43 [startup.py:96] non-default args: {'dtype': 'float16', 'max_model_len': 3072, 'enable_prefix_caching': False, 'gpu_memory_utilization': 0.18, 'max_logprobs': 132, 'disable_log_stats': True}
+(MainProcess pid=54863) WARNING 11-26 15:02:43 [arg_utils.py:2015] The global random seed is set to 0. Since VLLM_ENABLE_V1_MULTIPROCESSING is set to False, this may affect the random state of the Python process that launched vLLM.
+(MainProcess pid=54863) INFO 11-26 15:02:43 [model.py:761] Resolved architecture: Qwen3ForCausalLM
+(MainProcess pid=54863) WARNING 11-26 15:02:43 [model.py:2560] Casting torch.bfloat16 to torch.float16.
+(MainProcess pid=54863) INFO 11-26 15:02:43 [model.py:2214] Using max model len 3072
+(MainProcess pid=54863) INFO 11-26 15:02:43 [scheduler.py:354] Chunked prefill is enabled with max_num_batched_tokens=8192.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+(MainProcess pid=54863) INFO 11-26 15:02:43 [kernel.py:517] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 1500.94it/s]
+(MainProcess pid=54863) INFO 11-26 15:02:47 [core.py:153] Initializing a V1 LLM engine (v0.34.0) with config: model='Qwen/Qwen3-0.6B', speculative_config=None, tokenizer='Qwen/Qwen3-0.6B', skip_tokenizer_init=False, tokenizer_mode=auto, revision=main, tokenizer_revision=main, trust_remote_code=False, dtype=torch.float16, max_seq_len=3072, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=Qwen/Qwen3-0.6B, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::zaya_cca', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::qwen4_exp_qsa_prepare_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::step5_csa_attention', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_token_budget': 5120, 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'use_breakable_cudagraph': False, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'prefill_cudagraph_capture_token_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'max_prefill_cudagraph_capture_tokens': 512, 'decode_cudagraph_capture_request_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256], 'max_decode_cudagraph_capture_requests': 256, 'max_decode_cudagraph_capture_tokens': None, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_rocm_aiter_gemm_warmup=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, monokernel=False, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None, rdna_hybrid_w4a16_prefill_dequant='disable')
+(MainProcess pid=54863) INFO 11-26 15:02:49 [parallel_state.py:1935] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_96af7e5b21c14f698c0883635ee2d999 backend=nccl
+(MainProcess pid=54863) INFO 11-26 15:02:49 [parallel_state.py:2394] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank N/A, EPLB rank N/A
+(MainProcess pid=54863) INFO 11-26 15:02:50 [cuda.py:239] NVIDIA Confidential Computing not detected via NVML
+(MainProcess pid=54863) INFO 11-26 15:02:50 [model_runner.py:412] Loading model from scratch...
+(MainProcess pid=54863) INFO 11-26 15:02:51 [cuda.py:549] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].
+(MainProcess pid=54863) INFO 11-26 15:02:51 [flash_attn.py:1131] Using FlashAttention version 2
+(MainProcess pid=54863) INFO 11-26 15:02:51 [base_loader.py:95] Initializing model took 1.190697 seconds
+(MainProcess pid=54863) INFO 11-26 15:02:52 [weight_utils.py:1154] Filesystem type for checkpoints: OVERLAY. Checkpoint size: 1.40 GiB. Available RAM: 79.76 GiB.
+(MainProcess pid=54863) INFO 11-26 15:02:52 [weight_utils.py:1177] Auto-prefetch is disabled because the filesystem (OVERLAY) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight lm_head.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight embed_tokens.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.0.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.0.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.0.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.0.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.0.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.0.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.1.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.1.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.1.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.1.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.1.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.1.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.10.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.10.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.10.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.10.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.10.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.10.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.11.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.11.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.11.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.11.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.11.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.11.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.12.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.12.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.12.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.12.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.12.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.12.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.13.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.13.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.13.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.13.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.13.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.13.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.14.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.14.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.14.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.14.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.14.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.14.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.15.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.15.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.15.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.15.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.15.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.15.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.16.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.16.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.16.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.16.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.16.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.16.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.17.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.17.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.17.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.17.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.17.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.17.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.18.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.18.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.18.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.18.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.18.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.18.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.19.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.19.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.19.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.19.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.19.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.19.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.2.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.2.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.2.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.2.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.2.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.2.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.20.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.20.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.20.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.20.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.20.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.20.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.21.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.21.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.21.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.21.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.21.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.21.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.22.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.22.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.22.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.22.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.22.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.22.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.23.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.23.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.23.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.23.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.23.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.23.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.24.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.24.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.24.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.24.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.24.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.24.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.25.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.25.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.25.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.25.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.25.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.25.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.26.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.26.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.26.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.26.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.26.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.26.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.27.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.27.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.27.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.27.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.27.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.27.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.3.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.3.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.3.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.3.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.3.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.3.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.4.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.4.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.4.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.4.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.4.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.4.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.5.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.5.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.5.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.5.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.5.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.5.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.6.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.6.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.6.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.6.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.6.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.6.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.7.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.7.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.7.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.7.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.7.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.7.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.8.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.8.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.8.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.8.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.8.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.8.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.9.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.9.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.9.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.9.self_attn.k_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.9.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight layers.9.self_attn.q_norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(MainProcess pid=54863) WARNING 11-26 15:02:52 [utils.py:345] Attempted to load weight norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  1.43it/s]
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  1.43it/s]
+
+(MainProcess pid=54863) INFO 11-26 15:02:52 [default_loader.py:543] Loading weights took 0.73 seconds
+(MainProcess pid=54863) INFO 11-26 15:02:55 [model_runner.py:441] Model loading took 1.12 GiB memory and 5.262473 seconds
+(MainProcess pid=54863) INFO 11-26 15:02:55 [topk_topp_sampler.py:119] Using FlashInfer for top-p & top-k sampling.
+(MainProcess pid=54863) INFO 11-26 15:02:55 [torch_utils.py:301] Reducing Torch threads from 6 to 1 for serving. Set OMP_NUM_THREADS in the external environment to override.
+(MainProcess pid=54863) INFO 11-26 15:02:55 [utils.py:419] Using LBNHC KV cache layout.
+(MainProcess pid=54863) INFO 11-26 15:02:57 [caching.py:368] reconstructed serializable fn from standalone compile artifacts. num_artifacts=3 num_submods=29
+(MainProcess pid=54863) INFO 11-26 15:02:58 [decorators.py:326] [backbone] Directly load AOT compilation from path /root/.cache/vllm/torch_compile_cache/torch_aot_compile/e676cf0fe4e4e79ae0a23f22400b3cb80c4c0c1e3049f0d98a166f4a9519639c/rank_0_0/model
+(MainProcess pid=54863) INFO 11-26 15:02:58 [monitor.py:62] [backbone] torch.compile took 0.22 s in total
+(MainProcess pid=54863) INFO 11-26 15:02:58 [monitor.py:91] [backbone] Initial profiling/warmup run took 0.05 s
+(MainProcess pid=54863) INFO 11-26 15:02:59 [gpu_worker.py:795] Available KV cache memory: 5.29 GiB
+(MainProcess pid=54863) INFO 11-26 15:02:59 [kernel_warmup.py:294] JIT kernel warmup starting.
+(MainProcess pid=54863) INFO 11-26 15:02:59 [kernel_warmup.py:304] JIT kernel warmup finished in 0.00s.
+Capturing CUDA graphs (PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s]Capturing CUDA graphs (PIECEWISE):   4%|▍         | 2/51 [00:00<00:02, 19.18it/s]Capturing CUDA graphs (PIECEWISE):  10%|▉         | 5/51 [00:00<00:02, 20.10it/s]Capturing CUDA graphs (PIECEWISE):  16%|█▌        | 8/51 [00:00<00:02, 20.37it/s]Capturing CUDA graphs (PIECEWISE):  22%|██▏       | 11/51 [00:00<00:01, 20.44it/s]Capturing CUDA graphs (PIECEWISE):  27%|██▋       | 14/51 [00:00<00:01, 20.73it/s]Capturing CUDA graphs (PIECEWISE):  33%|███▎      | 17/51 [00:00<00:01, 20.36it/s]Capturing CUDA graphs (PIECEWISE):  39%|███▉      | 20/51 [00:01<00:01, 18.93it/s]Capturing CUDA graphs (PIECEWISE):  43%|████▎     | 22/51 [00:01<00:01, 18.42it/s]Capturing CUDA graphs (PIECEWISE):  47%|████▋     | 24/51 [00:01<00:01, 18.07it/s]Capturing CUDA graphs (PIECEWISE):  51%|█████     | 26/51 [00:01<00:01, 17.72it/s]Capturing CUDA graphs (PIECEWISE):  55%|█████▍    | 28/51 [00:01<00:01, 17.40it/s]Capturing CUDA graphs (PIECEWISE):  59%|█████▉    | 30/51 [00:01<00:01, 16.98it/s]Capturing CUDA graphs (PIECEWISE):  63%|██████▎   | 32/51 [00:01<00:01, 16.85it/s]Capturing CUDA graphs (PIECEWISE):  67%|██████▋   | 34/51 [00:01<00:00, 17.19it/s]Capturing CUDA graphs (PIECEWISE):  71%|███████   | 36/51 [00:01<00:00, 17.82it/s]Capturing CUDA graphs (PIECEWISE):  75%|███████▍  | 38/51 [00:02<00:00, 18.23it/s]Capturing CUDA graphs (PIECEWISE):  78%|███████▊  | 40/51 [00:02<00:00, 18.26it/s]Capturing CUDA graphs (PIECEWISE):  82%|████████▏ | 42/51 [00:02<00:00, 18.48it/s]Capturing CUDA graphs (PIECEWISE):  86%|████████▋ | 44/51 [00:02<00:00, 18.62it/s]Capturing CUDA graphs (PIECEWISE):  90%|█████████ | 46/51 [00:02<00:00, 18.76it/s]Capturing CUDA graphs (PIECEWISE):  94%|█████████▍| 48/51 [00:02<00:00, 18.70it/s]Capturing CUDA graphs (PIECEWISE):  98%|█████████▊| 50/51 [00:02<00:00, 18.73it/s]Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:02<00:00, 18.61it/s]
+Capturing CUDA graphs (FULL):   0%|          | 0/35 [00:00<?, ?it/s]Capturing CUDA graphs (FULL):   9%|▊         | 3/35 [00:00<00:01, 25.20it/s]Capturing CUDA graphs (FULL):  17%|█▋        | 6/35 [00:00<00:01, 24.39it/s]Capturing CUDA graphs (FULL):  26%|██▌       | 9/35 [00:00<00:01, 24.78it/s]Capturing CUDA graphs (FULL):  34%|███▍      | 12/35 [00:00<00:00, 25.15it/s]Capturing CUDA graphs (FULL):  43%|████▎     | 15/35 [00:00<00:00, 25.35it/s]Capturing CUDA graphs (FULL):  51%|█████▏    | 18/35 [00:00<00:00, 25.46it/s]Capturing CUDA graphs (FULL):  60%|██████    | 21/35 [00:00<00:00, 25.48it/s]Capturing CUDA graphs (FULL):  69%|██████▊   | 24/35 [00:00<00:00, 25.42it/s]Capturing CUDA graphs (FULL):  77%|███████▋  | 27/35 [00:01<00:00, 25.03it/s]Capturing CUDA graphs (FULL):  86%|████████▌ | 30/35 [00:01<00:00, 25.07it/s]Capturing CUDA graphs (FULL):  94%|█████████▍| 33/35 [00:01<00:00, 24.03it/s]Capturing CUDA graphs (FULL): 100%|██████████| 35/35 [00:01<00:00, 24.88it/s]
+(MainProcess pid=54863) INFO 11-26 15:03:06 [model_runner.py:1216] Graph capturing finished in 5 secs, took 0.42 GiB
+(MainProcess pid=54863) INFO 11-26 15:03:06 [gpu_worker.py:1175] Free memory on device (38.97/39.49 GiB) on startup. Desired GPU memory utilization is (0.18, 7.11 GiB). Actual usage is 1.3 GiB for consumed memory (weights + non-torch), 0.52 GiB for peak activation, and 0.42 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=5070518518` (4.72 GiB) to fit into requested memory, or `--kv-cache-memory=39277154304` (36.58 GiB) to fully utilize gpu memory. Current kv cache memory in use is 5.29 GiB.
+(MainProcess pid=54863) INFO 11-26 15:03:07 [jit_monitor.py:87] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(MainProcess pid=54863) INFO 11-26 15:03:07 [extensible_kv_cache.py:693] Memory after warmup: 37.12 GiB free, 0.05 GiB committed to the KV cache, 0.52 GiB kept for transient activations (0.52 GiB allocated at peak, 0.33 GiB of torch reservation growth); 696 KV cache blocks (4.76 GiB) fit within the requested 7.11 GiB. Torch may reserve up to 33.34 GiB.
+(MainProcess pid=54863) INFO 11-26 15:03:07 [kv_cache_utils.py:1168] GPU KV cache size: 44,544 tokens, Maximum concurrency for 3,072 tokens per request: 14.50x
+(MainProcess pid=54863) INFO 11-26 15:03:07 [extensible_kv_cache.py:536] Extended KV cache to 696 blocks (4.76 GiB).
+(MainProcess pid=54863) INFO 11-26 15:03:07 [core.py:451] init engine (profile, create kv cache, warmup model) took 12.19 s (compilation: 0.22 s)
+(MainProcess pid=54863) INFO 11-26 15:03:08 [hf.py:743] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<01:32,  3.36it/s]Loading weights:  96%|█████████▌| 298/311 [00:00<00:00, 961.29it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 761.62it/s]
+(MainProcess pid=54863) INFO 11-26 15:03:14 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Probe] {"sampler_engine": "vLLM V1 (float16, 10-gold-AlgoTIR-v3-S1S6, uniform-5stratum-256test-128val, max_tok=1024, calls=32, staleness=2, sigma=0.02)", "trainer_engine": "HF FP32 master + BF16 sdpa parallel forward", "mean_abs_logp_diff": 0.03512996807694435, "max_abs_logp_diff": 0.6399226188659668, "initial_kl_samp_train": 0.0009084059856832027, "initial_max_is_ratio": 1.8963340520858765}
+(MainProcess pid=54863) INFO 11-26 15:03:17 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 InitEval] step_0 eval=13.3% | metrics={"eval_addsub_reward": 0.36538461538461536, "eval_mul_reward": 0.13725490196078433, "eval_div_reward": 0.00980392156862745, "eval_parens_reward": 0.06862745098039216, "eval_muldiv_reward": 0.07352941176470588, "eval_expr_muldiv_frac": 0.5294117647058824, "eval_strict_fmt_rate": 0.8203125, "eval_skill_addsub": 0.36538461538461536, "eval_skill_mul_flat": 0.1568627450980392, "eval_skill_div_flat": 0.0, "eval_skill_mul_parens": 0.11764705882352941, "eval_skill_div_parens": 0.0196078431372549}
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<01:40,  3.10it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 869.21it/s]
+(MainProcess pid=54863) INFO 11-26 15:03:23 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] Stage-0 ICL Bootstrap (seed_set=algo_enum_v3, turns=2, mode=stitch_self_correct): 162/256 (63.3%) [T1=154, MT=+8] concise solutions (<= 16 calls, 0 dup, avg_calc=3.17)
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] Stage-1 Light SFT (20 steps, bs=8, lr=1.5e-05, pool=192) done | last_loss=0.3011
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 6118.53it/s]
+(MainProcess pid=54863) INFO 11-26 15:09:03 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 15:09:24 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=  0/500 | train= 39.1% | eval= 40.2% ( as=75.0% mul=36.3% div=26.5% par=13.7%) | kl=+0.0021 | gnorm=0.558 | max_r=3.67 | mask= 0.9% | len=277.9
+(MainProcess pid=54863) INFO 11-26 15:13:20 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 15:18:27 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 15:21:48 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step= 10/500 | train= 45.3% | kl=+0.0028 | gnorm=0.482 | max_r=3.70 | mask= 1.2% | len=272.5
+(MainProcess pid=54863) INFO 11-26 15:26:22 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 15:30:35 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 15:34:53 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step= 20/500 | train= 61.7% | kl=+0.0049 | gnorm=0.715 | max_r=9.50 | mask= 1.8% | len=366.6
+(MainProcess pid=54863) INFO 11-26 15:39:23 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 15:44:41 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 15:46:36 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step= 25 ValCurriculum | val=(addsub:96.2% mul_flat:73.1% div_flat:57.7% mul_parens:32.0% div_parens:56.0%) -> target=(addsub: 8.8% mul_flat:16.5% div_flat:21.8% mul_parens:30.6% div_parens:22.4%) | cur=(addsub:20.3% mul_flat:19.9% div_flat:19.9% mul_parens:19.9% div_parens:19.9%)
+(MainProcess pid=54863) INFO 11-26 15:47:09 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step= 25/500 | train= 64.1% | eval= 73.0% ( as=90.4% mul=73.5% div=63.7% par=58.8%) | kl=+0.0032 | gnorm=0.535 | max_r=3.87 | mask= 1.7% | len=409.1
+(MainProcess pid=54863) INFO 11-26 15:50:55 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 15:55:19 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step= 30/500 | train= 83.6% | kl=+0.0023 | gnorm=0.534 | max_r=6.53 | mask= 0.9% | len=271.3
+(MainProcess pid=54863) INFO 11-26 16:00:56 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 16:06:19 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 16:11:45 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step= 40/500 | train= 60.2% | kl=+0.0058 | gnorm=0.552 | max_r=5.09 | mask= 2.9% | len=330.1
+(MainProcess pid=54863) INFO 11-26 16:16:24 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 16:21:28 [block_pool.py:896] Successfully reset prefix cache
+<unknown>:1: SyntaxWarning: invalid decimal literal
+(MainProcess pid=54863) INFO 11-26 16:26:49 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 16:30:21 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step= 50 ValCurriculum | val=(addsub:88.5% mul_flat:92.3% div_flat:57.7% mul_parens:32.0% div_parens:72.0%) -> target=(addsub:12.3% mul_flat:10.5% div_flat:24.2% mul_parens:34.4% div_parens:18.6%) | cur=(addsub:10.2% mul_flat:16.9% div_flat:21.5% mul_parens:29.2% div_parens:22.1%)
+(MainProcess pid=54863) INFO 11-26 16:30:55 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step= 50/500 | train= 67.2% | eval= 75.0% ( as=80.8% mul=74.5% div=72.5% par=69.6%) | kl=+0.0067 | gnorm=0.603 | max_r=5.13 | mask= 3.0% | len=291.0
+(MainProcess pid=54863) INFO 11-26 16:32:25 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 16:37:40 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 16:43:14 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 16:49:19 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step= 60/500 | train= 73.4% | kl=+0.0026 | gnorm=0.781 | max_r=6.19 | mask= 1.2% | len=372.2
+(MainProcess pid=54863) INFO 11-26 16:54:52 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 17:00:36 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 17:05:37 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step= 70/500 | train= 79.7% | kl=+0.0055 | gnorm=0.662 | max_r=8.22 | mask= 2.5% | len=311.2
+(MainProcess pid=54863) INFO 11-26 17:11:55 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 17:17:31 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step= 75 ValCurriculum | val=(addsub:92.3% mul_flat:69.2% div_flat:57.7% mul_parens:48.0% div_parens:72.0%) -> target=(addsub:10.7% mul_flat:19.4% div_flat:23.9% mul_parens:27.7% div_parens:18.4%) | cur=(addsub:12.0% mul_flat:11.3% div_flat:23.9% mul_parens:33.7% div_parens:19.0%)
+(MainProcess pid=54863) INFO 11-26 17:18:03 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step= 75/500 | train= 85.9% | eval= 85.2% ( as=90.4% mul=90.2% div=77.5% par=85.3%) | kl=+0.0028 | gnorm=0.797 | max_r=3.04 | mask= 1.0% | len=304.8
+(MainProcess pid=54863) INFO 11-26 17:24:02 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step= 80/500 | train= 90.6% | kl=+0.0141 | gnorm=0.649 | max_r=6.67 | mask= 5.1% | len=314.6
+(MainProcess pid=54863) INFO 11-26 17:29:39 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 17:34:46 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 17:40:12 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 17:45:27 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step= 90/500 | train= 85.9% | kl=+0.0030 | gnorm=0.804 | max_r=3.39 | mask= 1.2% | len=366.5
+(MainProcess pid=54863) INFO 11-26 17:51:40 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 17:56:48 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 18:02:42 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 18:04:06 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=100 ValCurriculum | val=(addsub:92.3% mul_flat:84.6% div_flat:69.2% mul_parens:60.0% div_parens:76.0%) -> target=(addsub:12.1% mul_flat:15.8% div_flat:23.6% mul_parens:28.3% div_parens:20.2%) | cur=(addsub:10.8% mul_flat:18.4% div_flat:23.9% mul_parens:28.4% div_parens:18.4%)
+(MainProcess pid=54863) INFO 11-26 18:04:37 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=100/500 | train= 90.6% | eval= 82.8% ( as=90.4% mul=79.4% div=82.4% par=81.4%) | kl=+0.0064 | gnorm=0.643 | max_r=3.82 | mask= 2.7% | len=220.6
+(MainProcess pid=54863) INFO 11-26 18:08:12 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 18:14:26 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 18:20:17 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=110/500 | train= 77.3% | kl=+0.0083 | gnorm=0.698 | max_r=5.75 | mask= 2.8% | len=399.5
+(MainProcess pid=54863) INFO 11-26 18:25:22 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 18:30:47 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 18:36:54 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 18:42:06 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=120/500 | train= 90.6% | kl=+0.0041 | gnorm=0.757 | max_r=3.83 | mask= 1.2% | len=284.7
+(MainProcess pid=54863) INFO 11-26 18:47:01 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 18:50:19 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=125 ValCurriculum | val=(addsub:92.3% mul_flat:84.6% div_flat:65.4% mul_parens:72.0% div_parens:76.0%) -> target=(addsub:12.5% mul_flat:16.4% div_flat:26.8% mul_parens:23.3% div_parens:21.1%) | cur=(addsub:11.9% mul_flat:16.1% div_flat:23.6% mul_parens:28.3% div_parens:20.0%)
+(MainProcess pid=54863) INFO 11-26 18:50:48 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=125/500 | train= 79.7% | eval= 87.9% ( as=96.2% mul=93.1% div=78.4% par=83.3%) | kl=+0.0130 | gnorm=1.540 | max_r=7.30 | mask= 3.8% | len=330.5
+(MainProcess pid=54863) INFO 11-26 18:53:07 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 18:58:21 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=130/500 | train= 92.2% | kl=+0.0067 | gnorm=0.875 | max_r=3.80 | mask= 2.5% | len=236.1
+(MainProcess pid=54863) INFO 11-26 19:03:09 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 19:09:12 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 19:14:35 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=140/500 | train= 87.5% | kl=+0.0131 | gnorm=0.961 | max_r=4.70 | mask= 3.2% | len=252.2
+(MainProcess pid=54863) INFO 11-26 19:19:46 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 19:25:38 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 19:31:23 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 19:37:32 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=150 ValCurriculum | val=(addsub:92.3% mul_flat:84.6% div_flat:76.9% mul_parens:84.0% div_parens:72.0%) -> target=(addsub:13.6% mul_flat:18.2% div_flat:23.1% mul_parens:18.7% div_parens:26.3%) | cur=(addsub:12.4% mul_flat:16.4% div_flat:26.4% mul_parens:23.9% div_parens:21.0%)
+(MainProcess pid=54863) INFO 11-26 19:37:57 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=150/500 | train= 83.6% | eval= 89.8% ( as=96.2% mul=90.2% div=86.3% par=89.2%) | kl=+0.0030 | gnorm=0.793 | max_r=10.72 | mask= 1.3% | len=306.6
+(MainProcess pid=54863) INFO 11-26 19:43:36 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 19:49:26 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 19:55:12 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=160/500 | train= 87.5% | kl=+0.0125 | gnorm=0.936 | max_r=11.31 | mask= 2.8% | len=326.6
+(MainProcess pid=54863) INFO 11-26 20:01:40 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 20:07:22 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 20:12:28 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=170/500 | train= 92.2% | kl=+0.0068 | gnorm=0.754 | max_r=16.14 | mask= 2.5% | len=259.6
+(MainProcess pid=54863) INFO 11-26 20:17:55 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 20:24:23 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 20:26:01 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=175 ValCurriculum | val=(addsub:92.3% mul_flat:84.6% div_flat:88.5% mul_parens:72.0% div_parens:100.0%) -> target=(addsub:16.1% mul_flat:22.3% div_flat:19.1% mul_parens:33.1% div_parens: 9.4%) | cur=(addsub:13.4% mul_flat:18.0% div_flat:23.6% mul_parens:19.3% div_parens:25.7%)
+(MainProcess pid=54863) INFO 11-26 20:26:28 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=175/500 | train= 91.4% | eval= 85.5% ( as=84.6% mul=88.2% div=83.3% par=84.3%) | kl=+0.0079 | gnorm=0.813 | max_r=12.31 | mask= 2.2% | len=262.0
+(MainProcess pid=54863) INFO 11-26 20:30:15 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 20:36:46 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=180/500 | train= 92.2% | kl=+0.0064 | gnorm=0.979 | max_r=5.28 | mask= 1.8% | len=234.6
+(MainProcess pid=54863) INFO 11-26 20:42:33 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 20:48:16 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 20:54:21 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=190/500 | train= 84.4% | kl=+0.0082 | gnorm=0.965 | max_r=12.72 | mask= 3.1% | len=352.7
+(MainProcess pid=54863) INFO 11-26 20:59:45 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 21:05:34 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 21:11:26 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 21:15:29 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=200 ValCurriculum | val=(addsub:96.2% mul_flat:92.3% div_flat:88.5% mul_parens:68.0% div_parens:88.0%) -> target=(addsub:12.4% mul_flat:15.3% div_flat:18.4% mul_parens:35.0% div_parens:18.9%) | cur=(addsub:15.8% mul_flat:21.8% div_flat:19.6% mul_parens:31.4% div_parens:11.4%)
+(MainProcess pid=54863) INFO 11-26 21:15:54 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=200/500 | train= 91.4% | eval= 92.6% ( as=92.3% mul=94.1% div=91.2% par=89.2%) | kl=+0.0130 | gnorm=1.141 | max_r=6.43 | mask= 3.4% | len=288.8
+(MainProcess pid=54863) INFO 11-26 21:17:56 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 21:23:17 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 21:28:57 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 21:34:57 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=210/500 | train= 86.7% | kl=+0.0051 | gnorm=0.959 | max_r=8.95 | mask= 1.6% | len=271.1
+(MainProcess pid=54863) INFO 11-26 21:40:36 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 21:46:42 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 21:52:32 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=220/500 | train= 84.4% | kl=+0.0118 | gnorm=0.939 | max_r=7.87 | mask= 2.8% | len=380.0
+(MainProcess pid=54863) INFO 11-26 21:58:56 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 22:04:16 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=225 ValCurriculum | val=(addsub:96.2% mul_flat:88.5% div_flat:92.3% mul_parens:96.0% div_parens:100.0%) -> target=(addsub:17.8% mul_flat:29.0% div_flat:23.3% mul_parens:17.9% div_parens:12.0%) | cur=(addsub:12.8% mul_flat:16.1% div_flat:18.6% mul_parens:34.5% div_parens:17.9%)
+(MainProcess pid=54863) INFO 11-26 22:04:40 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=225/500 | train= 96.1% | eval= 91.8% ( as=92.3% mul=92.2% div=91.2% par=94.1%) | kl=+0.0045 | gnorm=0.949 | max_r=6.90 | mask= 1.6% | len=245.0
+(MainProcess pid=54863) INFO 11-26 22:10:53 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=230/500 | train= 91.4% | kl=+0.0158 | gnorm=0.924 | max_r=12.52 | mask= 3.0% | len=282.5
+(MainProcess pid=54863) INFO 11-26 22:16:26 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 22:22:03 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 22:27:47 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 22:34:21 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=240/500 | train= 88.3% | kl=+0.0037 | gnorm=1.233 | max_r=6.60 | mask= 1.6% | len=313.4
+(MainProcess pid=54863) INFO 11-26 22:39:06 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 22:44:58 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 22:50:39 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 22:52:43 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=250 ValCurriculum | val=(addsub:100.0% mul_flat:100.0% div_flat:88.5% mul_parens:68.0% div_parens:80.0%) -> target=(addsub: 9.4% mul_flat: 9.2% div_flat:19.0% mul_parens:36.3% div_parens:26.2%) | cur=(addsub:17.2% mul_flat:27.4% div_flat:22.7% mul_parens:20.0% div_parens:12.7%)
+(MainProcess pid=54863) INFO 11-26 22:53:04 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=250/500 | train= 93.8% | eval= 94.9% ( as=96.2% mul=97.1% div=92.2% par=91.2%) | kl=+0.0080 | gnorm=0.744 | max_r=24.63 | mask= 2.4% | len=319.7
+(MainProcess pid=54863) INFO 11-26 22:57:23 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 23:03:02 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 23:09:27 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=260/500 | train= 89.8% | kl=+0.0161 | gnorm=1.114 | max_r=10.49 | mask= 3.7% | len=314.0
+(MainProcess pid=54863) INFO 11-26 23:15:59 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 23:22:10 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 23:28:19 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 23:34:41 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=270/500 | train= 92.2% | kl=+0.0060 | gnorm=0.881 | max_r=38.58 | mask= 1.7% | len=317.0
+(MainProcess pid=54863) INFO 11-26 23:40:35 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 23:44:39 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=275 ValCurriculum | val=(addsub:100.0% mul_flat:80.8% div_flat:84.6% mul_parens:96.0% div_parens:100.0%) -> target=(addsub:10.8% mul_flat:33.7% div_flat:29.1% mul_parens:15.6% div_parens:10.8%) | cur=(addsub:10.4% mul_flat:11.5% div_flat:19.4% mul_parens:34.2% div_parens:24.5%)
+(MainProcess pid=54863) INFO 11-26 23:45:03 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=275/500 | train= 96.1% | eval= 88.3% ( as=84.6% mul=93.1% div=85.3% par=88.2%) | kl=+0.0075 | gnorm=0.946 | max_r=3.38 | mask= 2.3% | len=280.0
+(MainProcess pid=54863) INFO 11-26 23:47:26 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-26 23:54:14 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=280/500 | train= 95.3% | kl=+0.0094 | gnorm=1.011 | max_r=5.98 | mask= 2.2% | len=278.5
+(MainProcess pid=54863) INFO 11-27 00:00:23 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 00:06:04 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 00:11:32 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=290/500 | train= 85.9% | kl=+0.0066 | gnorm=1.058 | max_r=6.90 | mask= 2.1% | len=309.4
+(MainProcess pid=54863) INFO 11-27 00:18:02 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 00:24:23 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 00:30:59 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 00:36:56 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=300 ValCurriculum | val=(addsub:92.3% mul_flat:100.0% div_flat:100.0% mul_parens:88.0% div_parens:92.0%) -> target=(addsub:23.5% mul_flat:11.7% div_flat:11.7% mul_parens:29.5% div_parens:23.7%) | cur=(addsub:10.8% mul_flat:31.0% div_flat:27.9% mul_parens:17.9% div_parens:12.5%)
+(MainProcess pid=54863) INFO 11-27 00:37:19 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=300/500 | train= 97.7% | eval= 93.0% ( as=94.2% mul=94.1% div=91.2% par=92.2%) | kl=+0.0055 | gnorm=0.910 | max_r=5.00 | mask= 1.6% | len=257.8
+(MainProcess pid=54863) INFO 11-27 00:43:59 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 00:49:49 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 00:55:21 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=310/500 | train= 93.8% | kl=+0.0074 | gnorm=1.068 | max_r=9.77 | mask= 2.5% | len=360.3
+(MainProcess pid=54863) INFO 11-27 01:00:44 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 01:06:57 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 01:12:51 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=320/500 | train= 93.0% | kl=+0.0068 | gnorm=0.990 | max_r=11.85 | mask= 2.0% | len=303.4
+(MainProcess pid=54863) INFO 11-27 01:18:44 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 01:24:38 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 01:27:02 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=325 ValCurriculum | val=(addsub:100.0% mul_flat:84.6% div_flat:84.6% mul_parens:72.0% div_parens:88.0%) -> target=(addsub: 9.1% mul_flat:20.9% div_flat:20.9% mul_parens:30.7% div_parens:18.4%) | cur=(addsub:21.9% mul_flat:14.1% div_flat:13.7% mul_parens:28.1% div_parens:22.3%)
+(MainProcess pid=54863) INFO 11-27 01:27:29 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=325/500 | train= 97.7% | eval= 93.4% ( as=98.1% mul=90.2% div=94.1% par=91.2%) | kl=+0.0066 | gnorm=0.981 | max_r=15.06 | mask= 1.9% | len=298.8
+(MainProcess pid=54863) INFO 11-27 01:32:00 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 01:38:29 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=330/500 | train= 99.2% | kl=+0.0049 | gnorm=1.019 | max_r=12.97 | mask= 1.5% | len=318.2
+(MainProcess pid=54863) INFO 11-27 01:45:37 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 01:52:04 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 01:57:48 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=340/500 | train= 96.1% | kl=+0.0080 | gnorm=1.089 | max_r=58.49 | mask= 1.9% | len=250.6
+(MainProcess pid=54863) INFO 11-27 02:04:32 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 02:09:44 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 02:15:17 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 02:19:17 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=350 ValCurriculum | val=(addsub:100.0% mul_flat:96.2% div_flat:88.5% mul_parens:96.0% div_parens:96.0%) -> target=(addsub:12.5% mul_flat:18.5% div_flat:31.0% mul_parens:19.0% div_parens:19.0%) | cur=(addsub:10.7% mul_flat:20.0% div_flat:20.0% mul_parens:30.4% div_parens:18.8%)
+(MainProcess pid=54863) INFO 11-27 02:19:42 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=350/500 | train= 95.3% | eval= 93.0% ( as=98.1% mul=98.0% div=85.3% par=96.1%) | kl=+0.0069 | gnorm=0.886 | max_r=12.14 | mask= 2.2% | len=272.3
+(MainProcess pid=54863) INFO 11-27 02:21:50 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 02:28:40 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 02:35:17 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 02:41:20 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=360/500 | train= 88.3% | kl=+0.0047 | gnorm=0.892 | max_r=5.66 | mask= 1.6% | len=358.0
+(MainProcess pid=54863) INFO 11-27 02:48:01 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 02:54:03 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 03:00:14 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=370/500 | train= 94.5% | kl=+0.0060 | gnorm=0.870 | max_r=33.67 | mask= 1.9% | len=362.7
+(MainProcess pid=54863) INFO 11-27 03:06:35 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 03:12:50 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=375 ValCurriculum | val=(addsub:100.0% mul_flat:96.2% div_flat:88.5% mul_parens:92.0% div_parens:96.0%) -> target=(addsub:11.9% mul_flat:17.4% div_flat:28.9% mul_parens:23.8% div_parens:17.9%) | cur=(addsub:12.3% mul_flat:18.7% div_flat:29.7% mul_parens:20.4% div_parens:19.0%)
+(MainProcess pid=54863) INFO 11-27 03:13:11 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=375/500 | train= 90.6% | eval= 94.9% ( as=98.1% mul=96.1% div=92.2% par=95.1%) | kl=+0.0051 | gnorm=1.283 | max_r=8.17 | mask= 1.7% | len=370.5
+(MainProcess pid=54863) INFO 11-27 03:19:57 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=380/500 | train= 98.4% | kl=+0.0064 | gnorm=1.079 | max_r=5.16 | mask= 1.8% | len=332.9
+(MainProcess pid=54863) INFO 11-27 03:26:34 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 03:32:52 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 03:39:59 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 03:46:57 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=390/500 | train=100.0% | kl=+0.0074 | gnorm=1.246 | max_r=38.86 | mask= 2.0% | len=430.5
+(MainProcess pid=54863) INFO 11-27 03:53:16 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 03:59:20 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 04:06:40 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 04:08:48 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=400 ValCurriculum | val=(addsub:96.2% mul_flat:92.3% div_flat:96.2% mul_parens:92.0% div_parens:96.0%) -> target=(addsub:17.8% mul_flat:23.2% div_flat:17.4% mul_parens:23.8% div_parens:17.9%) | cur=(addsub:12.0% mul_flat:17.6% div_flat:29.0% mul_parens:23.4% div_parens:18.0%)
+(MainProcess pid=54863) INFO 11-27 04:09:10 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=400/500 | train= 99.2% | eval= 93.0% ( as=92.3% mul=96.1% div=90.2% par=93.1%) | kl=+0.0055 | gnorm=0.958 | max_r=4.74 | mask= 1.7% | len=288.3
+(MainProcess pid=54863) INFO 11-27 04:13:44 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 04:20:29 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 04:26:19 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=410/500 | train=100.0% | kl=+0.0055 | gnorm=1.142 | max_r=4.76 | mask= 1.6% | len=294.9
+(MainProcess pid=54863) INFO 11-27 04:33:03 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 04:39:09 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 04:45:56 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 04:51:51 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=420/500 | train= 98.4% | kl=+0.0055 | gnorm=1.085 | max_r=23.82 | mask= 1.6% | len=271.0
+(MainProcess pid=54863) INFO 11-27 04:58:01 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 05:02:10 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=425 ValCurriculum | val=(addsub:96.2% mul_flat:92.3% div_flat:96.2% mul_parens:92.0% div_parens:92.0%) -> target=(addsub:16.9% mul_flat:21.8% div_flat:16.5% mul_parens:22.4% div_parens:22.4%) | cur=(addsub:17.1% mul_flat:22.5% div_flat:18.9% mul_parens:23.7% div_parens:17.9%)
+(MainProcess pid=54863) INFO 11-27 05:02:30 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=425/500 | train= 95.3% | eval= 95.3% ( as=98.1% mul=99.0% div=90.2% par=92.2%) | kl=+0.0067 | gnorm=1.151 | max_r=3.72 | mask= 1.6% | len=206.4
+(MainProcess pid=54863) INFO 11-27 05:04:24 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 05:10:01 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=430/500 | train= 95.3% | kl=+0.0058 | gnorm=1.119 | max_r=7.21 | mask= 1.7% | len=269.1
+(MainProcess pid=54863) INFO 11-27 05:16:03 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 05:21:54 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 05:28:00 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=440/500 | train= 98.4% | kl=+0.0053 | gnorm=1.165 | max_r=7.09 | mask= 1.7% | len=293.4
+(MainProcess pid=54863) INFO 11-27 05:34:14 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 05:40:36 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 05:46:46 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 05:51:48 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=450 ValCurriculum | val=(addsub:100.0% mul_flat:100.0% div_flat:88.5% mul_parens:92.0% div_parens:92.0%) -> target=(addsub:11.9% mul_flat:11.7% div_flat:28.8% mul_parens:23.8% div_parens:23.8%) | cur=(addsub:16.9% mul_flat:21.9% div_flat:16.8% mul_parens:22.6% div_parens:21.8%)
+(MainProcess pid=54863) INFO 11-27 05:52:12 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=450/500 | train= 91.4% | eval= 92.2% ( as=92.3% mul=95.1% div=89.2% par=91.2%) | kl=+0.0068 | gnorm=1.377 | max_r=4.49 | mask= 2.0% | len=360.4
+(MainProcess pid=54863) INFO 11-27 05:58:43 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 06:05:06 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 06:11:20 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=460/500 | train= 96.9% | kl=+0.0063 | gnorm=1.010 | max_r=8.07 | mask= 1.7% | len=264.8
+(MainProcess pid=54863) INFO 11-27 06:18:03 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 06:24:31 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 06:30:54 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=470/500 | train= 94.5% | kl=+0.0057 | gnorm=1.033 | max_r=13.28 | mask= 1.6% | len=312.1
+(MainProcess pid=54863) INFO 11-27 06:37:42 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 06:43:17 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 06:45:04 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=475 ValCurriculum | val=(addsub:100.0% mul_flat:100.0% div_flat:96.2% mul_parens:100.0% div_parens:92.0%) -> target=(addsub:14.8% mul_flat:14.5% div_flat:23.1% mul_parens:14.9% div_parens:32.6%) | cur=(addsub:12.5% mul_flat:13.0% div_flat:27.4% mul_parens:23.6% div_parens:23.5%)
+(MainProcess pid=54863) INFO 11-27 06:45:25 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=475/500 | train=100.0% | eval= 92.6% ( as=96.2% mul=96.1% div=87.3% par=91.2%) | kl=+0.0045 | gnorm=1.429 | max_r=8.38 | mask= 1.4% | len=326.2
+(MainProcess pid=54863) INFO 11-27 06:50:11 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 06:56:12 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=480/500 | train= 83.6% | kl=+0.0059 | gnorm=1.055 | max_r=6.64 | mask= 1.8% | len=303.4
+(MainProcess pid=54863) INFO 11-27 07:01:52 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 07:08:20 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 07:14:35 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=490/500 | train= 97.7% | kl=+0.0056 | gnorm=0.851 | max_r=6.49 | mask= 1.5% | len=261.7
+(MainProcess pid=54863) INFO 11-27 07:20:55 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 07:27:22 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 07:34:31 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 07:36:38 [block_pool.py:896] Successfully reset prefix cache
+(MainProcess pid=54863) INFO 11-27 07:36:52 [block_pool.py:896] Successfully reset prefix cache
+[Exp18v3 Exp18-v3: 10金标 Algo-TIR S1–S6 500步 (S4补全+禁伪造<out>+chunk解析+退火0.05→0.01, 8×G16)] step=499/500 | train= 96.9% | eval= 94.9% ( as=96.2% mul=98.0% div=91.2% par=95.1%) | kl=+0.0055 | gnorm=1.141 | max_r=9.22 | mask= 1.6% | len=363.4
+(MainProcess pid=54863) INFO 11-27 07:39:27 [block_pool.py:896] Successfully reset prefix cache
+/content/mini_rl/src/vllm_suite.py:1936: UserWarning: Glyph 37329 (\N{CJK UNIFIED IDEOGRAPH-91D1}) missing from font(s) DejaVu Sans.
+  fig.savefig(out_path)
+/content/mini_rl/src/vllm_suite.py:1936: UserWarning: Glyph 26631 (\N{CJK UNIFIED IDEOGRAPH-6807}) missing from font(s) DejaVu Sans.
+  fig.savefig(out_path)
+/content/mini_rl/src/vllm_suite.py:1936: UserWarning: Glyph 27493 (\N{CJK UNIFIED IDEOGRAPH-6B65}) missing from font(s) DejaVu Sans.
+  fig.savefig(out_path)
+/content/mini_rl/src/vllm_suite.py:1936: UserWarning: Glyph 34917 (\N{CJK UNIFIED IDEOGRAPH-8865}) missing from font(s) DejaVu Sans.
+  fig.savefig(out_path)
+/content/mini_rl/src/vllm_suite.py:1936: UserWarning: Glyph 20840 (\N{CJK UNIFIED IDEOGRAPH-5168}) missing from font(s) DejaVu Sans.
+  fig.savefig(out_path)
+/content/mini_rl/src/vllm_suite.py:1936: UserWarning: Glyph 31105 (\N{CJK UNIFIED IDEOGRAPH-7981}) missing from font(s) DejaVu Sans.
+  fig.savefig(out_path)
+/content/mini_rl/src/vllm_suite.py:1936: UserWarning: Glyph 20266 (\N{CJK UNIFIED IDEOGRAPH-4F2A}) missing from font(s) DejaVu Sans.
+  fig.savefig(out_path)
+/content/mini_rl/src/vllm_suite.py:1936: UserWarning: Glyph 36896 (\N{CJK UNIFIED IDEOGRAPH-9020}) missing from font(s) DejaVu Sans.
+  fig.savefig(out_path)
+/content/mini_rl/src/vllm_suite.py:1936: UserWarning: Glyph 35299 (\N{CJK UNIFIED IDEOGRAPH-89E3}) missing from font(s) DejaVu Sans.
+  fig.savefig(out_path)
+/content/mini_rl/src/vllm_suite.py:1936: UserWarning: Glyph 26512 (\N{CJK UNIFIED IDEOGRAPH-6790}) missing from font(s) DejaVu Sans.
+  fig.savefig(out_path)
+/content/mini_rl/src/vllm_suite.py:1936: UserWarning: Glyph 36864 (\N{CJK UNIFIED IDEOGRAPH-9000}) missing from font(s) DejaVu Sans.
+  fig.savefig(out_path)
+/content/mini_rl/src/vllm_suite.py:1936: UserWarning: Glyph 28779 (\N{CJK UNIFIED IDEOGRAPH-706B}) missing from font(s) DejaVu Sans.
+  fig.savefig(out_path)
+Saved /content/mini_rl/experiments/exp18_v3_s1s6_500s/results.json and /content/mini_rl/experiments/exp18_v3_s1s6_500s/plot.png
+[DONE] 2026-11-27 07:39:46 Exp18-v3 finished!
